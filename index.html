@@ -159,13 +159,47 @@
         </div>
 
         <div class="glass-card rounded-2xl p-4">
-          <div class="mb-3 flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-white">สัดส่วนรายจ่ายตามหมวดหมู่</h2>
-            <span class="text-xs text-slate-400">บาท (฿)</span>
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white">ภาพรวม Trade Journal (Equity Curve)</h2>
+              <p id="ovTradeSub" class="text-xs text-slate-400">0 ออเดอร์</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span id="ovTradeWinRate" class="rounded-full bg-sky-500/15 px-2.5 py-1 font-semibold text-sky-300">WR --</span>
+              <span id="ovTradePnl" class="rounded-full bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-300">$0.00</span>
+            </div>
           </div>
           <div class="relative h-64">
-            <canvas id="overviewExpenseChart"></canvas>
+            <canvas id="overviewTradeChart"></canvas>
           </div>
+        </div>
+      </div>
+
+      <div class="glass-card overflow-hidden rounded-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="candlestick-chart" class="h-4 w-4 text-sky-400"></i>
+            <h2 class="text-sm font-semibold text-white">บันทึกการเทรดล่าสุด (Trade Journal)</h2>
+          </div>
+          <button id="ovGoTradeBtn" type="button" class="inline-flex items-center gap-1 rounded-lg bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-sky-300 transition hover:bg-slate-700 hover:text-white">
+            <span>ดูทั้งหมด</span>
+            <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-900/90 text-xs uppercase text-slate-400">
+              <tr>
+                <th class="px-4 py-2.5">วันที่</th>
+                <th class="px-3 py-2.5">คู่เงิน</th>
+                <th class="px-3 py-2.5 text-center">ฝั่ง</th>
+                <th class="px-3 py-2.5 text-center">ผลลัพธ์</th>
+                <th class="px-3 py-2.5 text-right">PnL (USD)</th>
+                <th class="px-4 py-2.5">เหตุผล / Setup</th>
+              </tr>
+            </thead>
+            <tbody id="overviewTradeBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -518,7 +552,7 @@
       }
     }
 
-    function buildInsight(logs, txs) {
+    function buildInsight(logs, txs, trades = []) {
       const sleeps = logs.map((l) => Number(l.sleep_hours)).filter((n) => n > 0);
       const bbs = logs.map((l) => Number(l.body_battery)).filter((n) => n > 0);
       const avgSleep = sleeps.length ? sleeps.reduce((a, b) => a + b, 0) / sleeps.length : 0;
@@ -537,7 +571,12 @@
       } else if (logs.length >= 4 && exDays < 2) {
         tips.push('ช่วงนี้ขยับร่างกายน้อยไปนิด ลองหาเวลาว่างเดินเบาๆ หรือยืดเส้นสัก 20 นาทีก็ช่วยคลายล้าได้ดีครับ');
       }
-      if (expense > 0) {
+      if (trades.length > 0) {
+        const wins = trades.filter((t) => Number(t.pnl_usd) > 0).length;
+        const pnl = trades.reduce((a, b) => a + (Number(b.pnl_usd) || 0), 0);
+        const wr = ((wins / trades.length) * 100).toFixed(0);
+        tips.push('Trade Journal: Win Rate ' + wr + '% (' + formatUsd(pnl) + ' จาก ' + trades.length + ' ออเดอร์)');
+      } else if (expense > 0) {
         tips.push('รายจ่ายรวมช่วงที่เลือกอยู่ที่ ' + formatBaht(expense));
       }
       return tips.length ? tips.join(' • ') : 'ยังไม่มีข้อมูลเพียงพอ ลองส่งข้อความหรือซิงก์ Garmin เพื่อเริ่มวิเคราะห์ได้เลยครับ';
@@ -586,8 +625,10 @@
       const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
       const topCat = catEntries.length ? catEntries[0][0] : '-';
 
+      const trades = filterByPeriod(state.data.trades || []);
+
       // Insight
-      document.getElementById('insightText').textContent = buildInsight(logs, txs);
+      document.getElementById('insightText').textContent = buildInsight(logs, txs, trades);
 
       // Overview KPIs
       document.getElementById('kpiSleep').textContent = avgSleep;
@@ -621,7 +662,6 @@
       catSelect.value = allCats.includes(prevCat) ? prevCat : 'all';
       state.categoryFilter = catSelect.value;
 
-      const trades = filterByPeriod(state.data.trades || []);
       renderTradeSection(trades, logs);
 
       // Render Tables
@@ -678,6 +718,46 @@
         allPairs.map((p) => '<option value="' + p + '">' + p + '</option>').join('');
       pairSel.value = allPairs.includes(prevPair) ? prevPair : 'all';
       state.tradePairFilter = pairSel.value;
+
+      // Overview Trade Journal Summary & Recent List
+      const ovSub = document.getElementById('ovTradeSub');
+      const ovWr = document.getElementById('ovTradeWinRate');
+      const ovPnl = document.getElementById('ovTradePnl');
+      if (ovSub) ovSub.textContent = trades.length + ' ออเดอร์ (' + wins + 'W / ' + losses + 'L)';
+      if (ovWr) ovWr.textContent = 'WR ' + winRate;
+      if (ovPnl) {
+        ovPnl.textContent = formatUsd(totalPnl);
+        ovPnl.className = 'rounded-full px-2.5 py-1 font-semibold ' + (totalPnl >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300');
+      }
+
+      const ovTbody = document.getElementById('overviewTradeBody');
+      if (ovTbody) {
+        const recent = [...trades].reverse().slice(0, 5);
+        if (!recent.length) {
+          ovTbody.innerHTML = '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">ยังไม่มีรายการเทรดในช่วงเวลานี้</td></tr>';
+        } else {
+          ovTbody.innerHTML = recent.map((t) => {
+            const pnl = Number(t.pnl_usd) || 0;
+            const out = t.outcome || (pnl > 0 ? 'Win' : (pnl < 0 ? 'Loss' : 'BE'));
+            const isBuy = String(t.side || '').toLowerCase() === 'buy';
+            const badgeCls = out === 'Win' ? 'bg-emerald-500/15 text-emerald-300' : (out === 'Loss' ? 'bg-rose-500/15 text-rose-300' : 'bg-slate-700 text-slate-300');
+            return `
+              <tr class="hover:bg-slate-900/50">
+                <td class="whitespace-nowrap px-4 py-2.5 text-slate-400">${t.date || '-'}</td>
+                <td class="px-3 py-2.5 font-semibold text-white">${t.pair || '-'}</td>
+                <td class="px-3 py-2.5 text-center">
+                  <span class="inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${t.side || '-'}</span>
+                </td>
+                <td class="px-3 py-2.5 text-center">
+                  <span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeCls}">${out}</span>
+                </td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatUsd(pnl)}</td>
+                <td class="px-4 py-2.5 text-slate-300">${t.setup || '-'}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
 
       renderTradeTable(trades);
     }
@@ -807,15 +887,27 @@
           },
         });
 
-        destroyChart('overviewExpenseChart');
-        state.charts.overviewExpenseChart = new Chart(document.getElementById('overviewExpenseChart'), {
-          type: 'doughnut',
-          data: { labels: catLabels, datasets: [{ data: catVals, backgroundColor: catBg, borderWidth: 0 }] },
+        let ovCum = 0;
+        const ovEqLabels = trades.map((t, idx) => shortDate(t.date) + ' #' + (idx + 1));
+        const ovEqVals = trades.map((t) => { ovCum += (Number(t.pnl_usd) || 0); return Number(ovCum.toFixed(2)); });
+        const ovLineColor = ovCum >= 0 ? '#34d399' : '#fb7185';
+        const ovFillColor = ovCum >= 0 ? 'rgba(52,211,153,0.16)' : 'rgba(251,113,133,0.16)';
+
+        destroyChart('overviewTradeChart');
+        state.charts.overviewTradeChart = new Chart(document.getElementById('overviewTradeChart'), {
+          type: 'line',
+          data: {
+            labels: ovEqLabels.length ? ovEqLabels : ['-'],
+            datasets: [{ label: 'PnL สะสม (USD)', data: ovEqVals.length ? ovEqVals : [0], borderColor: ovLineColor, backgroundColor: ovFillColor, fill: true, tension: 0.3 }],
+          },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '64%',
-            plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', boxWidth: 12, padding: 12 } } },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+              y: { ticks: { color: tickColor }, grid: { color: gridColor } },
+            },
           },
         });
       }
@@ -1019,6 +1111,10 @@
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
+      const goTradeBtn = document.getElementById('ovGoTradeBtn');
+      if (goTradeBtn) {
+        goTradeBtn.addEventListener('click', () => switchTab('trade'));
+      }
       document.getElementById('periodSelect').addEventListener('change', (e) => {
         state.period = e.target.value;
         renderAll();
