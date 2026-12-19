@@ -73,18 +73,22 @@
 
     <!-- Navigation Tabs -->
     <div class="mx-auto max-w-6xl px-4 pb-3">
-      <nav class="flex gap-2" aria-label="หมวดหมู่แดชบอร์ด">
-        <button data-tab="overview" type="button" class="tab-btn tab-btn-active flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition sm:flex-none sm:px-5 sm:text-sm">
-          <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+      <nav class="flex flex-wrap gap-1.5 sm:gap-2" aria-label="หมวดหมู่แดชบอร์ด">
+        <button data-tab="overview" type="button" class="tab-btn tab-btn-active flex flex-1 items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-semibold transition sm:flex-none sm:gap-1.5 sm:px-4 sm:text-sm">
+          <i data-lucide="layout-dashboard" class="h-3.5 w-3.5 sm:h-4 sm:w-4"></i>
           <span>ภาพรวม</span>
         </button>
-        <button data-tab="health" type="button" class="tab-btn flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 sm:flex-none sm:px-5 sm:text-sm">
-          <i data-lucide="heart-pulse" class="h-4 w-4"></i>
+        <button data-tab="health" type="button" class="tab-btn flex flex-1 items-center justify-center gap-1 rounded-xl bg-slate-900/90 px-2 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 sm:flex-none sm:gap-1.5 sm:px-4 sm:text-sm">
+          <i data-lucide="heart-pulse" class="h-3.5 w-3.5 sm:h-4 sm:w-4"></i>
           <span>สุขภาพ Garmin</span>
         </button>
-        <button data-tab="finance" type="button" class="tab-btn flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 sm:flex-none sm:px-5 sm:text-sm">
-          <i data-lucide="wallet" class="h-4 w-4"></i>
+        <button data-tab="finance" type="button" class="tab-btn flex flex-1 items-center justify-center gap-1 rounded-xl bg-slate-900/90 px-2 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 sm:flex-none sm:gap-1.5 sm:px-4 sm:text-sm">
+          <i data-lucide="wallet" class="h-3.5 w-3.5 sm:h-4 sm:w-4"></i>
           <span>รายรับ-รายจ่าย</span>
+        </button>
+        <button data-tab="trade" type="button" class="tab-btn flex flex-1 items-center justify-center gap-1 rounded-xl bg-slate-900/90 px-2 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 sm:flex-none sm:gap-1.5 sm:px-4 sm:text-sm">
+          <i data-lucide="candlestick-chart" class="h-3.5 w-3.5 sm:h-4 sm:w-4"></i>
+          <span>Trade Journal</span>
         </button>
       </nav>
     </div>
@@ -288,6 +292,81 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 4: TRADE JOURNAL -->
+    <section id="tab-trade" class="hidden space-y-5">
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Win Rate</p>
+          <p id="tWinRate" class="mt-1.5 text-2xl font-bold text-sky-300">--</p>
+          <p id="tWinLossSub" class="mt-1 text-xs text-slate-400">0 Win / 0 Loss</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">กำไร/ขาดทุนรวม (USD)</p>
+          <p id="tTotalPnl" class="mt-1.5 text-2xl font-bold text-emerald-400">--</p>
+          <p id="tCountSub" class="mt-1 text-xs text-slate-400">0 ออเดอร์</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">คู่เงินทำกำไรสูงสุด</p>
+          <p id="tBestPair" class="mt-1.5 text-xl font-bold text-amber-300">--</p>
+          <p id="tBestPairSub" class="mt-1 text-xs text-slate-400">อ้างอิง PnL รวม</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Win Rate วันนอนพอ (≥6.5 ชม.)</p>
+          <p id="tSleepWin" class="mt-1.5 text-2xl font-bold text-teal-300">--</p>
+          <p id="tSleepLowSub" class="mt-1 text-xs text-slate-400">วันนอนน้อย: --</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="mb-3 text-sm font-semibold text-white">กราฟกำไร/ขาดทุนสะสม (Equity Curve - USD)</h2>
+          <div class="relative h-64">
+            <canvas id="tradeEquityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="mb-3 text-sm font-semibold text-white">กำไร/ขาดทุนแยกตามคู่เงิน (USD)</h2>
+          <div class="relative h-64">
+            <canvas id="tradePairChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card overflow-hidden rounded-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
+          <h2 class="text-sm font-semibold text-white">Trade Journal List (บันทึกการเทรด)</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="tradePairFilter" aria-label="กรองคู่เงิน" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-400 focus:outline-none">
+              <option value="all">ทุกคู่เงิน</option>
+            </select>
+            <select id="tradeOutcomeFilter" aria-label="กรองผลลัพธ์" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-400 focus:outline-none">
+              <option value="all">ทุกผลลัพธ์</option>
+              <option value="Win">เฉพาะ Win</option>
+              <option value="Loss">เฉพาะ Loss</option>
+            </select>
+            <input id="tradeSearch" type="text" placeholder="ค้นหา Setup..." class="w-32 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:w-44" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-900/90 text-xs uppercase text-slate-400">
+              <tr>
+                <th class="px-4 py-3">วันที่</th>
+                <th class="px-3 py-3">คู่เงิน</th>
+                <th class="px-3 py-3 text-center">ฝั่ง</th>
+                <th class="px-3 py-3 text-center">Lot</th>
+                <th class="px-3 py-3 text-center">ผลลัพธ์</th>
+                <th class="px-3 py-3 text-right">PnL (USD)</th>
+                <th class="px-4 py-3">เหตุผล / Setup</th>
+              </tr>
+            </thead>
+            <tbody id="tradeTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Settings Modal -->
@@ -349,6 +428,14 @@
         { date: '2026-12-18', type: 'รายจ่าย', category: 'อาหาร', item: 'กาแฟและขนม', amount: 145, payment: 'โอนเงิน', note: '' },
         { date: '2026-12-19', type: 'รายจ่าย', category: 'เดินทาง', item: 'เติมน้ำมัน', amount: 500, payment: 'บัตรเครดิต', note: '' },
       ],
+      trades: [
+        { date: '2026-12-14', pair: 'XAUUSD', side: 'Buy', lot: 0.05, pnl_usd: 45, outcome: 'Win', setup: 'เด้งแนวรับ H1 + EMA20', notes: '' },
+        { date: '2026-12-15', pair: 'XAUUSD', side: 'Sell', lot: 0.05, pnl_usd: -22, outcome: 'Loss', setup: 'สวนเทรนด์ก่อนข่าว USD', notes: 'นอนน้อย' },
+        { date: '2026-12-16', pair: 'EURUSD', side: 'Buy', lot: 0.10, pnl_usd: 32, outcome: 'Win', setup: 'เบรกแนวต้านกรอบลอนดอน', notes: '' },
+        { date: '2026-12-17', pair: 'USDJPY', side: 'Sell', lot: 0.05, pnl_usd: 28, outcome: 'Win', setup: 'RSI Overbought ชนแนวต้าน D1', notes: '' },
+        { date: '2026-12-18', pair: 'XAUUSD', side: 'Buy', lot: 0.05, pnl_usd: -18, outcome: 'Loss', setup: 'เข้าไวก่อนแท่งคอนเฟิร์มปิด', notes: '' },
+        { date: '2026-12-19', pair: 'XAUUSD', side: 'Buy', lot: 0.05, pnl_usd: 54, outcome: 'Win', setup: 'ตามเทรนด์ขาขึ้น H1', notes: '' },
+      ],
     };
 
     const CAT_COLORS = {
@@ -368,6 +455,9 @@
       activeTab: 'overview',
       categoryFilter: 'all',
       searchQuery: '',
+      tradePairFilter: 'all',
+      tradeOutcomeFilter: 'all',
+      tradeSearch: '',
       data: DEMO_DATA,
       charts: {},
     };
@@ -393,6 +483,11 @@
 
     function formatBaht(num) {
       return Number(num || 0).toLocaleString('th-TH', { maximumFractionDigits: 0 }) + ' ฿';
+    }
+    function formatUsd(num) {
+      const n = Number(num || 0);
+      const sign = n > 0 ? '+' : (n < 0 ? '-' : '');
+      return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function shortDate(iso) {
@@ -526,12 +621,102 @@
       catSelect.value = allCats.includes(prevCat) ? prevCat : 'all';
       state.categoryFilter = catSelect.value;
 
+      const trades = filterByPeriod(state.data.trades || []);
+      renderTradeSection(trades, logs);
+
       // Render Tables
       renderHealthTable(logs);
       renderTxTable(txs);
 
       // Render Charts for active tab
-      renderCharts(logs, txs, catEntries);
+      renderCharts(logs, txs, catEntries, trades);
+    }
+
+    function renderTradeSection(trades, logs) {
+      const wins = trades.filter((t) => Number(t.pnl_usd) > 0).length;
+      const losses = trades.filter((t) => Number(t.pnl_usd) < 0).length;
+      const totalPnl = trades.reduce((a, b) => a + (Number(b.pnl_usd) || 0), 0);
+      const winRate = trades.length ? ((wins / trades.length) * 100).toFixed(1) + '%' : '-';
+
+      const pairPnl = {};
+      trades.forEach((t) => {
+        const p = t.pair || 'OTHER';
+        pairPnl[p] = (pairPnl[p] || 0) + (Number(t.pnl_usd) || 0);
+      });
+      const pairSorted = Object.entries(pairPnl).sort((a, b) => b[1] - a[1]);
+      const bestPair = pairSorted.length ? pairSorted[0][0] : '-';
+      const bestPairVal = pairSorted.length ? formatUsd(pairSorted[0][1]) : '-';
+
+      // Sleep correlation
+      const sleepMap = {};
+      logs.forEach((l) => { if (l.date && l.sleep_hours) sleepMap[l.date] = Number(l.sleep_hours); });
+      let gTot = 0, gWin = 0, lTot = 0, lWin = 0;
+      trades.forEach((t) => {
+        const s = sleepMap[t.date];
+        if (!s) return;
+        const isW = Number(t.pnl_usd) > 0;
+        if (s >= 6.5) { gTot++; if (isW) gWin++; }
+        else { lTot++; if (isW) lWin++; }
+      });
+
+      document.getElementById('tWinRate').textContent = winRate;
+      document.getElementById('tWinLossSub').textContent = wins + ' Win / ' + losses + ' Loss';
+      const pnlEl = document.getElementById('tTotalPnl');
+      pnlEl.textContent = formatUsd(totalPnl);
+      pnlEl.className = 'mt-1.5 text-2xl font-bold ' + (totalPnl >= 0 ? 'text-emerald-400' : 'text-rose-400');
+      document.getElementById('tCountSub').textContent = trades.length + ' ออเดอร์';
+      document.getElementById('tBestPair').textContent = bestPair;
+      document.getElementById('tBestPairSub').textContent = 'PnL: ' + bestPairVal;
+      document.getElementById('tSleepWin').textContent = gTot ? ((gWin / gTot) * 100).toFixed(0) + '%' : '-';
+      document.getElementById('tSleepLowSub').textContent = 'วันนอนน้อย (<6.5 ชม.): ' + (lTot ? ((lWin / lTot) * 100).toFixed(0) + '%' : '-');
+
+      // Pair filter dropdown
+      const pairSel = document.getElementById('tradePairFilter');
+      const allPairs = Array.from(new Set(trades.map((t) => t.pair || 'OTHER')));
+      const prevPair = state.tradePairFilter;
+      pairSel.innerHTML = '<option value="all">ทุกคู่เงิน</option>' +
+        allPairs.map((p) => '<option value="' + p + '">' + p + '</option>').join('');
+      pairSel.value = allPairs.includes(prevPair) ? prevPair : 'all';
+      state.tradePairFilter = pairSel.value;
+
+      renderTradeTable(trades);
+    }
+
+    function renderTradeTable(trades) {
+      const tbody = document.getElementById('tradeTableBody');
+      const q = state.tradeSearch.trim().toLowerCase();
+      const filtered = [...trades].reverse().filter((t) => {
+        if (state.tradePairFilter !== 'all' && (t.pair || 'OTHER') !== state.tradePairFilter) return false;
+        const out = t.outcome || (Number(t.pnl_usd) > 0 ? 'Win' : (Number(t.pnl_usd) < 0 ? 'Loss' : 'BE'));
+        if (state.tradeOutcomeFilter !== 'all' && out !== state.tradeOutcomeFilter) return false;
+        if (q && !String(t.setup || '').toLowerCase().includes(q) && !String(t.pair || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">ยังไม่มีรายการเทรดในช่วงเวลานี้</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map((t) => {
+        const pnl = Number(t.pnl_usd) || 0;
+        const out = t.outcome || (pnl > 0 ? 'Win' : (pnl < 0 ? 'Loss' : 'BE'));
+        const isBuy = String(t.side || '').toLowerCase() === 'buy';
+        const badgeCls = out === 'Win' ? 'bg-emerald-500/15 text-emerald-300' : (out === 'Loss' ? 'bg-rose-500/15 text-rose-300' : 'bg-slate-700 text-slate-300');
+        return `
+          <tr class="hover:bg-slate-900/50">
+            <td class="whitespace-nowrap px-4 py-3 text-slate-400">${t.date || '-'}</td>
+            <td class="px-3 py-3 font-semibold text-white">${t.pair || '-'}</td>
+            <td class="px-3 py-3 text-center">
+              <span class="inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${t.side || '-'}</span>
+            </td>
+            <td class="px-3 py-3 text-center text-slate-300">${t.lot ?? '-'}</td>
+            <td class="px-3 py-3 text-center">
+              <span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeCls}">${out}</span>
+            </td>
+            <td class="whitespace-nowrap px-3 py-3 text-right font-semibold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatUsd(pnl)}</td>
+            <td class="px-4 py-3 text-slate-300">${t.setup || '-'}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function renderHealthTable(logs) {
@@ -583,7 +768,7 @@
       }).join('');
     }
 
-    function renderCharts(logs, txs, catEntries) {
+    function renderCharts(logs, txs, catEntries, trades = []) {
       const labels = logs.map((l) => shortDate(l.date));
       const sleepVals = logs.map((l) => l.sleep_hours ?? null);
       const bbVals = logs.map((l) => l.body_battery ?? null);
@@ -716,6 +901,58 @@
           },
         });
       }
+
+      // Trade Charts
+      if (state.activeTab === 'trade') {
+        let cum = 0;
+        const eqLabels = trades.map((t, idx) => shortDate(t.date) + ' #' + (idx + 1));
+        const eqVals = trades.map((t) => { cum += (Number(t.pnl_usd) || 0); return Number(cum.toFixed(2)); });
+
+        destroyChart('tradeEquityChart');
+        state.charts.tradeEquityChart = new Chart(document.getElementById('tradeEquityChart'), {
+          type: 'line',
+          data: {
+            labels: eqLabels.length ? eqLabels : ['-'],
+            datasets: [{ label: 'PnL สะสม (USD)', data: eqVals.length ? eqVals : [0], borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.16)', fill: true, tension: 0.3 }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+              y: { ticks: { color: tickColor }, grid: { color: gridColor } },
+            },
+          },
+        });
+
+        const pairMap = {};
+        trades.forEach((t) => {
+          const p = t.pair || 'OTHER';
+          pairMap[p] = (pairMap[p] || 0) + (Number(t.pnl_usd) || 0);
+        });
+        const pLabels = Object.keys(pairMap);
+        const pVals = pLabels.map((p) => Number(pairMap[p].toFixed(2)));
+        const pColors = pVals.map((v) => (v >= 0 ? '#10b981' : '#f43f5e'));
+
+        destroyChart('tradePairChart');
+        state.charts.tradePairChart = new Chart(document.getElementById('tradePairChart'), {
+          type: 'bar',
+          data: {
+            labels: pLabels.length ? pLabels : ['-'],
+            datasets: [{ label: 'PnL (USD)', data: pVals.length ? pVals : [0], backgroundColor: pColors.length ? pColors : ['#334155'], borderRadius: 6 }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: tickColor }, grid: { display: false } },
+              y: { ticks: { color: tickColor }, grid: { color: gridColor } },
+            },
+          },
+        });
+      }
     }
 
     async function fetchLiveData() {
@@ -753,7 +990,7 @@
         btn.classList.toggle('bg-slate-900/90', !active);
         btn.classList.toggle('text-slate-300', !active);
       });
-      ['overview', 'health', 'finance'].forEach((t) => {
+      ['overview', 'health', 'finance', 'trade'].forEach((t) => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
       });
       renderAll();
@@ -793,6 +1030,18 @@
       document.getElementById('txSearch').addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
         renderTxTable(filterByPeriod(state.data.transactions || []));
+      });
+      document.getElementById('tradePairFilter').addEventListener('change', (e) => {
+        state.tradePairFilter = e.target.value;
+        renderTradeTable(filterByPeriod(state.data.trades || []));
+      });
+      document.getElementById('tradeOutcomeFilter').addEventListener('change', (e) => {
+        state.tradeOutcomeFilter = e.target.value;
+        renderTradeTable(filterByPeriod(state.data.trades || []));
+      });
+      document.getElementById('tradeSearch').addEventListener('input', (e) => {
+        state.tradeSearch = e.target.value;
+        renderTradeTable(filterByPeriod(state.data.trades || []));
       });
       document.getElementById('refreshBtn').addEventListener('click', () => {
         if (state.mode === 'live' || state.apiUrl) fetchLiveData();
