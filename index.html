@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flower Personal Dashboard — Garmin &amp; Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      background: #0b1120;
+      color: #e2e8f0;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 30px -12px rgba(2, 6, 23, 0.7);
+    }
+    .tab-btn-active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-violet-500 text-white shadow-lg shadow-sky-500/20">
+          <i data-lucide="sparkles" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">Flower Dashboard</h1>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <span id="statusBadge" class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2 py-0.5 font-medium text-amber-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+              โหมดตัวอย่าง
+            </span>
+            <span id="lastUpdatedText" class="hidden sm:inline">อัปเดตล่าสุด: ตัวอย่าง</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <select id="periodSelect" aria-label="เลือกช่วงเวลา" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-200 focus:border-sky-400 focus:outline-none sm:text-sm">
+          <option value="7">7 วันล่าสุด</option>
+          <option value="30" selected>30 วันล่าสุด</option>
+          <option value="all">ทั้งหมด</option>
+        </select>
+
+        <button id="refreshBtn" type="button" title="รีเฟรชข้อมูล" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-500/60 hover:text-white sm:text-sm">
+          <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+          <span class="hidden sm:inline">รีเฟรช</span>
+        </button>
+
+        <button id="openSettingsBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 sm:text-sm">
+          <i data-lucide="link" class="h-4 w-4"></i>
+          <span>เชื่อมต่อ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="mx-auto max-w-6xl px-4 pb-3">
+      <nav class="flex gap-2" aria-label="หมวดหมู่แดชบอร์ด">
+        <button data-tab="overview" type="button" class="tab-btn tab-btn-active flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition sm:flex-none sm:px-5 sm:text-sm">
+          <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+          <span>ภาพรวม</span>
+        </button>
+        <button data-tab="health" type="button" class="tab-btn flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 sm:flex-none sm:px-5 sm:text-sm">
+          <i data-lucide="heart-pulse" class="h-4 w-4"></i>
+          <span>สุขภาพ Garmin</span>
+        </button>
+        <button data-tab="finance" type="button" class="tab-btn flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 sm:flex-none sm:px-5 sm:text-sm">
+          <i data-lucide="wallet" class="h-4 w-4"></i>
+          <span>รายรับ-รายจ่าย</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-6xl space-y-5 px-4 py-5 pb-14">
+    <!-- Gentle Insight Banner -->
+    <section id="insightBanner" class="glass-card flex items-start gap-3 rounded-2xl border-sky-500/30 bg-gradient-to-r from-sky-950/60 via-slate-900/90 to-indigo-950/60 p-4">
+      <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/20 text-sky-300">
+        <i data-lucide="lightbulb" class="h-5 w-5"></i>
+      </div>
+      <div class="min-w-0 flex-1">
+        <p class="text-xs font-semibold uppercase tracking-wider text-sky-300">ข้อแนะนำแบบไม่หักโหม</p>
+        <p id="insightText" class="mt-1 text-sm leading-relaxed text-slate-200">กำลังโหลดข้อมูล...</p>
+      </div>
+    </section>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="space-y-5">
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>การนอนเฉลี่ย</span>
+            <i data-lucide="moon" class="h-4 w-4 text-indigo-400"></i>
+          </div>
+          <p id="kpiSleep" class="mt-2 text-2xl font-bold text-white">--</p>
+          <p id="kpiSleepSub" class="mt-1 text-xs text-slate-400">จาก Garmin LifeLog</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>ชีพจร / Body Battery</span>
+            <i data-lucide="activity" class="h-4 w-4 text-teal-400"></i>
+          </div>
+          <p id="kpiHrBb" class="mt-2 text-2xl font-bold text-white">--</p>
+          <p id="kpiHrBbSub" class="mt-1 text-xs text-slate-400">เฉลี่ยช่วงที่เลือก</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>รายจ่ายรวม</span>
+            <i data-lucide="arrow-up-right" class="h-4 w-4 text-rose-400"></i>
+          </div>
+          <p id="kpiExpense" class="mt-2 text-2xl font-bold text-rose-400">--</p>
+          <p id="kpiExpenseSub" class="mt-1 text-xs text-slate-400">0 รายการ</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>คงเหลือสุทธิ</span>
+            <i data-lucide="piggy-bank" class="h-4 w-4 text-emerald-400"></i>
+          </div>
+          <p id="kpiNet" class="mt-2 text-2xl font-bold text-emerald-400">--</p>
+          <p id="kpiIncomeSub" class="mt-1 text-xs text-slate-400">รายรับ --</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white">แนวโน้มการนอน &amp; Body Battery</h2>
+            <span class="text-xs text-slate-400">ชม. / คะแนน</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="overviewHealthChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white">สัดส่วนรายจ่ายตามหมวดหมู่</h2>
+            <span class="text-xs text-slate-400">บาท (฿)</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="overviewExpenseChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GARMIN HEALTH -->
+    <section id="tab-health" class="hidden space-y-5">
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">การนอนเฉลี่ย</p>
+          <p id="hSleep" class="mt-1.5 text-2xl font-bold text-indigo-300">--</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">ชีพจรขณะพักเฉลี่ย</p>
+          <p id="hRhr" class="mt-1.5 text-2xl font-bold text-rose-300">--</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Body Battery เฉลี่ย</p>
+          <p id="hBb" class="mt-1.5 text-2xl font-bold text-teal-300">--</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">ก้าวเดินเฉลี่ย/วัน</p>
+          <p id="hSteps" class="mt-1.5 text-2xl font-bold text-sky-300">--</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="mb-3 text-sm font-semibold text-white">ชั่วโมงนอนรายวัน (ชม.)</h2>
+          <div class="relative h-64">
+            <canvas id="healthSleepChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="mb-3 text-sm font-semibold text-white">ชีพจรขณะพัก (bpm) &amp; Body Battery</h2>
+          <div class="relative h-64">
+            <canvas id="healthHrChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card overflow-hidden rounded-2xl">
+        <div class="border-b border-slate-800 px-4 py-3">
+          <h2 class="text-sm font-semibold text-white">บันทึกสุขภาพล่าสุด (Garmin LifeLog)</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-900/90 text-xs uppercase text-slate-400">
+              <tr>
+                <th class="px-4 py-3">วันที่</th>
+                <th class="px-3 py-3 text-center">นอน</th>
+                <th class="px-3 py-3 text-center">ชีพจร</th>
+                <th class="px-3 py-3 text-center">Body Battery</th>
+                <th class="px-3 py-3 text-right">ก้าวเดิน</th>
+                <th class="px-4 py-3">ออกกำลังกาย</th>
+              </tr>
+            </thead>
+            <tbody id="healthTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FINANCES -->
+    <section id="tab-finance" class="hidden space-y-5">
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">รายรับรวม</p>
+          <p id="fIncome" class="mt-1.5 text-2xl font-bold text-emerald-400">--</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">รายจ่ายรวม</p>
+          <p id="fExpense" class="mt-1.5 text-2xl font-bold text-rose-400">--</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">คงเหลือสุทธิ</p>
+          <p id="fNet" class="mt-1.5 text-2xl font-bold text-sky-300">--</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">หมวดที่ใช้เยอะสุด</p>
+          <p id="fTopCat" class="mt-1.5 text-xl font-bold text-amber-300">--</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="mb-3 text-sm font-semibold text-white">รายจ่ายรายวัน (บาท)</h2>
+          <div class="relative h-64">
+            <canvas id="financeDailyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="mb-3 text-sm font-semibold text-white">รายจ่ายแยกหมวดหมู่</h2>
+          <div class="relative h-64">
+            <canvas id="financeCatChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card overflow-hidden rounded-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
+          <h2 class="text-sm font-semibold text-white">รายการรายรับ-รายจ่าย</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="catFilter" aria-label="กรองหมวดหมู่" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-400 focus:outline-none">
+              <option value="all">ทุกหมวดหมู่</option>
+            </select>
+            <input id="txSearch" type="text" placeholder="ค้นหารายการ..." class="w-36 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:w-48" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-900/90 text-xs uppercase text-slate-400">
+              <tr>
+                <th class="px-4 py-3">วันที่</th>
+                <th class="px-3 py-3">หมวดหมู่</th>
+                <th class="px-3 py-3">รายการ</th>
+                <th class="px-3 py-3">ช่องทาง</th>
+                <th class="px-4 py-3 text-right">จำนวนเงิน</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl border-slate-700 p-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">เชื่อมต่อข้อมูลจริง (Google Sheets)</h3>
+        <button id="closeSettingsBtn" type="button" aria-label="ปิดหน้าต่าง" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <p class="mt-1.5 text-xs leading-relaxed text-slate-400">
+        วางลิงก์ Web App (`/exec`) ของ Google Apps Script และรหัสลับของคุณ ข้อมูลนี้จะถูกเก็บไว้เฉพาะในเบราว์เซอร์บนเครื่องของคุณเท่านั้น (ไม่ถูกอัปโหลดขึ้น GitHub)
+      </p>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="inputApiUrl" class="mb-1 block text-xs font-medium text-slate-300">Apps Script Web App URL</label>
+          <input id="inputApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div>
+          <label for="inputSecret" class="mb-1 block text-xs font-medium text-slate-300">รหัสลับ (GARMIN_SYNC_SECRET)</label>
+          <input id="inputSecret" type="password" placeholder="garmin-flower-2026" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-end gap-2">
+        <button id="useDemoBtn" type="button" class="rounded-xl border border-slate-700 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800">
+          ใช้โหมดตัวอย่าง
+        </button>
+        <button id="saveConnectBtn" type="button" class="rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400">
+          บันทึกและดึงข้อมูลจริง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-2.5 text-xs font-medium text-white opacity-0 shadow-xl transition-opacity duration-300"></div>
+
+  <script>
+    const DEMO_DATA = {
+      updatedAt: 'โหมดตัวอย่าง',
+      lifeLogs: [
+        { date: '2026-12-13', sleep_hours: 6.2, resting_hr: 59, body_battery: 68, sleep_score: 71, steps: 7420, exercise: 'เดินเร็ว 30 นาที', mood: 'ปกติ', notes: '' },
+        { date: '2026-12-14', sleep_hours: 7.4, resting_hr: 56, body_battery: 84, sleep_score: 82, steps: 10850, exercise: 'ตีกอล์ฟ (120 นาที)', mood: 'สดชื่น', notes: '' },
+        { date: '2026-12-15', sleep_hours: 5.5, resting_hr: 63, body_battery: 52, sleep_score: 61, steps: 6100, exercise: '', mood: 'เหนื่อยล้า', notes: 'เข้าเวรดึก' },
+        { date: '2026-12-16', sleep_hours: 6.8, resting_hr: 58, body_battery: 74, sleep_score: 76, steps: 8300, exercise: 'เล่นบอล (60 นาที)', mood: 'ดี', notes: '' },
+        { date: '2026-12-17', sleep_hours: 7.1, resting_hr: 57, body_battery: 79, sleep_score: 79, steps: 7950, exercise: '', mood: 'ปกติ', notes: '' },
+        { date: '2026-12-18', sleep_hours: 5.8, resting_hr: 61, body_battery: 60, sleep_score: 66, steps: 6890, exercise: '', mood: 'ง่วงเล็กน้อย', notes: '' },
+        { date: '2026-12-19', sleep_hours: 7.2, resting_hr: 56, body_battery: 82, sleep_score: 81, steps: 9120, exercise: 'ยืดเส้น 20 นาที', mood: 'สดชื่น', notes: '' },
+      ],
+      transactions: [
+        { date: '2026-12-13', type: 'รายจ่าย', category: 'อาหาร', item: 'ข้าวกลางวัน + กาแฟ', amount: 185, payment: 'โอนเงิน', note: '' },
+        { date: '2026-12-14', type: 'รายจ่าย', category: 'อื่นๆ', item: 'ค่าสนามกอล์ฟ', amount: 1200, payment: 'บัตรเครดิต', note: '' },
+        { date: '2026-12-15', type: 'รายรับ', category: 'เงินเดือน', item: 'เงินเดือน / ค่าตอบแทน', amount: 35000, payment: 'โอนเงิน', note: '' },
+        { date: '2026-12-16', type: 'รายจ่าย', category: 'อาหาร', item: 'มื้อเย็นหลังเล่นบอล', amount: 320, payment: 'พร้อมเพย์', note: '' },
+        { date: '2026-12-17', type: 'รายจ่าย', category: 'ของใช้', item: 'ของใช้เข้าบ้าน', amount: 640, payment: 'บัตรเครดิต', note: '' },
+        { date: '2026-12-18', type: 'รายจ่าย', category: 'อาหาร', item: 'กาแฟและขนม', amount: 145, payment: 'โอนเงิน', note: '' },
+        { date: '2026-12-19', type: 'รายจ่าย', category: 'เดินทาง', item: 'เติมน้ำมัน', amount: 500, payment: 'บัตรเครดิต', note: '' },
+      ],
+    };
+
+    const CAT_COLORS = {
+      'อาหาร': '#f59e0b',
+      'เดินทาง': '#38bdf8',
+      'ของใช้': '#a78bfa',
+      'ที่พัก': '#2dd4bf',
+      'เงินเดือน': '#34d399',
+      'อื่นๆ': '#94a3b8',
+    };
+
+    const state = {
+      mode: 'demo',
+      apiUrl: '',
+      secret: '',
+      period: '30',
+      activeTab: 'overview',
+      categoryFilter: 'all',
+      searchQuery: '',
+      data: DEMO_DATA,
+      charts: {},
+    };
+
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 3000);
+    }
+
+    function formatBaht(num) {
+      return Number(num || 0).toLocaleString('th-TH', { maximumFractionDigits: 0 }) + ' ฿';
+    }
+
+    function shortDate(iso) {
+      if (!iso) return '-';
+      const parts = String(iso).split('-');
+      return parts.length === 3 ? parts[2] + '/' + parts[1] : iso;
+    }
+
+    function filterByPeriod(items) {
+      if (state.period === 'all') return items;
+      const days = Number(state.period) || 30;
+      if (!items.length) return [];
+      const sorted = [...items].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const latestStr = sorted[sorted.length - 1].date;
+      const latest = new Date(latestStr + 'T00:00:00');
+      if (isNaN(latest.getTime())) return sorted;
+      const cutoff = new Date(latest.getTime() - (days - 1) * 86400000);
+      return sorted.filter((it) => {
+        const d = new Date(String(it.date) + 'T00:00:00');
+        return isNaN(d.getTime()) || d >= cutoff;
+      });
+    }
+
+    function destroyChart(id) {
+      if (state.charts[id]) {
+        state.charts[id].destroy();
+        delete state.charts[id];
+      }
+    }
+
+    function buildInsight(logs, txs) {
+      const sleeps = logs.map((l) => Number(l.sleep_hours)).filter((n) => n > 0);
+      const bbs = logs.map((l) => Number(l.body_battery)).filter((n) => n > 0);
+      const avgSleep = sleeps.length ? sleeps.reduce((a, b) => a + b, 0) / sleeps.length : 0;
+      const avgBb = bbs.length ? bbs.reduce((a, b) => a + b, 0) / bbs.length : 0;
+      const exDays = logs.filter((l) => l.exercise && l.exercise !== '-').length;
+      const expense = txs.filter((t) => t.type !== 'รายรับ').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+
+      const tips = [];
+      if (avgSleep > 0 && avgSleep < 6.5) {
+        tips.push('การนอนเฉลี่ยอยู่ที่ ' + avgSleep.toFixed(1) + ' ชม. คืนนี้ลองเข้านอนเร็วขึ้นสัก 30 นาทีเพื่อให้ร่างกายฟื้นตัวดีขึ้นครับ');
+      } else if (avgSleep >= 6.5) {
+        tips.push('การนอนเฉลี่ยดีมาก (' + avgSleep.toFixed(1) + ' ชม.) รักษาจังหวะนี้ไว้ต่อเนื่องเลยครับ');
+      }
+      if (avgBb > 0 && avgBb < 65) {
+        tips.push('Body Battery เฉลี่ยค่อนข้างต่ำ (' + Math.round(avgBb) + ') ช่วงนี้เน้นพักผ่อนและออกกำลังกายเบาๆ ไม่ต้องหักโหมครับ');
+      } else if (logs.length >= 4 && exDays < 2) {
+        tips.push('ช่วงนี้ขยับร่างกายน้อยไปนิด ลองหาเวลาว่างเดินเบาๆ หรือยืดเส้นสัก 20 นาทีก็ช่วยคลายล้าได้ดีครับ');
+      }
+      if (expense > 0) {
+        tips.push('รายจ่ายรวมช่วงที่เลือกอยู่ที่ ' + formatBaht(expense));
+      }
+      return tips.length ? tips.join(' • ') : 'ยังไม่มีข้อมูลเพียงพอ ลองส่งข้อความหรือซิงก์ Garmin เพื่อเริ่มวิเคราะห์ได้เลยครับ';
+    }
+
+    function updateStatusUI() {
+      const badge = document.getElementById('statusBadge');
+      const upd = document.getElementById('lastUpdatedText');
+      if (state.mode === 'live') {
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 font-medium text-emerald-300';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>เชื่อมต่อข้อมูลจริง';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2 py-0.5 font-medium text-amber-300';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>โหมดตัวอย่าง';
+      }
+      upd.textContent = 'อัปเดต: ' + (state.data.updatedAt || '-');
+    }
+
+    function renderAll() {
+      updateStatusUI();
+      const logs = filterByPeriod(state.data.lifeLogs || []);
+      const txs = filterByPeriod(state.data.transactions || []);
+
+      // Metrics
+      const sleeps = logs.map((l) => Number(l.sleep_hours)).filter((n) => n > 0);
+      const rhrs = logs.map((l) => Number(l.resting_hr)).filter((n) => n > 0);
+      const bbs = logs.map((l) => Number(l.body_battery)).filter((n) => n > 0);
+      const stepsArr = logs.map((l) => Number(l.steps)).filter((n) => n > 0);
+
+      const avgSleep = sleeps.length ? (sleeps.reduce((a, b) => a + b, 0) / sleeps.length).toFixed(1) + ' ชม.' : '-';
+      const avgRhr = rhrs.length ? Math.round(rhrs.reduce((a, b) => a + b, 0) / rhrs.length) + ' bpm' : '-';
+      const avgBb = bbs.length ? Math.round(bbs.reduce((a, b) => a + b, 0) / bbs.length) : '-';
+      const avgSteps = stepsArr.length ? Math.round(stepsArr.reduce((a, b) => a + b, 0) / stepsArr.length).toLocaleString('th-TH') : '-';
+
+      const income = txs.filter((t) => t.type === 'รายรับ').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const expenseItems = txs.filter((t) => t.type !== 'รายรับ');
+      const expense = expenseItems.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const net = income - expense;
+
+      // Category totals
+      const catMap = {};
+      expenseItems.forEach((t) => {
+        const c = t.category || 'อื่นๆ';
+        catMap[c] = (catMap[c] || 0) + (Number(t.amount) || 0);
+      });
+      const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      const topCat = catEntries.length ? catEntries[0][0] : '-';
+
+      // Insight
+      document.getElementById('insightText').textContent = buildInsight(logs, txs);
+
+      // Overview KPIs
+      document.getElementById('kpiSleep').textContent = avgSleep;
+      document.getElementById('kpiSleepSub').textContent = 'บันทึก ' + sleeps.length + ' วัน';
+      document.getElementById('kpiHrBb').textContent = avgRhr + ' / ' + avgBb;
+      document.getElementById('kpiHrBbSub').textContent = 'Resting HR / Body Battery';
+      document.getElementById('kpiExpense').textContent = formatBaht(expense);
+      document.getElementById('kpiExpenseSub').textContent = expenseItems.length + ' รายการรายจ่าย';
+      document.getElementById('kpiNet').textContent = (net >= 0 ? '+' : '') + formatBaht(net);
+      document.getElementById('kpiNet').className = 'mt-2 text-2xl font-bold ' + (net >= 0 ? 'text-emerald-400' : 'text-rose-400');
+      document.getElementById('kpiIncomeSub').textContent = 'รายรับ ' + formatBaht(income);
+
+      // Health KPIs
+      document.getElementById('hSleep').textContent = avgSleep;
+      document.getElementById('hRhr').textContent = avgRhr;
+      document.getElementById('hBb').textContent = avgBb === '-' ? '-' : avgBb + ' / 100';
+      document.getElementById('hSteps').textContent = avgSteps;
+
+      // Finance KPIs
+      document.getElementById('fIncome').textContent = formatBaht(income);
+      document.getElementById('fExpense').textContent = formatBaht(expense);
+      document.getElementById('fNet').textContent = (net >= 0 ? '+' : '') + formatBaht(net);
+      document.getElementById('fTopCat').textContent = topCat;
+
+      // Update Category Filter Dropdown
+      const catSelect = document.getElementById('catFilter');
+      const allCats = Array.from(new Set(txs.map((t) => t.category || 'อื่นๆ')));
+      const prevCat = state.categoryFilter;
+      catSelect.innerHTML = '<option value="all">ทุกหมวดหมู่</option>' +
+        allCats.map((c) => '<option value="' + c + '">' + c + '</option>').join('');
+      catSelect.value = allCats.includes(prevCat) ? prevCat : 'all';
+      state.categoryFilter = catSelect.value;
+
+      // Render Tables
+      renderHealthTable(logs);
+      renderTxTable(txs);
+
+      // Render Charts for active tab
+      renderCharts(logs, txs, catEntries);
+    }
+
+    function renderHealthTable(logs) {
+      const tbody = document.getElementById('healthTableBody');
+      const rev = [...logs].reverse();
+      if (!rev.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">ยังไม่มีข้อมูลสุขภาพในช่วงเวลานี้</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rev.map((l) => `
+        <tr class="hover:bg-slate-900/50">
+          <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-200">${l.date}</td>
+          <td class="px-3 py-3 text-center text-indigo-300 font-semibold">${l.sleep_hours ? l.sleep_hours + ' ชม.' : '-'}</td>
+          <td class="px-3 py-3 text-center text-rose-300">${l.resting_hr ? l.resting_hr + ' bpm' : '-'}</td>
+          <td class="px-3 py-3 text-center text-teal-300">${l.body_battery ?? '-'}</td>
+          <td class="px-3 py-3 text-right text-slate-300">${l.steps ? Number(l.steps).toLocaleString('th-TH') : '-'}</td>
+          <td class="px-4 py-3 text-slate-300">${l.exercise || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTxTable(txs) {
+      const tbody = document.getElementById('txTableBody');
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = [...txs].reverse().filter((t) => {
+        if (state.categoryFilter !== 'all' && (t.category || 'อื่นๆ') !== state.categoryFilter) return false;
+        if (q && !String(t.item || '').toLowerCase().includes(q) && !String(t.category || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">ไม่พบรายการที่ตรงกับตัวกรอง</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map((t) => {
+        const isInc = t.type === 'รายรับ';
+        return `
+          <tr class="hover:bg-slate-900/50">
+            <td class="whitespace-nowrap px-4 py-3 text-slate-400">${t.date}</td>
+            <td class="px-3 py-3">
+              <span class="inline-block rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-medium text-slate-200">${t.category || 'อื่นๆ'}</span>
+            </td>
+            <td class="px-3 py-3 font-medium text-slate-200">${t.item || '-'}</td>
+            <td class="px-3 py-3 text-slate-400">${t.payment || '-'}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-right font-semibold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">
+              ${isInc ? '+' : '-'}${formatBaht(t.amount)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCharts(logs, txs, catEntries) {
+      const labels = logs.map((l) => shortDate(l.date));
+      const sleepVals = logs.map((l) => l.sleep_hours ?? null);
+      const bbVals = logs.map((l) => l.body_battery ?? null);
+      const rhrVals = logs.map((l) => l.resting_hr ?? null);
+
+      const catLabels = catEntries.length ? catEntries.map((e) => e[0]) : ['ยังไม่มีรายจ่าย'];
+      const catVals = catEntries.length ? catEntries.map((e) => e[1]) : [1];
+      const catBg = catEntries.length
+        ? catEntries.map((e) => CAT_COLORS[e[0]] || '#64748b')
+        : ['#334155'];
+
+      const gridColor = 'rgba(148, 163, 184, 0.12)';
+      const tickColor = '#94a3b8';
+
+      // Overview Charts
+      if (state.activeTab === 'overview') {
+        destroyChart('overviewHealthChart');
+        state.charts.overviewHealthChart = new Chart(document.getElementById('overviewHealthChart'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'การนอน (ชม.)', data: sleepVals, borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,0.18)', fill: true, tension: 0.35, yAxisID: 'y' },
+              { label: 'Body Battery', data: bbVals, borderColor: '#2dd4bf', backgroundColor: 'transparent', borderDash: [5, 4], tension: 0.35, yAxisID: 'y1' },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 12 } } },
+            scales: {
+              x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+              y: { position: 'left', min: 0, max: 12, ticks: { color: tickColor }, grid: { color: gridColor } },
+              y1: { position: 'right', min: 0, max: 100, ticks: { color: '#2dd4bf' }, grid: { drawOnChartArea: false } },
+            },
+          },
+        });
+
+        destroyChart('overviewExpenseChart');
+        state.charts.overviewExpenseChart = new Chart(document.getElementById('overviewExpenseChart'), {
+          type: 'doughnut',
+          data: { labels: catLabels, datasets: [{ data: catVals, backgroundColor: catBg, borderWidth: 0 }] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', boxWidth: 12, padding: 12 } } },
+          },
+        });
+      }
+
+      // Health Charts
+      if (state.activeTab === 'health') {
+        destroyChart('healthSleepChart');
+        state.charts.healthSleepChart = new Chart(document.getElementById('healthSleepChart'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{ label: 'ชั่วโมงนอน', data: sleepVals, backgroundColor: '#6366f1', borderRadius: 6 }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: tickColor }, grid: { display: false } },
+              y: { min: 0, max: 10, ticks: { color: tickColor }, grid: { color: gridColor } },
+            },
+          },
+        });
+
+        destroyChart('healthHrChart');
+        state.charts.healthHrChart = new Chart(document.getElementById('healthHrChart'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'ชีพจรขณะพัก (bpm)', data: rhrVals, borderColor: '#fb7185', tension: 0.3, yAxisID: 'y' },
+              { label: 'Body Battery', data: bbVals, borderColor: '#2dd4bf', tension: 0.3, yAxisID: 'y1' },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 12 } } },
+            scales: {
+              x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+              y: { position: 'left', ticks: { color: '#fb7185' }, grid: { color: gridColor } },
+              y1: { position: 'right', min: 0, max: 100, ticks: { color: '#2dd4bf' }, grid: { drawOnChartArea: false } },
+            },
+          },
+        });
+      }
+
+      // Finance Charts
+      if (state.activeTab === 'finance') {
+        const dailyMap = {};
+        txs.filter((t) => t.type !== 'รายรับ').forEach((t) => {
+          dailyMap[t.date] = (dailyMap[t.date] || 0) + (Number(t.amount) || 0);
+        });
+        const dailyDates = Object.keys(dailyMap).sort();
+
+        destroyChart('financeDailyChart');
+        state.charts.financeDailyChart = new Chart(document.getElementById('financeDailyChart'), {
+          type: 'bar',
+          data: {
+            labels: dailyDates.map(shortDate),
+            datasets: [{ label: 'รายจ่าย (บาท)', data: dailyDates.map((d) => dailyMap[d]), backgroundColor: '#f43f5e', borderRadius: 6 }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: tickColor }, grid: { display: false } },
+              y: { ticks: { color: tickColor }, grid: { color: gridColor } },
+            },
+          },
+        });
+
+        destroyChart('financeCatChart');
+        state.charts.financeCatChart = new Chart(document.getElementById('financeCatChart'), {
+          type: 'doughnut',
+          data: { labels: catLabels, datasets: [{ data: catVals, backgroundColor: catBg, borderWidth: 0 }] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', boxWidth: 12 } } },
+          },
+        });
+      }
+    }
+
+    async function fetchLiveData() {
+      if (!state.apiUrl || !state.secret) {
+        showToast('กรุณากรอก URL และรหัสลับในเมนูเชื่อมต่อก่อนครับ');
+        return;
+      }
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true;
+      try {
+        const sep = state.apiUrl.includes('?') ? '&' : '?';
+        const url = state.apiUrl + sep + 'action=dashboard&secret=' + encodeURIComponent(state.secret);
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status !== 'ok') {
+          showToast('เชื่อมต่อไม่สำเร็จ: ' + (json.error || json.status));
+          return;
+        }
+        state.mode = 'live';
+        state.data = json;
+        renderAll();
+        showToast('อัปเดตข้อมูลจริงเรียบร้อยแล้ว!');
+      } catch (err) {
+        showToast('ไม่สามารถดึงข้อมูลได้ กรุณาตรวจสอบลิงก์ /exec และสิทธิ์ Deploy (Anyone)');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('tab-btn-active', active);
+        btn.classList.toggle('bg-slate-900/90', !active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+      ['overview', 'health', 'finance'].forEach((t) => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
+      });
+      renderAll();
+    }
+
+    function openSettings() {
+      document.getElementById('inputApiUrl').value = state.apiUrl;
+      document.getElementById('inputSecret').value = state.secret || 'garmin-flower-2026';
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettings() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function init() {
+      if (window.lucide) lucide.createIcons();
+
+      state.apiUrl = safeGetStorage('flower_api_url');
+      state.secret = safeGetStorage('flower_secret');
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('periodSelect').addEventListener('change', (e) => {
+        state.period = e.target.value;
+        renderAll();
+      });
+      document.getElementById('catFilter').addEventListener('change', (e) => {
+        state.categoryFilter = e.target.value;
+        renderTxTable(filterByPeriod(state.data.transactions || []));
+      });
+      document.getElementById('txSearch').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderTxTable(filterByPeriod(state.data.transactions || []));
+      });
+      document.getElementById('refreshBtn').addEventListener('click', () => {
+        if (state.mode === 'live' || state.apiUrl) fetchLiveData();
+        else { renderAll(); showToast('รีเฟรชโหมดตัวอย่างแล้ว'); }
+      });
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+      document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+      document.getElementById('settingsModal').addEventListener('click', (e) => {
+        if (e.target.id === 'settingsModal') closeSettings();
+      });
+      document.getElementById('useDemoBtn').addEventListener('click', () => {
+        state.mode = 'demo';
+        state.data = DEMO_DATA;
+        closeSettings();
+        renderAll();
+        showToast('สลับเป็นโหมดตัวอย่างแล้ว');
+      });
+      document.getElementById('saveConnectBtn').addEventListener('click', () => {
+        state.apiUrl = document.getElementById('inputApiUrl').value.trim();
+        state.secret = document.getElementById('inputSecret').value.trim();
+        safeSetStorage('flower_api_url', state.apiUrl);
+        safeSetStorage('flower_secret', state.secret);
+        closeSettings();
+        fetchLiveData();
+      });
+
+      renderAll();
+      if (state.apiUrl && state.secret) {
+        fetchLiveData();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
