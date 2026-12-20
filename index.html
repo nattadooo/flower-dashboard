@@ -178,6 +178,31 @@
         </div>
       </div>
 
+      <!-- Live Trading Radar: EntryZones & OpenTrades -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="glass-card overflow-hidden rounded-2xl">
+          <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="crosshair" class="h-4 w-4 text-amber-400"></i>
+              <h2 class="text-sm font-semibold text-white">โซนรอเข้าวันนี้ (EntryZones)</h2>
+            </div>
+            <span id="entryZonesCount" class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300">0 โซน</span>
+          </div>
+          <div id="entryZonesList" class="divide-y divide-slate-800/70 p-3 text-xs sm:text-sm"></div>
+        </div>
+
+        <div class="glass-card overflow-hidden rounded-2xl">
+          <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="radar" class="h-4 w-4 text-emerald-400"></i>
+              <h2 class="text-sm font-semibold text-white">ไม้ที่ถืออยู่ (OpenTrades)</h2>
+            </div>
+            <span id="openTradesCount" class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">0 ไม้</span>
+          </div>
+          <div id="openTradesList" class="divide-y divide-slate-800/70 p-3 text-xs sm:text-sm"></div>
+        </div>
+      </div>
+
       <div class="glass-card overflow-hidden rounded-2xl">
         <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
           <div class="flex items-center gap-2">
@@ -473,6 +498,13 @@
         { date: '2026-12-18', pair: 'XAUUSD', side: 'Buy', lot: 0.05, pnl_usd: -18, outcome: 'Loss', setup: 'เข้าไวก่อนแท่งคอนเฟิร์มปิด', notes: '' },
         { date: '2026-12-19', pair: 'XAUUSD', side: 'Buy', lot: 0.05, pnl_usd: 54, outcome: 'Win', setup: 'ตามเทรนด์ขาขึ้น H1', notes: '' },
       ],
+      entryZones: [
+        { zone_id: 'Z1220_1', date: '2026-12-20', pair: 'XAUUSD (Gold)', recommended_side: 'Buy', confidence_pct: 74, entry_style: 'Pullback', entry_zone: 3662.00, sl: 3651.20, tp1: 3688.50, tp2: 3705.20, status: 'Waiting' },
+        { zone_id: 'Z1220_2', date: '2026-12-20', pair: 'EURUSD', recommended_side: 'Sell', confidence_pct: 68, entry_style: 'Break & Retest', entry_zone: 1.08450, sl: 1.08680, tp1: 1.08120, tp2: 1.07900, status: 'Triggered' },
+      ],
+      openTrades: [
+        { trade_id: 'T12201405', opened_at: '2026-12-20 14:05', held_hours: 1.5, pair: 'XAUUSD', side: 'Buy', lot: 0.05, entry_price: 3662.50, sl: 3651.20, tp: 3688.50, expected_hold: 'Intraday 2-5 ชม.', last_alert: '', notes: 'เด้งกรอบเอเชีย' },
+      ],
     };
 
     const CAT_COLORS = {
@@ -667,12 +699,91 @@
 
       renderTradeSection(trades, logs);
 
+      // Render Live Trading Radar (EntryZones & OpenTrades)
+      renderLiveTradingPanels(state.data.entryZones || [], state.data.openTrades || []);
+
       // Render Tables
       renderHealthTable(logs);
       renderTxTable(txs);
 
       // Render Charts for active tab
       renderCharts(logs, txs, catEntries, trades);
+    }
+
+    function formatPairPrice(pair, val) {
+      if (val === null || val === undefined || val === '' || isNaN(Number(val))) return '-';
+      const up = String(pair || '').toUpperCase();
+      const dec = (up.includes('XAU') || up.includes('GOLD')) ? 2 : (up.includes('JPY') ? 3 : 5);
+      return Number(val).toFixed(dec);
+    }
+
+    function renderLiveTradingPanels(zones, openTrades) {
+      const zCount = document.getElementById('entryZonesCount');
+      const zBox = document.getElementById('entryZonesList');
+      if (zCount) zCount.textContent = zones.length + ' โซน';
+      if (zBox) {
+        if (!zones.length) {
+          zBox.innerHTML = '<div class="py-5 text-center text-slate-500">ยังไม่มีโซนรอเข้าของวันนี้ (อัปเดตอัตโนมัติตอน Pre-Market 13:30 น.)</div>';
+        } else {
+          zBox.innerHTML = zones.map((z) => {
+            const isBuy = String(z.recommended_side || '').toLowerCase() === 'buy';
+            const isTrig = String(z.status || '').toLowerCase() === 'triggered';
+            const statusCls = isTrig
+              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+              : 'bg-amber-500/15 text-amber-300 border border-amber-500/25';
+            const statusLabel = isTrig ? 'Triggered (แตะโซนแล้ว)' : 'Waiting (กำลังเฝ้า)';
+            return `
+              <div class="py-3 first:pt-1 last:pb-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-white">${z.pair || '-'}</span>
+                    <span class="rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-rose-500/15 text-rose-300'}">${z.recommended_side || '-'} ${z.confidence_pct ? z.confidence_pct + '%' : ''}</span>
+                  </div>
+                  <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusCls}">${statusLabel}</span>
+                </div>
+                <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
+                  <span>โซนเข้า: <strong class="text-white">${formatPairPrice(z.pair, z.entry_zone)}</strong> (${z.entry_style || 'Pullback'})</span>
+                  <span>SL: <strong class="text-rose-300">${formatPairPrice(z.pair, z.sl)}</strong></span>
+                  <span>TP: <strong class="text-emerald-300">${formatPairPrice(z.pair, z.tp1)}</strong> / ${formatPairPrice(z.pair, z.tp2)}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const oCount = document.getElementById('openTradesCount');
+      const oBox = document.getElementById('openTradesList');
+      if (oCount) oCount.textContent = openTrades.length + ' ไม้';
+      if (oBox) {
+        if (!openTrades.length) {
+          oBox.innerHTML = '<div class="py-5 text-center text-slate-500">ไม่มีออเดอร์เปิดค้างอยู่ (พิมพ์บอกใน LINE ตอนเปิดไม้ได้เลย)</div>';
+        } else {
+          oBox.innerHTML = openTrades.map((t) => {
+            const isBuy = String(t.side || '').toLowerCase() === 'buy';
+            const heldTxt = t.held_hours != null ? 'ถือมาแล้ว ' + t.held_hours + ' ชม.' : (t.opened_at || '-');
+            return `
+              <div class="py-3 first:pt-1 last:pb-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-white">${t.pair || '-'}</span>
+                    <span class="rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${t.side || '-'} ${t.lot ? t.lot + ' lot' : ''}</span>
+                  </div>
+                  <span class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-medium text-sky-300">${heldTxt}</span>
+                </div>
+                <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
+                  <span>เข้า: <strong class="text-white">${formatPairPrice(t.pair, t.entry_price)}</strong></span>
+                  <span>SL: <strong class="text-rose-300">${formatPairPrice(t.pair, t.sl)}</strong></span>
+                  <span>TP: <strong class="text-emerald-300">${formatPairPrice(t.pair, t.tp)}</strong></span>
+                </div>
+                <div class="mt-1 text-[11px] text-slate-400">
+                  เป้าหมายเวลา: ${t.expected_hold || 'Intraday 2-5 ชม.'}${t.notes ? ' • ' + t.notes : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
     }
 
     function renderTradeSection(trades, logs) {
