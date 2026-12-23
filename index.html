@@ -466,7 +466,7 @@
         </div>
         <div class="glass-card rounded-2xl p-4">
           <div class="flex items-center justify-between text-xs text-slate-400">
-            <span>Daily PnL (Kill-Switch -10%)</span>
+            <span>Daily PnL (Kill-Switch -9%)</span>
           </div>
           <p id="botDailyPnl" class="mt-1.5 text-xl font-bold text-emerald-400">--</p>
           <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
@@ -558,7 +558,7 @@
           </div>
 
           <div class="overflow-x-auto rounded-xl border border-slate-800">
-            <div class="bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">เทียบความเสี่ยง Risk 1% vs 2% vs 5% (Max Drawdown Check)</div>
+            <div class="bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">เทียบความเสี่ยง Risk 1% / 2% / 3% / 5% (Max Drawdown Check)</div>
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-950/60 text-[11px] uppercase text-slate-400">
                 <tr>
@@ -985,7 +985,7 @@
         dEl.textContent = (dPct >= 0 ? '+' : '') + dPct.toFixed(2) + '% (' + (Number(bot.daily_pnl) >= 0 ? '+' : '') + Number(bot.daily_pnl || 0).toFixed(2) + ' ' + cur + ')';
         dEl.className = 'mt-1.5 text-xl font-bold ' + (dPct >= 0 ? 'text-emerald-400' : 'text-rose-400');
 
-        const lossRatio = dPct < 0 ? Math.min(100, (Math.abs(dPct) / 10.0) * 100) : 0;
+        const lossRatio = dPct < 0 ? Math.min(100, (Math.abs(dPct) / 9.0) * 100) : 0;
         const bar = document.getElementById('botLossBar');
         bar.style.width = (dPct < 0 ? lossRatio : 100) + '%';
         bar.className = 'h-full rounded-full transition-all ' + (dPct >= 0 ? 'bg-emerald-400' : (lossRatio >= 75 ? 'bg-rose-500' : 'bg-amber-400'));
@@ -1080,7 +1080,7 @@
         const rBody = document.getElementById('btRiskBody');
         const risks = bt.risk_comparison || [];
         rBody.innerHTML = risks.length
-          ? risks.map((r) => '<tr class="' + (Number(r.risk_pct) === 5 ? 'bg-rose-500/5' : '') + '">' +
+          ? risks.map((r) => '<tr class="' + (Number(r.risk_pct) === 3 ? 'bg-violet-500/15' : (Number(r.risk_pct) === 5 ? 'bg-rose-500/5' : '')) + '">' +
               '<td class="px-3 py-2 font-bold text-white">' + Number(r.risk_pct || 0).toFixed(1) + '%</td>' +
               '<td class="px-2 py-2 text-right font-semibold ' + (Number(r.net_return_pct) >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (Number(r.net_return_pct) >= 0 ? '+' : '') + Number(r.net_return_pct || 0).toFixed(1) + '%</td>' +
               '<td class="px-2 py-2 text-right font-semibold ' + (Number(r.max_drawdown_pct) > 25 ? 'text-rose-400' : 'text-amber-300') + '">-' + Number(r.max_drawdown_pct || 0).toFixed(1) + '%</td>' +
