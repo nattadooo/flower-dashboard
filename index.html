@@ -93,6 +93,10 @@
           <i data-lucide="candlestick-chart" class="h-3.5 w-3.5 sm:h-4 sm:w-4"></i>
           <span>Trade Journal</span>
         </button>
+        <button data-tab="autobot" type="button" class="tab-btn flex flex-1 items-center justify-center gap-1 rounded-xl bg-slate-900/90 px-2 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 sm:flex-none sm:gap-1.5 sm:px-4 sm:text-sm">
+          <i data-lucide="bot" class="h-3.5 w-3.5 sm:h-4 sm:w-4"></i>
+          <span>XAU Auto-Bot</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -429,6 +433,172 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 5: XAU AUTO-BOT (EXNESS MT5) -->
+    <section id="tab-autobot" class="hidden space-y-5">
+      <!-- Live Status Header Banner -->
+      <div class="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border-amber-500/25 bg-gradient-to-r from-slate-900 via-slate-900/95 to-amber-950/30 p-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
+            <i data-lucide="cpu" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm font-bold text-white sm:text-base">XAUUSD Auto-Trader (Exness MT5)</h2>
+              <span id="botLiveBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-300">OFFLINE</span>
+              <span id="botModeBadge" class="rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-300">DEMO</span>
+            </div>
+            <p id="botHeartbeatText" class="mt-1 text-xs text-slate-400">รอบทำงาน: 16:00–02:30 เปิดไม้ | 02:30–05:30 ดูแลไม้ | 06:00 สรุป LINE 1 ครั้ง</p>
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-1 text-right text-xs">
+          <span id="botRemoteCmdBadge" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-emerald-300">Remote: RUNNING</span>
+          <span class="text-[11px] text-slate-400">พิมพ์ "หยุดบอททอง" / "เปิดบอททอง" ใน LINE OA</span>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Balance / Equity</p>
+          <p id="botBalance" class="mt-1.5 text-xl font-bold text-white">--</p>
+          <p id="botEquitySub" class="mt-1 text-xs text-slate-400">Equity: --</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Daily PnL (Kill-Switch -10%)</span>
+          </div>
+          <p id="botDailyPnl" class="mt-1.5 text-xl font-bold text-emerald-400">--</p>
+          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div id="botLossBar" class="h-full rounded-full bg-emerald-400 transition-all" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">ราคา XAUUSD / Spread</p>
+          <p id="botPrice" class="mt-1.5 text-xl font-bold text-amber-300">--</p>
+          <p id="botPosSpreadSub" class="mt-1 text-xs text-slate-400">ถือ 0/2 ไม้ • Spread --</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">กลยุทธ์ &amp; Confluence Score</p>
+          <p id="botScore" class="mt-1.5 text-xl font-bold text-sky-300">-- / 100</p>
+          <p id="botStratSub" class="mt-1 text-xs text-slate-400">Strategy: --</p>
+        </div>
+      </div>
+
+      <!-- Live Analysis + Economic News Radar -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-white">วิเคราะห์กราฟเรียลไทม์ (MTF + Regime)</h3>
+            <span id="botRegimeBadge" class="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-xs font-semibold text-indigo-300">Range</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-900/90 p-2.5 border border-slate-800">
+              <p class="text-[11px] text-slate-400">H4 Trend</p>
+              <p id="botH4" class="mt-1 text-xs font-bold text-white">--</p>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 p-2.5 border border-slate-800">
+              <p class="text-[11px] text-slate-400">H1 Trend</p>
+              <p id="botH1" class="mt-1 text-xs font-bold text-white">--</p>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 p-2.5 border border-slate-800">
+              <p class="text-[11px] text-slate-400">M15 Signal</p>
+              <p id="botM15" class="mt-1 text-xs font-bold text-white">--</p>
+            </div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">การประเมินล่าสุดของบอท</p>
+            <p id="botLastReason" class="mt-1 text-xs leading-relaxed text-slate-200">--</p>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Macro Headline Bias: <strong id="botMacroBias" class="text-slate-200">Neutral</strong></span>
+            <span id="botAlgoStatus" class="text-emerald-400">MT5 Algo: พร้อม</span>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-white">Economic News Radar (USD / Gold)</h3>
+            <span id="botNewsBadge" class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">CLEAR</span>
+          </div>
+          <div id="botNewsList" class="divide-y divide-slate-800/70 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Backtest & Walk-Forward Report -->
+      <div class="glass-card rounded-2xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white">ผล Backtest &amp; Walk-Forward (ข้อมูลจริง Exness MT5)</h3>
+            <p id="btMetaText" class="text-xs text-slate-400">ยังไม่มีรายงาน Backtest</p>
+          </div>
+          <span id="btBestStratBadge" class="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-300">Best: --</span>
+        </div>
+
+        <div class="relative h-64">
+          <canvas id="botBacktestChart"></canvas>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <div class="bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">เปรียบเทียบกลยุทธ์ (Baseline Risk 2%)</div>
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-950/60 text-[11px] uppercase text-slate-400">
+                <tr>
+                  <th class="px-3 py-2">กลยุทธ์</th>
+                  <th class="px-2 py-2 text-right">Trades</th>
+                  <th class="px-2 py-2 text-right">WR%</th>
+                  <th class="px-2 py-2 text-right">PF</th>
+                  <th class="px-2 py-2 text-right">OOS PF</th>
+                  <th class="px-3 py-2 text-right">MaxDD</th>
+                </tr>
+              </thead>
+              <tbody id="btStratBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <div class="bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">เทียบความเสี่ยง Risk 1% vs 2% vs 5% (Max Drawdown Check)</div>
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-950/60 text-[11px] uppercase text-slate-400">
+                <tr>
+                  <th class="px-3 py-2">Risk/ไม้</th>
+                  <th class="px-2 py-2 text-right">Net Ret</th>
+                  <th class="px-2 py-2 text-right">MaxDD</th>
+                  <th class="px-2 py-2 text-right">แพ้ติดกัน</th>
+                  <th class="px-3 py-2 text-right">Final Eq</th>
+                </tr>
+              </thead>
+              <tbody id="btRiskBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+        <p id="btRiskNote" class="text-xs text-amber-300/90"></p>
+      </div>
+
+      <!-- Recent Bot Decisions & Audit Log -->
+      <div class="glass-card overflow-hidden rounded-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+          <h3 class="text-sm font-semibold text-white">Audit Log การวิเคราะห์และตัดสินใจล่าสุด</h3>
+          <span id="botDecCount" class="text-xs text-slate-400">0 รายการ</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/90 text-[11px] uppercase text-slate-400">
+              <tr>
+                <th class="px-3 py-2.5">เวลา</th>
+                <th class="px-2 py-2.5 text-right">ราคา</th>
+                <th class="px-2 py-2.5">กลยุทธ์</th>
+                <th class="px-2 py-2.5 text-center">Score</th>
+                <th class="px-2 py-2.5 text-center">Action</th>
+                <th class="px-3 py-2.5">เหตุผล</th>
+              </tr>
+            </thead>
+            <tbody id="botDecisionsBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Settings Modal -->
@@ -505,6 +675,68 @@
       openTrades: [
         { trade_id: 'T12201405', opened_at: '2026-12-20 14:05', held_hours: 1.5, pair: 'XAUUSD', side: 'Buy', lot: 0.05, entry_price: 3662.50, sl: 3651.20, tp: 3688.50, expected_hold: 'Intraday 2-5 ชม.', last_alert: '', notes: 'เด้งกรอบเอเชีย' },
       ],
+      botStatus: {
+        updated_at: '2026-12-23 23:45:00',
+        state: 'ENTRY_OPEN',
+        mode: 'DEMO_LIVE',
+        account_type: 'DEMO',
+        currency: 'USD',
+        balance: 10240.50,
+        equity: 10312.80,
+        floating_pnl: 72.30,
+        daily_pnl: 145.80,
+        daily_pnl_pct: 1.44,
+        open_positions_count: 1,
+        max_open_positions: 2,
+        symbol: 'XAUUSD',
+        price: 2648.40,
+        spread_usd: 0.21,
+        strategy_name: 'trend_pullback',
+        regime: 'Trending',
+        h4_trend: 'Bullish',
+        h1_trend: 'Bullish',
+        m15_signal: 'WAIT',
+        confluence_score: 72,
+        news_status: 'CLEAR',
+        news_risk_level: 'NORMAL',
+        macro_bias: 'Gold-Bullish',
+        next_news: [
+          { title: 'USD Core PCE Price Index m/m', impact: 'High', hhmm: '20:30', minutes_until: 125, forecast: '0.2%', previous: '0.3%' },
+          { title: 'USD Unemployment Claims', impact: 'Medium', hhmm: '20:30', minutes_until: 125, forecast: '220K', previous: '224K' },
+        ],
+        remote_command: 'RUNNING',
+        last_message: 'H4/H1 Bullish ชัดเจน — รอราคาย่อเข้าโซน EMA20 บน M15 เพื่อยืนยันแท่งเทียน',
+        algo_enabled: true,
+      },
+      botDecisions: [
+        { timestamp: '2026-12-23 23:45', symbol: 'XAUUSD', price: 2648.40, strategy: 'trend_pullback', regime: 'Trending', score: 72, news_status: 'CLEAR', action: 'WAIT', reason: 'ราคายังไม่ย่อเข้าโซน EMA20/50 บน M15' },
+        { timestamp: '2026-12-23 21:30', symbol: 'XAUUSD', price: 2641.20, strategy: 'trend_pullback', regime: 'Trending', score: 84, news_status: 'CLEAR', action: 'OPEN_BUY', reason: 'Trend Pullback BUY: H4 HH/HL + Bullish Engulfing' },
+      ],
+      backtestReport: {
+        generated_at: '2026-12-23 23:30',
+        symbol: 'XAUUSD (ตัวอย่าง)',
+        period: 'รอเชื่อมข้อมูลจริงจาก Exness MT5',
+        session_window: '16:00-02:30 entry / 05:30 end TH',
+        best_strategy: 'trend_pullback',
+        recommended_risk_note: 'ตัวอย่างการเปรียบเทียบ Risk 1% vs 2% vs 5% — รัน run_backtest.py --sync เพื่ออัปเดตตัวเลขจริง',
+        strategies: [
+          { strategy: 'trend_pullback', total_trades: 42, win_rate_pct: 47.6, profit_factor: 1.58, out_of_sample_pf: 1.44, max_drawdown_pct: 7.4 },
+          { strategy: 'session_breakout', total_trades: 28, win_rate_pct: 42.9, profit_factor: 1.32, out_of_sample_pf: 1.18, max_drawdown_pct: 9.2 },
+          { strategy: 'mean_reversion', total_trades: 19, win_rate_pct: 52.6, profit_factor: 1.24, out_of_sample_pf: 1.09, max_drawdown_pct: 6.8 },
+        ],
+        risk_comparison: [
+          { risk_pct: 1.0, net_return_pct: 16.4, max_drawdown_pct: 4.1, max_consecutive_losses: 4, final_balance: 11640 },
+          { risk_pct: 2.0, net_return_pct: 34.2, max_drawdown_pct: 8.3, max_consecutive_losses: 4, final_balance: 13420 },
+          { risk_pct: 5.0, net_return_pct: 88.5, max_drawdown_pct: 21.8, max_consecutive_losses: 4, final_balance: 18850 },
+        ],
+        equity_curve: [
+          { time: 'Day 1', balance: 10000, segment: 'IS' },
+          { time: 'Day 30', balance: 11800, segment: 'IS' },
+          { time: 'Day 60', balance: 13200, segment: 'IS' },
+          { time: 'Day 90', balance: 15100, segment: 'OOS' },
+          { time: 'Day 120', balance: 18850, segment: 'OOS' },
+        ],
+      },
     };
 
     const CAT_COLORS = {
@@ -702,12 +934,200 @@
       // Render Live Trading Radar (EntryZones & OpenTrades)
       renderLiveTradingPanels(state.data.entryZones || [], state.data.openTrades || []);
 
+      // Render XAU Auto-Bot Section
+      renderAutobotSection(state.data.botStatus || null, state.data.botDecisions || [], state.data.backtestReport || null);
+
       // Render Tables
       renderHealthTable(logs);
       renderTxTable(txs);
 
       // Render Charts for active tab
       renderCharts(logs, txs, catEntries, trades);
+    }
+
+    function renderAutobotSection(bot, decisions, bt) {
+      const badge = document.getElementById('botLiveBadge');
+      const modeBadge = document.getElementById('botModeBadge');
+      const hbText = document.getElementById('botHeartbeatText');
+      const remoteBadge = document.getElementById('botRemoteCmdBadge');
+
+      if (!bot) {
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-400';
+          badge.textContent = 'ยังไม่มีข้อมูลซิงก์';
+        }
+      } else {
+        const st = String(bot.state || 'OFFLINE').toUpperCase();
+        const cur = bot.currency || 'USD';
+        const fmtMoney = (v) => Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur;
+
+        let badgeCls = 'bg-emerald-500/15 text-emerald-300';
+        if (st.includes('PAUSED')) badgeCls = 'bg-amber-500/15 text-amber-300';
+        else if (st.includes('KILL') || st.includes('BLACKOUT')) badgeCls = 'bg-rose-500/15 text-rose-300';
+        else if (st.includes('OFF') || st.includes('WAIT')) badgeCls = 'bg-slate-700 text-slate-300';
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ' + badgeCls;
+          badge.textContent = st;
+        }
+        if (modeBadge) modeBadge.textContent = (bot.account_type || 'DEMO') + ' • ' + (bot.mode || 'DEMO_LIVE');
+        if (hbText) hbText.textContent = 'อัปเดตล่าสุด: ' + (bot.updated_at || '-') + ' | รอบทำงาน 16:00–05:30 น. (สรุป LINE 06:00 น.)';
+        if (remoteBadge) {
+          const isPaused = String(bot.remote_command || 'RUNNING').toUpperCase() === 'PAUSED';
+          remoteBadge.className = 'rounded-lg border px-2.5 py-1 font-semibold ' + (isPaused ? 'border-amber-500/40 bg-amber-500/15 text-amber-300' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300');
+          remoteBadge.textContent = 'Remote: ' + (bot.remote_command || 'RUNNING');
+        }
+
+        document.getElementById('botBalance').textContent = fmtMoney(bot.balance);
+        document.getElementById('botEquitySub').textContent = 'Equity: ' + fmtMoney(bot.equity) + ' (Float ' + (Number(bot.floating_pnl) >= 0 ? '+' : '') + Number(bot.floating_pnl || 0).toFixed(2) + ')';
+
+        const dPct = Number(bot.daily_pnl_pct || 0);
+        const dEl = document.getElementById('botDailyPnl');
+        dEl.textContent = (dPct >= 0 ? '+' : '') + dPct.toFixed(2) + '% (' + (Number(bot.daily_pnl) >= 0 ? '+' : '') + Number(bot.daily_pnl || 0).toFixed(2) + ' ' + cur + ')';
+        dEl.className = 'mt-1.5 text-xl font-bold ' + (dPct >= 0 ? 'text-emerald-400' : 'text-rose-400');
+
+        const lossRatio = dPct < 0 ? Math.min(100, (Math.abs(dPct) / 10.0) * 100) : 0;
+        const bar = document.getElementById('botLossBar');
+        bar.style.width = (dPct < 0 ? lossRatio : 100) + '%';
+        bar.className = 'h-full rounded-full transition-all ' + (dPct >= 0 ? 'bg-emerald-400' : (lossRatio >= 75 ? 'bg-rose-500' : 'bg-amber-400'));
+
+        document.getElementById('botPrice').textContent = (bot.symbol || 'XAUUSD') + ' ' + Number(bot.price || 0).toFixed(2);
+        document.getElementById('botPosSpreadSub').textContent = 'ถือ ' + (bot.open_positions_count || 0) + '/' + (bot.max_open_positions || 2) + ' ไม้ • Spread $' + Number(bot.spread_usd || 0).toFixed(2);
+
+        document.getElementById('botScore').textContent = (bot.confluence_score || 0) + ' / 100';
+        document.getElementById('botStratSub').textContent = 'Strategy: ' + (bot.strategy_name || 'auto');
+
+        document.getElementById('botRegimeBadge').textContent = bot.regime || 'Range';
+        document.getElementById('botH4').textContent = bot.h4_trend || '-';
+        document.getElementById('botH1').textContent = bot.h1_trend || '-';
+        document.getElementById('botM15').textContent = bot.m15_signal || 'WAIT';
+        document.getElementById('botLastReason').textContent = bot.last_message || '-';
+        document.getElementById('botMacroBias').textContent = bot.macro_bias || 'Neutral';
+        const algoEl = document.getElementById('botAlgoStatus');
+        algoEl.textContent = bot.algo_enabled === false ? 'MT5 Algo: ปิดอยู่!' : 'MT5 Algo: พร้อมทำงาน';
+        algoEl.className = bot.algo_enabled === false ? 'font-semibold text-rose-400' : 'text-emerald-400';
+
+        const nBadge = document.getElementById('botNewsBadge');
+        const nStat = String(bot.news_status || 'CLEAR');
+        nBadge.textContent = nStat;
+        nBadge.className = 'rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (
+          nStat === 'BLACKOUT_ACTIVE' ? 'bg-rose-500/20 text-rose-300' :
+          nStat === 'CLEAR' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
+        );
+
+        const nList = document.getElementById('botNewsList');
+        const events = bot.next_news || [];
+        if (!events.length) {
+          nList.innerHTML = '<div class="py-4 text-center text-slate-500">ไม่มีข่าว USD ระดับ High/Medium ในช่วง 18 ชม. ข้างหน้า</div>';
+        } else {
+          nList.innerHTML = events.map((ev) => {
+            const isHigh = ev.impact === 'High';
+            const pill = isHigh ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/15 text-amber-300';
+            const eta = ev.minutes_until !== null && ev.minutes_until !== undefined
+              ? (ev.minutes_until >= 0 ? 'อีก ' + ev.minutes_until + ' นาที' : Math.abs(ev.minutes_until) + ' นาทีก่อน')
+              : '';
+            return '<div class="flex items-center justify-between gap-2 py-2">' +
+              '<div class="min-w-0"><span class="mr-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold ' + pill + '">' + (ev.impact || '') + '</span>' +
+              '<span class="font-medium text-slate-200">' + (ev.title || '') + '</span></div>' +
+              '<div class="shrink-0 text-right text-slate-400"><span class="font-semibold text-slate-200">' + (ev.hhmm || '') + ' น.</span>' +
+              (eta ? '<div class="text-[10px]">' + eta + '</div>' : '') + '</div></div>';
+          }).join('');
+        }
+      }
+
+      // Decisions Table
+      const decBody = document.getElementById('botDecisionsBody');
+      const decCount = document.getElementById('botDecCount');
+      if (decCount) decCount.textContent = decisions.length + ' รายการ';
+      if (decBody) {
+        if (!decisions.length) {
+          decBody.innerHTML = '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">ยังไม่มีบันทึกการวิเคราะห์</td></tr>';
+        } else {
+          decBody.innerHTML = decisions.map((d) => {
+            const act = String(d.action || 'WAIT');
+            let actCls = 'bg-slate-800 text-slate-300';
+            if (act.includes('OPEN') || act.includes('DRY_RUN')) actCls = 'bg-emerald-500/20 text-emerald-300';
+            else if (act.includes('BLOCKED') || act.includes('ERROR')) actCls = 'bg-rose-500/20 text-rose-300';
+            else if (act.includes('BE') || act.includes('TRAIL')) actCls = 'bg-sky-500/20 text-sky-300';
+            return '<tr class="hover:bg-slate-900/60">' +
+              '<td class="whitespace-nowrap px-3 py-2 text-slate-400">' + (d.timestamp || '-') + '</td>' +
+              '<td class="whitespace-nowrap px-2 py-2 text-right font-mono text-slate-200">' + Number(d.price || 0).toFixed(2) + '</td>' +
+              '<td class="whitespace-nowrap px-2 py-2 text-slate-300">' + (d.strategy || '-') + '</td>' +
+              '<td class="px-2 py-2 text-center font-semibold text-sky-300">' + (d.score || 0) + '</td>' +
+              '<td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ' + actCls + '">' + act + '</span></td>' +
+              '<td class="px-3 py-2 text-slate-300">' + (d.reason || '-') + '</td></tr>';
+          }).join('');
+        }
+      }
+
+      // Backtest Section
+      if (bt) {
+        document.getElementById('btMetaText').textContent = (bt.symbol || 'XAUUSD') + ' • ' + (bt.period || '') + ' (อัปเดต ' + (bt.generated_at || '-') + ')';
+        document.getElementById('btBestStratBadge').textContent = 'Best: ' + (bt.best_strategy || 'auto');
+        document.getElementById('btRiskNote').textContent = bt.recommended_risk_note || '';
+
+        const sBody = document.getElementById('btStratBody');
+        const strats = bt.strategies || [];
+        sBody.innerHTML = strats.length
+          ? strats.map((s) => '<tr class="' + (s.strategy === bt.best_strategy ? 'bg-amber-500/10' : '') + '">' +
+              '<td class="px-3 py-2 font-semibold text-white">' + s.strategy + '</td>' +
+              '<td class="px-2 py-2 text-right text-slate-300">' + s.total_trades + '</td>' +
+              '<td class="px-2 py-2 text-right text-sky-300">' + Number(s.win_rate_pct || 0).toFixed(1) + '%</td>' +
+              '<td class="px-2 py-2 text-right font-semibold ' + (Number(s.profit_factor) >= 1.2 ? 'text-emerald-400' : 'text-amber-300') + '">' + Number(s.profit_factor || 0).toFixed(2) + '</td>' +
+              '<td class="px-2 py-2 text-right ' + (Number(s.out_of_sample_pf) >= 1.1 ? 'text-emerald-400' : 'text-rose-400') + '">' + Number(s.out_of_sample_pf || 0).toFixed(2) + '</td>' +
+              '<td class="px-3 py-2 text-right text-rose-300">-' + Number(s.max_drawdown_pct || 0).toFixed(1) + '%</td></tr>').join('')
+          : '<tr><td colspan="6" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
+
+        const rBody = document.getElementById('btRiskBody');
+        const risks = bt.risk_comparison || [];
+        rBody.innerHTML = risks.length
+          ? risks.map((r) => '<tr class="' + (Number(r.risk_pct) === 5 ? 'bg-rose-500/5' : '') + '">' +
+              '<td class="px-3 py-2 font-bold text-white">' + Number(r.risk_pct || 0).toFixed(1) + '%</td>' +
+              '<td class="px-2 py-2 text-right font-semibold ' + (Number(r.net_return_pct) >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (Number(r.net_return_pct) >= 0 ? '+' : '') + Number(r.net_return_pct || 0).toFixed(1) + '%</td>' +
+              '<td class="px-2 py-2 text-right font-semibold ' + (Number(r.max_drawdown_pct) > 25 ? 'text-rose-400' : 'text-amber-300') + '">-' + Number(r.max_drawdown_pct || 0).toFixed(1) + '%</td>' +
+              '<td class="px-2 py-2 text-right text-slate-300">' + (r.max_consecutive_losses || 0) + ' ไม้</td>' +
+              '<td class="px-3 py-2 text-right font-mono text-slate-200">$' + Number(r.final_balance || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }) + '</td></tr>').join('')
+          : '<tr><td colspan="5" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
+
+        if (state.activeTab === 'autobot') {
+          const eq = bt.equity_curve || [];
+          destroyChart('botBacktestChart');
+          const canvas = document.getElementById('botBacktestChart');
+          if (canvas && eq.length) {
+            state.charts.botBacktestChart = new Chart(canvas, {
+              type: 'line',
+              data: {
+                labels: eq.map((p) => p.time),
+                datasets: [{
+                  label: 'Backtest Equity ($)',
+                  data: eq.map((p) => p.balance),
+                  borderColor: '#f59e0b',
+                  backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                  fill: true,
+                  tension: 0.25,
+                  pointRadius: 2,
+                  segment: {
+                    borderColor: (ctx) => {
+                      const seg = eq[ctx.p1DataIndex] && eq[ctx.p1DataIndex].segment;
+                      return seg === 'OOS' ? '#10b981' : '#f59e0b';
+                    },
+                  },
+                }],
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+                },
+                scales: {
+                  x: { ticks: { color: '#94a3b8', maxTicksLimit: 8 }, grid: { display: false } },
+                  y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                },
+              },
+            });
+          }
+        }
+      }
     }
 
     function formatPairPrice(pair, val) {
@@ -1215,7 +1635,7 @@
         btn.classList.toggle('bg-slate-900/90', !active);
         btn.classList.toggle('text-slate-300', !active);
       });
-      ['overview', 'health', 'finance', 'trade'].forEach((t) => {
+      ['overview', 'health', 'finance', 'trade', 'autobot'].forEach((t) => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
       });
       renderAll();
