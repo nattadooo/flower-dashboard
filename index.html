@@ -499,8 +499,8 @@
         { date: '2026-12-19', pair: 'XAUUSD', side: 'Buy', lot: 0.05, pnl_usd: 54, outcome: 'Win', setup: 'ตามเทรนด์ขาขึ้น H1', notes: '' },
       ],
       entryZones: [
-        { zone_id: 'Z1220_1', date: '2026-12-20', pair: 'XAUUSD (Gold)', recommended_side: 'Buy', confidence_pct: 74, entry_style: 'Pullback', entry_zone: 3662.00, sl: 3651.20, tp1: 3688.50, tp2: 3705.20, status: 'Waiting' },
-        { zone_id: 'Z1220_2', date: '2026-12-20', pair: 'EURUSD', recommended_side: 'Sell', confidence_pct: 68, entry_style: 'Break & Retest', entry_zone: 1.08450, sl: 1.08680, tp1: 1.08120, tp2: 1.07900, status: 'Triggered' },
+        { zone_id: 'Z1220_1', date: '2026-12-20', pair: 'XAUUSD (Gold)', recommended_side: 'Buy', grade: 'A', confidence_pct: 74, entry_style: 'Pullback', entry_zone: 3662.00, entry_low: 3659.50, entry_high: 3664.50, entry_range: '3659.50-3664.50', sl: 3651.20, tp1: 3688.50, tp2: 3705.20, invalidation_price: 3652.80, status: 'Waiting' },
+        { zone_id: 'Z1220_2', date: '2026-12-20', pair: 'EURUSD', recommended_side: 'Sell', grade: 'B', confidence_pct: 68, entry_style: 'Break & Retest', entry_zone: 1.08450, entry_low: 1.08400, entry_high: 1.08500, entry_range: '1.08400-1.08500', sl: 1.08980, tp1: 1.07390, tp2: 1.06966, invalidation_price: 1.08900, status: 'Triggered' },
       ],
       openTrades: [
         { trade_id: 'T12201405', opened_at: '2026-12-20 14:05', held_hours: 1.5, pair: 'XAUUSD', side: 'Buy', lot: 0.05, entry_price: 3662.50, sl: 3651.20, tp: 3688.50, expected_hold: 'Intraday 2-5 ชม.', last_alert: '', notes: 'เด้งกรอบเอเชีย' },
@@ -727,24 +727,43 @@
         } else {
           zBox.innerHTML = zones.map((z) => {
             const isBuy = String(z.recommended_side || '').toLowerCase() === 'buy';
-            const isTrig = String(z.status || '').toLowerCase() === 'triggered';
-            const statusCls = isTrig
-              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-              : 'bg-amber-500/15 text-amber-300 border border-amber-500/25';
-            const statusLabel = isTrig ? 'Triggered (แตะโซนแล้ว)' : 'Waiting (กำลังเฝ้า)';
+            const st = String(z.status || 'Waiting').toLowerCase();
+            let statusCls = 'bg-amber-500/15 text-amber-300 border border-amber-500/25';
+            let statusLabel = 'Waiting (กำลังเฝ้า)';
+            if (st === 'triggered') {
+              statusCls = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+              statusLabel = 'Triggered (M15 คอนเฟิร์มแล้ว)';
+            } else if (st === 'invalidated') {
+              statusCls = 'bg-rose-500/15 text-rose-300 border border-rose-500/30';
+              statusLabel = 'Invalidated (ยกเลิกแผน)';
+            } else if (st === 'missed') {
+              statusCls = 'bg-slate-700/60 text-slate-300 border border-slate-600/50';
+              statusLabel = 'Missed (ถึง TP1 แล้ว)';
+            }
+            const gradeBadge = z.grade
+              ? `<span class="rounded-md bg-violet-500/20 px-1.5 py-0.5 text-[11px] font-bold text-violet-300 border border-violet-500/30">เกรด ${z.grade}</span>`
+              : '';
+            const entryText = (z.entry_low != null && z.entry_high != null && Number(z.entry_low) !== Number(z.entry_high))
+              ? `${formatPairPrice(z.pair, z.entry_low)}–${formatPairPrice(z.pair, z.entry_high)}`
+              : formatPairPrice(z.pair, z.entry_zone);
+            const invHtml = z.invalidation_price != null && z.invalidation_price !== ''
+              ? `<span>ยกเลิกแผน: <strong class="text-amber-300">${formatPairPrice(z.pair, z.invalidation_price)}</strong></span>`
+              : '';
             return `
               <div class="py-3 first:pt-1 last:pb-1">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
                     <span class="font-bold text-white">${z.pair || '-'}</span>
                     <span class="rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-rose-500/15 text-rose-300'}">${z.recommended_side || '-'} ${z.confidence_pct ? z.confidence_pct + '%' : ''}</span>
+                    ${gradeBadge}
                   </div>
                   <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusCls}">${statusLabel}</span>
                 </div>
                 <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
-                  <span>โซนเข้า: <strong class="text-white">${formatPairPrice(z.pair, z.entry_zone)}</strong> (${z.entry_style || 'Pullback'})</span>
+                  <span>โซนเข้า: <strong class="text-white">${entryText}</strong> (${z.entry_style || 'Pullback'})</span>
                   <span>SL: <strong class="text-rose-300">${formatPairPrice(z.pair, z.sl)}</strong></span>
                   <span>TP: <strong class="text-emerald-300">${formatPairPrice(z.pair, z.tp1)}</strong> / ${formatPairPrice(z.pair, z.tp2)}</span>
+                  ${invHtml}
                 </div>
               </div>
             `;
