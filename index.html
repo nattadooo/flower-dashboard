@@ -466,7 +466,7 @@
         </div>
         <div class="glass-card rounded-2xl p-4">
           <div class="flex items-center justify-between text-xs text-slate-400">
-            <span>Daily PnL (Kill-Switch -9%)</span>
+            <span id="botKillSwitchLabel">Daily PnL (Kill-Switch -9%)</span>
           </div>
           <p id="botDailyPnl" class="mt-1.5 text-xl font-bold text-emerald-400">--</p>
           <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
@@ -621,7 +621,7 @@
         </div>
         <div>
           <label for="inputSecret" class="mb-1 block text-xs font-medium text-slate-300">รหัสลับ (GARMIN_SYNC_SECRET)</label>
-          <input id="inputSecret" type="password" placeholder="garmin-flower-2026" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none" />
+          <input id="inputSecret" type="password" placeholder="กรอกรหัสลับของคุณ" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none" />
         </div>
       </div>
 
@@ -791,21 +791,47 @@
       return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function shortDate(iso) {
       if (!iso) return '-';
       const parts = String(iso).split('-');
       return parts.length === 3 ? parts[2] + '/' + parts[1] : iso;
     }
 
-    function filterByPeriod(items) {
+    function getSharedAnchorDate() {
+      if (state.mode === 'live') {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      }
+      const allDates = []
+        .concat((state.data.lifeLogs || []).map((x) => x.date))
+        .concat((state.data.transactions || []).map((x) => x.date))
+        .concat((state.data.trades || []).map((x) => x.date))
+        .filter(Boolean)
+        .sort();
+      if (allDates.length) {
+        const dt = new Date(allDates[allDates.length - 1] + 'T00:00:00');
+        if (!isNaN(dt.getTime())) return dt;
+      }
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function filterByPeriod(items, anchorDate) {
       if (state.period === 'all') return items;
       const days = Number(state.period) || 30;
       if (!items.length) return [];
       const sorted = [...items].sort((a, b) => String(a.date).localeCompare(String(b.date)));
-      const latestStr = sorted[sorted.length - 1].date;
-      const latest = new Date(latestStr + 'T00:00:00');
-      if (isNaN(latest.getTime())) return sorted;
-      const cutoff = new Date(latest.getTime() - (days - 1) * 86400000);
+      const anchor = anchorDate && !isNaN(anchorDate.getTime()) ? anchorDate : getSharedAnchorDate();
+      const cutoff = new Date(anchor.getTime() - (days - 1) * 86400000);
       return sorted.filter((it) => {
         const d = new Date(String(it.date) + 'T00:00:00');
         return isNaN(d.getTime()) || d >= cutoff;
@@ -864,8 +890,9 @@
 
     function renderAll() {
       updateStatusUI();
-      const logs = filterByPeriod(state.data.lifeLogs || []);
-      const txs = filterByPeriod(state.data.transactions || []);
+      const anchorDate = getSharedAnchorDate();
+      const logs = filterByPeriod(state.data.lifeLogs || [], anchorDate);
+      const txs = filterByPeriod(state.data.transactions || [], anchorDate);
 
       // Metrics
       const sleeps = logs.map((l) => Number(l.sleep_hours)).filter((n) => n > 0);
@@ -892,7 +919,7 @@
       const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
       const topCat = catEntries.length ? catEntries[0][0] : '-';
 
-      const trades = filterByPeriod(state.data.trades || []);
+      const trades = filterByPeriod(state.data.trades || [], anchorDate);
 
       // Insight
       document.getElementById('insightText').textContent = buildInsight(logs, txs, trades);
@@ -925,7 +952,7 @@
       const allCats = Array.from(new Set(txs.map((t) => t.category || 'อื่นๆ')));
       const prevCat = state.categoryFilter;
       catSelect.innerHTML = '<option value="all">ทุกหมวดหมู่</option>' +
-        allCats.map((c) => '<option value="' + c + '">' + c + '</option>').join('');
+        allCats.map((c) => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>').join('');
       catSelect.value = allCats.includes(prevCat) ? prevCat : 'all';
       state.categoryFilter = catSelect.value;
 
@@ -955,6 +982,33 @@
           badge.className = 'inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-400';
           badge.textContent = 'ยังไม่มีข้อมูลซิงก์';
         }
+        if (modeBadge) modeBadge.textContent = '-';
+        if (hbText) hbText.textContent = 'ยังไม่มีข้อมูลการซิงก์จากเครื่อง Local PC';
+        document.getElementById('botBalance').textContent = '--';
+        document.getElementById('botEquitySub').textContent = 'Equity: --';
+        const dElEmpty = document.getElementById('botDailyPnl');
+        dElEmpty.textContent = '--';
+        dElEmpty.className = 'mt-1.5 text-xl font-bold text-slate-400';
+        const barEmpty = document.getElementById('botLossBar');
+        barEmpty.style.width = '0%';
+        barEmpty.className = 'h-full rounded-full bg-slate-600 transition-all';
+        document.getElementById('botPrice').textContent = '--';
+        document.getElementById('botPosSpreadSub').textContent = 'ถือ 0/2 ไม้ • Spread --';
+        document.getElementById('botScore').textContent = '-- / 100';
+        document.getElementById('botStratSub').textContent = 'Strategy: --';
+        document.getElementById('botRegimeBadge').textContent = '-';
+        document.getElementById('botH4').textContent = '-';
+        document.getElementById('botH1').textContent = '-';
+        document.getElementById('botM15').textContent = '-';
+        document.getElementById('botLastReason').textContent = '-';
+        document.getElementById('botMacroBias').textContent = '-';
+        const algoEmpty = document.getElementById('botAlgoStatus');
+        algoEmpty.textContent = 'MT5 Algo: --';
+        algoEmpty.className = 'text-slate-400';
+        const nBadgeEmpty = document.getElementById('botNewsBadge');
+        nBadgeEmpty.textContent = '--';
+        nBadgeEmpty.className = 'rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-400';
+        document.getElementById('botNewsList').innerHTML = '<div class="py-4 text-center text-slate-500">ยังไม่มีข้อมูลข่าวจากบอท</div>';
       } else {
         const st = String(bot.state || 'OFFLINE').toUpperCase();
         const cur = bot.currency || 'USD';
@@ -994,15 +1048,20 @@
         document.getElementById('botBalance').textContent = fmtMoney(bot.balance);
         document.getElementById('botEquitySub').textContent = 'Equity: ' + fmtMoney(bot.equity) + ' (Float ' + (Number(bot.floating_pnl) >= 0 ? '+' : '') + Number(bot.floating_pnl || 0).toFixed(2) + ')';
 
+        const maxDailyLoss = Number(bot.max_daily_loss_pct) > 0 ? Number(bot.max_daily_loss_pct) : 9.0;
+        const ksLabel = document.getElementById('botKillSwitchLabel');
+        if (ksLabel) ksLabel.textContent = 'Daily PnL (Kill-Switch -' + maxDailyLoss.toFixed(0) + '%)';
+
         const dPct = Number(bot.daily_pnl_pct || 0);
         const dEl = document.getElementById('botDailyPnl');
         dEl.textContent = (dPct >= 0 ? '+' : '') + dPct.toFixed(2) + '% (' + (Number(bot.daily_pnl) >= 0 ? '+' : '') + Number(bot.daily_pnl || 0).toFixed(2) + ' ' + cur + ')';
         dEl.className = 'mt-1.5 text-xl font-bold ' + (dPct >= 0 ? 'text-emerald-400' : 'text-rose-400');
 
-        const lossRatio = dPct < 0 ? Math.min(100, (Math.abs(dPct) / 9.0) * 100) : 0;
+        const lossRatio = dPct < 0 ? Math.min(100, (Math.abs(dPct) / maxDailyLoss) * 100) : 0;
+        const gainRatio = dPct > 0 ? Math.min(100, (dPct / maxDailyLoss) * 100) : 0;
         const bar = document.getElementById('botLossBar');
-        bar.style.width = (dPct < 0 ? lossRatio : 100) + '%';
-        bar.className = 'h-full rounded-full transition-all ' + (dPct >= 0 ? 'bg-emerald-400' : (lossRatio >= 75 ? 'bg-rose-500' : 'bg-amber-400'));
+        bar.style.width = (dPct < 0 ? lossRatio : gainRatio) + '%';
+        bar.className = 'h-full rounded-full transition-all ' + (dPct > 0 ? 'bg-emerald-400' : (dPct === 0 ? 'bg-slate-600' : (lossRatio >= 75 ? 'bg-rose-500' : 'bg-amber-400')));
 
         document.getElementById('botPrice').textContent = (bot.symbol || 'XAUUSD') + ' ' + Number(bot.price || 0).toFixed(2);
         document.getElementById('botPosSpreadSub').textContent = 'ถือ ' + (bot.open_positions_count || 0) + '/' + (bot.max_open_positions || 2) + ' ไม้ • Spread $' + Number(bot.spread_usd || 0).toFixed(2);
@@ -1037,13 +1096,13 @@
             const isHigh = ev.impact === 'High';
             const pill = isHigh ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/15 text-amber-300';
             const eta = ev.minutes_until !== null && ev.minutes_until !== undefined
-              ? (ev.minutes_until >= 0 ? 'อีก ' + ev.minutes_until + ' นาที' : Math.abs(ev.minutes_until) + ' นาทีก่อน')
+              ? (Number(ev.minutes_until) >= 0 ? 'อีก ' + Number(ev.minutes_until) + ' นาที' : Math.abs(Number(ev.minutes_until)) + ' นาทีก่อน')
               : '';
             return '<div class="flex items-center justify-between gap-2 py-2">' +
-              '<div class="min-w-0"><span class="mr-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold ' + pill + '">' + (ev.impact || '') + '</span>' +
-              '<span class="font-medium text-slate-200">' + (ev.title || '') + '</span></div>' +
-              '<div class="shrink-0 text-right text-slate-400"><span class="font-semibold text-slate-200">' + (ev.hhmm || '') + ' น.</span>' +
-              (eta ? '<div class="text-[10px]">' + eta + '</div>' : '') + '</div></div>';
+              '<div class="min-w-0"><span class="mr-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold ' + pill + '">' + escapeHtml(ev.impact || '') + '</span>' +
+              '<span class="font-medium text-slate-200">' + escapeHtml(ev.title || '') + '</span></div>' +
+              '<div class="shrink-0 text-right text-slate-400"><span class="font-semibold text-slate-200">' + escapeHtml(ev.hhmm || '') + ' น.</span>' +
+              (eta ? '<div class="text-[10px]">' + escapeHtml(eta) + '</div>' : '') + '</div></div>';
           }).join('');
         }
       }
@@ -1063,18 +1122,25 @@
             else if (act.includes('BLOCKED') || act.includes('ERROR')) actCls = 'bg-rose-500/20 text-rose-300';
             else if (act.includes('BE') || act.includes('TRAIL')) actCls = 'bg-sky-500/20 text-sky-300';
             return '<tr class="hover:bg-slate-900/60">' +
-              '<td class="whitespace-nowrap px-3 py-2 text-slate-400">' + (d.timestamp || '-') + '</td>' +
+              '<td class="whitespace-nowrap px-3 py-2 text-slate-400">' + escapeHtml(d.timestamp || '-') + '</td>' +
               '<td class="whitespace-nowrap px-2 py-2 text-right font-mono text-slate-200">' + Number(d.price || 0).toFixed(2) + '</td>' +
-              '<td class="whitespace-nowrap px-2 py-2 text-slate-300">' + (d.strategy || '-') + '</td>' +
-              '<td class="px-2 py-2 text-center font-semibold text-sky-300">' + (d.score || 0) + '</td>' +
-              '<td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ' + actCls + '">' + act + '</span></td>' +
-              '<td class="px-3 py-2 text-slate-300">' + (d.reason || '-') + '</td></tr>';
+              '<td class="whitespace-nowrap px-2 py-2 text-slate-300">' + escapeHtml(d.strategy || '-') + '</td>' +
+              '<td class="px-2 py-2 text-center font-semibold text-sky-300">' + Number(d.score || 0) + '</td>' +
+              '<td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ' + actCls + '">' + escapeHtml(act) + '</span></td>' +
+              '<td class="px-3 py-2 text-slate-300">' + escapeHtml(d.reason || '-') + '</td></tr>';
           }).join('');
         }
       }
 
       // Backtest Section
-      if (bt) {
+      if (!bt) {
+        document.getElementById('btMetaText').textContent = 'ยังไม่มีรายงาน Backtest ที่ซิงก์ขึ้นระบบ';
+        document.getElementById('btBestStratBadge').textContent = 'Best: -';
+        document.getElementById('btRiskNote').textContent = '';
+        document.getElementById('btStratBody').innerHTML = '<tr><td colspan="6" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล Backtest</td></tr>';
+        document.getElementById('btRiskBody').innerHTML = '<tr><td colspan="5" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล Backtest</td></tr>';
+        destroyChart('botBacktestChart');
+      } else {
         document.getElementById('btMetaText').textContent = (bt.symbol || 'XAUUSD') + ' • ' + (bt.period || '') + ' (อัปเดต ' + (bt.generated_at || '-') + ')';
         document.getElementById('btBestStratBadge').textContent = 'Best: ' + (bt.best_strategy || 'auto');
         document.getElementById('btRiskNote').textContent = bt.recommended_risk_note || '';
@@ -1083,8 +1149,8 @@
         const strats = bt.strategies || [];
         sBody.innerHTML = strats.length
           ? strats.map((s) => '<tr class="' + (s.strategy === bt.best_strategy ? 'bg-amber-500/10' : '') + '">' +
-              '<td class="px-3 py-2 font-semibold text-white">' + s.strategy + '</td>' +
-              '<td class="px-2 py-2 text-right text-slate-300">' + s.total_trades + '</td>' +
+              '<td class="px-3 py-2 font-semibold text-white">' + escapeHtml(s.strategy) + '</td>' +
+              '<td class="px-2 py-2 text-right text-slate-300">' + Number(s.total_trades || 0) + '</td>' +
               '<td class="px-2 py-2 text-right text-sky-300">' + Number(s.win_rate_pct || 0).toFixed(1) + '%</td>' +
               '<td class="px-2 py-2 text-right font-semibold ' + (Number(s.profit_factor) >= 1.2 ? 'text-emerald-400' : 'text-amber-300') + '">' + Number(s.profit_factor || 0).toFixed(2) + '</td>' +
               '<td class="px-2 py-2 text-right ' + (Number(s.out_of_sample_pf) >= 1.1 ? 'text-emerald-400' : 'text-rose-400') + '">' + Number(s.out_of_sample_pf || 0).toFixed(2) + '</td>' +
@@ -1098,7 +1164,7 @@
               '<td class="px-3 py-2 font-bold text-white">' + Number(r.risk_pct || 0).toFixed(1) + '%</td>' +
               '<td class="px-2 py-2 text-right font-semibold ' + (Number(r.net_return_pct) >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (Number(r.net_return_pct) >= 0 ? '+' : '') + Number(r.net_return_pct || 0).toFixed(1) + '%</td>' +
               '<td class="px-2 py-2 text-right font-semibold ' + (Number(r.max_drawdown_pct) > 25 ? 'text-rose-400' : 'text-amber-300') + '">-' + Number(r.max_drawdown_pct || 0).toFixed(1) + '%</td>' +
-              '<td class="px-2 py-2 text-right text-slate-300">' + (r.max_consecutive_losses || 0) + ' ไม้</td>' +
+              '<td class="px-2 py-2 text-right text-slate-300">' + Number(r.max_consecutive_losses || 0) + ' ไม้</td>' +
               '<td class="px-3 py-2 text-right font-mono text-slate-200">$' + Number(r.final_balance || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }) + '</td></tr>').join('')
           : '<tr><td colspan="5" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
 
@@ -1175,7 +1241,7 @@
               statusLabel = 'Missed (ถึง TP1 แล้ว)';
             }
             const gradeBadge = z.grade
-              ? `<span class="rounded-md bg-violet-500/20 px-1.5 py-0.5 text-[11px] font-bold text-violet-300 border border-violet-500/30">เกรด ${z.grade}</span>`
+              ? `<span class="rounded-md bg-violet-500/20 px-1.5 py-0.5 text-[11px] font-bold text-violet-300 border border-violet-500/30">เกรด ${escapeHtml(z.grade)}</span>`
               : '';
             const entryText = (z.entry_low != null && z.entry_high != null && Number(z.entry_low) !== Number(z.entry_high))
               ? `${formatPairPrice(z.pair, z.entry_low)}–${formatPairPrice(z.pair, z.entry_high)}`
@@ -1187,14 +1253,14 @@
               <div class="py-3 first:pt-1 last:pb-1">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="font-bold text-white">${z.pair || '-'}</span>
-                    <span class="rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-rose-500/15 text-rose-300'}">${z.recommended_side || '-'} ${z.confidence_pct ? z.confidence_pct + '%' : ''}</span>
+                    <span class="font-bold text-white">${escapeHtml(z.pair || '-')}</span>
+                    <span class="rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-rose-500/15 text-rose-300'}">${escapeHtml(z.recommended_side || '-')} ${z.confidence_pct ? Number(z.confidence_pct) + '%' : ''}</span>
                     ${gradeBadge}
                   </div>
                   <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusCls}">${statusLabel}</span>
                 </div>
                 <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
-                  <span>โซนเข้า: <strong class="text-white">${entryText}</strong> (${z.entry_style || 'Pullback'})</span>
+                  <span>โซนเข้า: <strong class="text-white">${escapeHtml(entryText)}</strong> (${escapeHtml(z.entry_style || 'Pullback')})</span>
                   <span>SL: <strong class="text-rose-300">${formatPairPrice(z.pair, z.sl)}</strong></span>
                   <span>TP: <strong class="text-emerald-300">${formatPairPrice(z.pair, z.tp1)}</strong> / ${formatPairPrice(z.pair, z.tp2)}</span>
                   ${invHtml}
@@ -1214,15 +1280,15 @@
         } else {
           oBox.innerHTML = openTrades.map((t) => {
             const isBuy = String(t.side || '').toLowerCase() === 'buy';
-            const heldTxt = t.held_hours != null ? 'ถือมาแล้ว ' + t.held_hours + ' ชม.' : (t.opened_at || '-');
+            const heldTxt = t.held_hours != null ? 'ถือมาแล้ว ' + Number(t.held_hours) + ' ชม.' : (t.opened_at || '-');
             return `
               <div class="py-3 first:pt-1 last:pb-1">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="font-bold text-white">${t.pair || '-'}</span>
-                    <span class="rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${t.side || '-'} ${t.lot ? t.lot + ' lot' : ''}</span>
+                    <span class="font-bold text-white">${escapeHtml(t.pair || '-')}</span>
+                    <span class="rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(t.side || '-')} ${t.lot ? escapeHtml(t.lot) + ' lot' : ''}</span>
                   </div>
-                  <span class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-medium text-sky-300">${heldTxt}</span>
+                  <span class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-medium text-sky-300">${escapeHtml(heldTxt)}</span>
                 </div>
                 <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
                   <span>เข้า: <strong class="text-white">${formatPairPrice(t.pair, t.entry_price)}</strong></span>
@@ -1230,7 +1296,7 @@
                   <span>TP: <strong class="text-emerald-300">${formatPairPrice(t.pair, t.tp)}</strong></span>
                 </div>
                 <div class="mt-1 text-[11px] text-slate-400">
-                  เป้าหมายเวลา: ${t.expected_hold || 'Intraday 2-5 ชม.'}${t.notes ? ' • ' + t.notes : ''}
+                  เป้าหมายเวลา: ${escapeHtml(t.expected_hold || 'Intraday 2-5 ชม.')}${t.notes ? ' • ' + escapeHtml(t.notes) : ''}
                 </div>
               </div>
             `;
@@ -1282,7 +1348,7 @@
       const allPairs = Array.from(new Set(trades.map((t) => t.pair || 'OTHER')));
       const prevPair = state.tradePairFilter;
       pairSel.innerHTML = '<option value="all">ทุกคู่เงิน</option>' +
-        allPairs.map((p) => '<option value="' + p + '">' + p + '</option>').join('');
+        allPairs.map((p) => '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>').join('');
       pairSel.value = allPairs.includes(prevPair) ? prevPair : 'all';
       state.tradePairFilter = pairSel.value;
 
@@ -1310,16 +1376,16 @@
             const badgeCls = out === 'Win' ? 'bg-emerald-500/15 text-emerald-300' : (out === 'Loss' ? 'bg-rose-500/15 text-rose-300' : 'bg-slate-700 text-slate-300');
             return `
               <tr class="hover:bg-slate-900/50">
-                <td class="whitespace-nowrap px-4 py-2.5 text-slate-400">${t.date || '-'}</td>
-                <td class="px-3 py-2.5 font-semibold text-white">${t.pair || '-'}</td>
+                <td class="whitespace-nowrap px-4 py-2.5 text-slate-400">${escapeHtml(t.date || '-')}</td>
+                <td class="px-3 py-2.5 font-semibold text-white">${escapeHtml(t.pair || '-')}</td>
                 <td class="px-3 py-2.5 text-center">
-                  <span class="inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${t.side || '-'}</span>
+                  <span class="inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(t.side || '-')}</span>
                 </td>
                 <td class="px-3 py-2.5 text-center">
-                  <span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeCls}">${out}</span>
+                  <span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeCls}">${escapeHtml(out)}</span>
                 </td>
                 <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatUsd(pnl)}</td>
-                <td class="px-4 py-2.5 text-slate-300">${t.setup || '-'}</td>
+                <td class="px-4 py-2.5 text-slate-300">${escapeHtml(t.setup || '-')}</td>
               </tr>
             `;
           }).join('');
@@ -1350,17 +1416,17 @@
         const badgeCls = out === 'Win' ? 'bg-emerald-500/15 text-emerald-300' : (out === 'Loss' ? 'bg-rose-500/15 text-rose-300' : 'bg-slate-700 text-slate-300');
         return `
           <tr class="hover:bg-slate-900/50">
-            <td class="whitespace-nowrap px-4 py-3 text-slate-400">${t.date || '-'}</td>
-            <td class="px-3 py-3 font-semibold text-white">${t.pair || '-'}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-slate-400">${escapeHtml(t.date || '-')}</td>
+            <td class="px-3 py-3 font-semibold text-white">${escapeHtml(t.pair || '-')}</td>
             <td class="px-3 py-3 text-center">
-              <span class="inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${t.side || '-'}</span>
+              <span class="inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(t.side || '-')}</span>
             </td>
-            <td class="px-3 py-3 text-center text-slate-300">${t.lot ?? '-'}</td>
+            <td class="px-3 py-3 text-center text-slate-300">${escapeHtml(t.lot ?? '-')}</td>
             <td class="px-3 py-3 text-center">
-              <span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeCls}">${out}</span>
+              <span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeCls}">${escapeHtml(out)}</span>
             </td>
             <td class="whitespace-nowrap px-3 py-3 text-right font-semibold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatUsd(pnl)}</td>
-            <td class="px-4 py-3 text-slate-300">${t.setup || '-'}</td>
+            <td class="px-4 py-3 text-slate-300">${escapeHtml(t.setup || '-')}</td>
           </tr>
         `;
       }).join('');
@@ -1375,12 +1441,12 @@
       }
       tbody.innerHTML = rev.map((l) => `
         <tr class="hover:bg-slate-900/50">
-          <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-200">${l.date}</td>
-          <td class="px-3 py-3 text-center text-indigo-300 font-semibold">${l.sleep_hours ? l.sleep_hours + ' ชม.' : '-'}</td>
-          <td class="px-3 py-3 text-center text-rose-300">${l.resting_hr ? l.resting_hr + ' bpm' : '-'}</td>
-          <td class="px-3 py-3 text-center text-teal-300">${l.body_battery ?? '-'}</td>
+          <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-200">${escapeHtml(l.date)}</td>
+          <td class="px-3 py-3 text-center text-indigo-300 font-semibold">${l.sleep_hours ? Number(l.sleep_hours) + ' ชม.' : '-'}</td>
+          <td class="px-3 py-3 text-center text-rose-300">${l.resting_hr ? Number(l.resting_hr) + ' bpm' : '-'}</td>
+          <td class="px-3 py-3 text-center text-teal-300">${l.body_battery != null && l.body_battery !== '' ? Number(l.body_battery) : '-'}</td>
           <td class="px-3 py-3 text-right text-slate-300">${l.steps ? Number(l.steps).toLocaleString('th-TH') : '-'}</td>
-          <td class="px-4 py-3 text-slate-300">${l.exercise || '-'}</td>
+          <td class="px-4 py-3 text-slate-300">${escapeHtml(l.exercise || '-')}</td>
         </tr>
       `).join('');
     }
@@ -1401,12 +1467,12 @@
         const isInc = t.type === 'รายรับ';
         return `
           <tr class="hover:bg-slate-900/50">
-            <td class="whitespace-nowrap px-4 py-3 text-slate-400">${t.date}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-slate-400">${escapeHtml(t.date)}</td>
             <td class="px-3 py-3">
-              <span class="inline-block rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-medium text-slate-200">${t.category || 'อื่นๆ'}</span>
+              <span class="inline-block rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-medium text-slate-200">${escapeHtml(t.category || 'อื่นๆ')}</span>
             </td>
-            <td class="px-3 py-3 font-medium text-slate-200">${t.item || '-'}</td>
-            <td class="px-3 py-3 text-slate-400">${t.payment || '-'}</td>
+            <td class="px-3 py-3 font-medium text-slate-200">${escapeHtml(t.item || '-')}</td>
+            <td class="px-3 py-3 text-slate-400">${escapeHtml(t.payment || '-')}</td>
             <td class="whitespace-nowrap px-4 py-3 text-right font-semibold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">
               ${isInc ? '+' : '-'}${formatBaht(t.amount)}
             </td>
@@ -1621,10 +1687,19 @@
       }
       const btn = document.getElementById('refreshBtn');
       btn.disabled = true;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
       try {
-        const sep = state.apiUrl.includes('?') ? '&' : '?';
-        const url = state.apiUrl + sep + 'action=dashboard&secret=' + encodeURIComponent(state.secret);
-        const res = await fetch(url);
+        const res = await fetch(state.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ source: 'dashboard', secret: state.secret }),
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          showToast('เชื่อมต่อไม่สำเร็จ (HTTP ' + res.status + ')');
+          return;
+        }
         const json = await res.json();
         if (json.status !== 'ok') {
           showToast('เชื่อมต่อไม่สำเร็จ: ' + (json.error || json.status));
@@ -1635,8 +1710,13 @@
         renderAll();
         showToast('อัปเดตข้อมูลจริงเรียบร้อยแล้ว!');
       } catch (err) {
-        showToast('ไม่สามารถดึงข้อมูลได้ กรุณาตรวจสอบลิงก์ /exec และสิทธิ์ Deploy (Anyone)');
+        if (err && err.name === 'AbortError') {
+          showToast('หมดเวลาเชื่อมต่อ (15 วินาที) กรุณาลองกดรีเฟรชใหม่อีกครั้ง');
+        } else {
+          showToast('ไม่สามารถดึงข้อมูลได้ กรุณาตรวจสอบลิงก์ /exec และสิทธิ์ Deploy (Anyone)');
+        }
       } finally {
+        clearTimeout(timeoutId);
         btn.disabled = false;
       }
     }
@@ -1657,7 +1737,7 @@
 
     function openSettings() {
       document.getElementById('inputApiUrl').value = state.apiUrl;
-      document.getElementById('inputSecret').value = state.secret || 'garmin-flower-2026';
+      document.getElementById('inputSecret').value = state.secret || '';
       const modal = document.getElementById('settingsModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
