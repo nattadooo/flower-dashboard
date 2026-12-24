@@ -452,8 +452,8 @@
           </div>
         </div>
         <div class="flex flex-col items-end gap-1 text-right text-xs">
-          <span id="botRemoteCmdBadge" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-emerald-300">Remote: RUNNING</span>
-          <span class="text-[11px] text-slate-400">พิมพ์ "หยุดบอททอง" / "เปิดบอททอง" ใน LINE OA</span>
+          <span class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-slate-300">Auto-Schedule: 16:00–05:30 น.</span>
+          <span class="text-[11px] text-slate-400">ส่งสรุปผลทาง LINE วันละ 1 ครั้งตอน 06:00 น.</span>
         </div>
       </div>
 
@@ -949,7 +949,6 @@
       const badge = document.getElementById('botLiveBadge');
       const modeBadge = document.getElementById('botModeBadge');
       const hbText = document.getElementById('botHeartbeatText');
-      const remoteBadge = document.getElementById('botRemoteCmdBadge');
 
       if (!bot) {
         if (badge) {
@@ -991,11 +990,6 @@
         }
         if (modeBadge) modeBadge.textContent = (bot.account_type || 'DEMO') + ' • ' + (bot.mode || 'DEMO_LIVE');
         if (hbText) hbText.textContent = 'อัปเดตล่าสุด: ' + (bot.updated_at || '-') + (isStale ? ' (บอทในเครื่องไม่ได้ทำงานอยู่)' : ' | รอบทำงาน 16:00–05:30 น. (สรุป LINE 06:00 น.)');
-        if (remoteBadge) {
-          const isPaused = String(bot.remote_command || 'RUNNING').toUpperCase() === 'PAUSED';
-          remoteBadge.className = 'rounded-lg border px-2.5 py-1 font-semibold ' + (isPaused ? 'border-amber-500/40 bg-amber-500/15 text-amber-300' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300');
-          remoteBadge.textContent = 'คำสั่งรีโมต: ' + (bot.remote_command || 'RUNNING');
-        }
 
         document.getElementById('botBalance').textContent = fmtMoney(bot.balance);
         document.getElementById('botEquitySub').textContent = 'Equity: ' + fmtMoney(bot.equity) + ' (Float ' + (Number(bot.floating_pnl) >= 0 ? '+' : '') + Number(bot.floating_pnl || 0).toFixed(2) + ')';
