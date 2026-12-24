@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Flower Personal Dashboard — Garmin &amp; Finance</title>
+  <title>Flower Personal Dashboard — Health, Finance &amp; XAU Auto-Bot</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/jpeg" href="icon.jpeg" />
-  <link rel="apple-touch-icon" href="icon.jpeg" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -340,6 +340,7 @@
               <option value="all">ทุกหมวดหมู่</option>
             </select>
             <input id="txSearch" type="text" placeholder="ค้นหารายการ..." class="w-36 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:w-48" />
+            <button id="exportTxCsvBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-sky-300 hover:bg-slate-800">Export CSV</button>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -413,6 +414,7 @@
               <option value="Loss">เฉพาะ Loss</option>
             </select>
             <input id="tradeSearch" type="text" placeholder="ค้นหา Setup..." class="w-32 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:w-44" />
+            <button id="exportTradeCsvBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-sky-300 hover:bg-slate-800">Export CSV</button>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -513,6 +515,10 @@
           <div class="flex items-center justify-between text-xs text-slate-400">
             <span>Macro Headline Bias: <strong id="botMacroBias" class="text-slate-200">Neutral</strong></span>
             <span id="botAlgoStatus" class="text-emerald-400">MT5 Algo: พร้อม</span>
+          </div>
+          <div id="botHeadlinesBox" class="hidden rounded-xl border border-slate-800/80 bg-slate-950/60 p-2.5 space-y-1">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Macro Headlines ล่าสุด</p>
+            <ul id="botHeadlinesList" class="space-y-1 text-[11px] leading-snug text-slate-300"></ul>
           </div>
         </div>
 
@@ -881,11 +887,16 @@
       if (state.mode === 'live') {
         badge.className = 'inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 font-medium text-emerald-300';
         badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>เชื่อมต่อข้อมูลจริง';
+      } else if (state.mode === 'cached') {
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full bg-sky-500/15 px-2 py-0.5 font-medium text-sky-300';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>ออฟไลน์ (แคชล่าสุด)';
       } else {
         badge.className = 'inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2 py-0.5 font-medium text-amber-300';
         badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>โหมดตัวอย่าง';
       }
-      upd.textContent = 'อัปเดต: ' + (state.data.updatedAt || '-');
+      const q = state.data && state.data.linePushQuota;
+      const quotaTxt = (q && q.limit) ? (' • LINE Push ' + Number(q.used || 0) + '/' + Number(q.limit)) : '';
+      upd.textContent = 'อัปเดต: ' + (state.data.updatedAt || '-') + quotaTxt;
     }
 
     function renderAll() {
@@ -1009,6 +1020,8 @@
         nBadgeEmpty.textContent = '--';
         nBadgeEmpty.className = 'rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-400';
         document.getElementById('botNewsList').innerHTML = '<div class="py-4 text-center text-slate-500">ยังไม่มีข้อมูลข่าวจากบอท</div>';
+        const hlBoxEmpty = document.getElementById('botHeadlinesBox');
+        if (hlBoxEmpty) hlBoxEmpty.classList.add('hidden');
       } else {
         const st = String(bot.state || 'OFFLINE').toUpperCase();
         const cur = bot.currency || 'USD';
@@ -1078,6 +1091,19 @@
         const algoEl = document.getElementById('botAlgoStatus');
         algoEl.textContent = bot.algo_enabled === false ? 'MT5 Algo: ปิดอยู่!' : 'MT5 Algo: พร้อมทำงาน';
         algoEl.className = bot.algo_enabled === false ? 'font-semibold text-rose-400' : 'text-emerald-400';
+
+        const hlBox = document.getElementById('botHeadlinesBox');
+        const hlList = document.getElementById('botHeadlinesList');
+        const headlines = Array.isArray(bot.headlines) ? bot.headlines.filter(Boolean) : [];
+        if (hlBox && hlList) {
+          if (headlines.length) {
+            hlBox.classList.remove('hidden');
+            hlList.innerHTML = headlines.slice(0, 4).map((h) => '<li class="truncate">• ' + escapeHtml(h) + '</li>').join('');
+          } else {
+            hlBox.classList.add('hidden');
+            hlList.innerHTML = '';
+          }
+        }
 
         const nBadge = document.getElementById('botNewsBadge');
         const nStat = String(bot.news_status || 'CLEAR');
@@ -1680,6 +1706,28 @@
       }
     }
 
+    function downloadCsv(filename, headers, rows) {
+      const escCell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const csvLines = [headers.map(escCell).join(',')].concat(rows.map((r) => r.map(escCell).join(',')));
+      const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function debounce(fn, waitMs) {
+      let timer = null;
+      return function (...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), waitMs);
+      };
+    }
+
     async function fetchLiveData() {
       if (!state.apiUrl || !state.secret) {
         showToast('กรุณากรอก URL และรหัสลับในเมนูเชื่อมต่อก่อนครับ');
@@ -1707,10 +1755,13 @@
         }
         state.mode = 'live';
         state.data = json;
+        try { safeSetStorage('flower_last_live_snapshot', JSON.stringify(json)); } catch (e) {}
         renderAll();
         showToast('อัปเดตข้อมูลจริงเรียบร้อยแล้ว!');
       } catch (err) {
-        if (err && err.name === 'AbortError') {
+        if (state.mode === 'cached') {
+          showToast('ออฟไลน์: แสดงข้อมูลจริงจากแคชล่าสุด (' + (state.data.updatedAt || '-') + ')');
+        } else if (err && err.name === 'AbortError') {
           showToast('หมดเวลาเชื่อมต่อ (15 วินาที) กรุณาลองกดรีเฟรชใหม่อีกครั้ง');
         } else {
           showToast('ไม่สามารถดึงข้อมูลได้ กรุณาตรวจสอบลิงก์ /exec และสิทธิ์ Deploy (Anyone)');
@@ -1770,30 +1821,51 @@
         state.categoryFilter = e.target.value;
         renderTxTable(filterByPeriod(state.data.transactions || []));
       });
-      document.getElementById('txSearch').addEventListener('input', (e) => {
+      document.getElementById('txSearch').addEventListener('input', debounce((e) => {
         state.searchQuery = e.target.value;
-        renderTxTable(filterByPeriod(state.data.transactions || []));
-      });
+        renderTxTable(filterByPeriod(state.data.transactions || [], getSharedAnchorDate()));
+      }, 180));
       document.getElementById('tradePairFilter').addEventListener('change', (e) => {
         state.tradePairFilter = e.target.value;
-        renderTradeTable(filterByPeriod(state.data.trades || []));
+        renderTradeTable(filterByPeriod(state.data.trades || [], getSharedAnchorDate()));
       });
       document.getElementById('tradeOutcomeFilter').addEventListener('change', (e) => {
         state.tradeOutcomeFilter = e.target.value;
-        renderTradeTable(filterByPeriod(state.data.trades || []));
+        renderTradeTable(filterByPeriod(state.data.trades || [], getSharedAnchorDate()));
       });
-      document.getElementById('tradeSearch').addEventListener('input', (e) => {
+      document.getElementById('tradeSearch').addEventListener('input', debounce((e) => {
         state.tradeSearch = e.target.value;
-        renderTradeTable(filterByPeriod(state.data.trades || []));
-      });
+        renderTradeTable(filterByPeriod(state.data.trades || [], getSharedAnchorDate()));
+      }, 180));
+      const exportTxBtn = document.getElementById('exportTxCsvBtn');
+      if (exportTxBtn) {
+        exportTxBtn.addEventListener('click', () => {
+          const rows = filterByPeriod(state.data.transactions || [], getSharedAnchorDate())
+            .map((t) => [t.date, t.type, t.category, t.item, t.amount, t.payment, t.note || '']);
+          downloadCsv('flower_transactions.csv', ['วันที่', 'ประเภท', 'หมวดหมู่', 'รายการ', 'จำนวนเงิน', 'ช่องทางจ่าย', 'หมายเหตุ'], rows);
+          showToast('ดาวน์โหลด CSV รายรับ-รายจ่ายแล้ว (' + rows.length + ' รายการ)');
+        });
+      }
+      const exportTradeBtn = document.getElementById('exportTradeCsvBtn');
+      if (exportTradeBtn) {
+        exportTradeBtn.addEventListener('click', () => {
+          const rows = filterByPeriod(state.data.trades || [], getSharedAnchorDate())
+            .map((t) => [t.date, t.pair, t.side, t.lot ?? '', t.outcome || '', t.pnl_usd, t.setup || '', t.notes || '']);
+          downloadCsv('flower_trade_journal.csv', ['Date', 'Pair', 'Side', 'Lot', 'Outcome', 'PnL_USD', 'Setup', 'Notes'], rows);
+          showToast('ดาวน์โหลด CSV Trade Journal แล้ว (' + rows.length + ' รายการ)');
+        });
+      }
       document.getElementById('refreshBtn').addEventListener('click', () => {
-        if (state.mode === 'live' || state.apiUrl) fetchLiveData();
+        if (state.mode === 'live' || state.mode === 'cached' || state.apiUrl) fetchLiveData();
         else { renderAll(); showToast('รีเฟรชโหมดตัวอย่างแล้ว'); }
       });
       document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
       document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
       document.getElementById('settingsModal').addEventListener('click', (e) => {
         if (e.target.id === 'settingsModal') closeSettings();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeSettings();
       });
       document.getElementById('useDemoBtn').addEventListener('click', () => {
         state.mode = 'demo';
@@ -1810,6 +1882,25 @@
         closeSettings();
         fetchLiveData();
       });
+
+      // Register Service Worker for offline PWA shell caching
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // Restore cached live snapshot first (eliminates Demo Data flash when live credentials exist)
+      if (state.apiUrl && state.secret) {
+        const cachedRaw = safeGetStorage('flower_last_live_snapshot');
+        if (cachedRaw) {
+          try {
+            const parsed = JSON.parse(cachedRaw);
+            if (parsed && parsed.status === 'ok') {
+              state.mode = 'cached';
+              state.data = parsed;
+            }
+          } catch (e) {}
+        }
+      }
 
       renderAll();
       if (state.apiUrl && state.secret) {
