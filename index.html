@@ -961,20 +961,40 @@
         const cur = bot.currency || 'USD';
         const fmtMoney = (v) => Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur;
 
+        // Detect stale heartbeat (>10 minutes old => show OFFLINE clearly)
+        let isStale = false;
+        let staleLabel = '';
+        if (bot.updated_at) {
+          const parsed = new Date(String(bot.updated_at).replace(' ', 'T') + '+07:00');
+          if (!isNaN(parsed.getTime())) {
+            const diffMin = Math.floor((Date.now() - parsed.getTime()) / 60000);
+            if (diffMin >= 10) {
+              isStale = true;
+              const hrs = Math.floor(diffMin / 60);
+              const mins = diffMin % 60;
+              staleLabel = hrs > 0 ? ('OFFLINE • หยุดซิงก์ ' + hrs + ' ชม. ' + mins + ' นาที') : ('OFFLINE • หยุดซิงก์ ' + mins + ' นาที');
+            }
+          }
+        }
+
         let badgeCls = 'bg-emerald-500/15 text-emerald-300';
-        if (st.includes('PAUSED')) badgeCls = 'bg-amber-500/15 text-amber-300';
+        let badgeText = st;
+        if (isStale) {
+          badgeCls = 'bg-rose-500/20 text-rose-300';
+          badgeText = staleLabel;
+        } else if (st.includes('PAUSED')) badgeCls = 'bg-amber-500/15 text-amber-300';
         else if (st.includes('KILL') || st.includes('BLACKOUT')) badgeCls = 'bg-rose-500/15 text-rose-300';
         else if (st.includes('OFF') || st.includes('WAIT')) badgeCls = 'bg-slate-700 text-slate-300';
         if (badge) {
           badge.className = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ' + badgeCls;
-          badge.textContent = st;
+          badge.textContent = badgeText;
         }
         if (modeBadge) modeBadge.textContent = (bot.account_type || 'DEMO') + ' • ' + (bot.mode || 'DEMO_LIVE');
-        if (hbText) hbText.textContent = 'อัปเดตล่าสุด: ' + (bot.updated_at || '-') + ' | รอบทำงาน 16:00–05:30 น. (สรุป LINE 06:00 น.)';
+        if (hbText) hbText.textContent = 'อัปเดตล่าสุด: ' + (bot.updated_at || '-') + (isStale ? ' (บอทในเครื่องไม่ได้ทำงานอยู่)' : ' | รอบทำงาน 16:00–05:30 น. (สรุป LINE 06:00 น.)');
         if (remoteBadge) {
           const isPaused = String(bot.remote_command || 'RUNNING').toUpperCase() === 'PAUSED';
           remoteBadge.className = 'rounded-lg border px-2.5 py-1 font-semibold ' + (isPaused ? 'border-amber-500/40 bg-amber-500/15 text-amber-300' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300');
-          remoteBadge.textContent = 'Remote: ' + (bot.remote_command || 'RUNNING');
+          remoteBadge.textContent = 'คำสั่งรีโมต: ' + (bot.remote_command || 'RUNNING');
         }
 
         document.getElementById('botBalance').textContent = fmtMoney(bot.balance);
