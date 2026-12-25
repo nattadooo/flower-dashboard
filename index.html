@@ -238,38 +238,93 @@
 
     <!-- TAB 2: GARMIN HEALTH -->
     <section id="tab-health" class="hidden space-y-5">
+      <!-- Readiness & Anomaly Hero Banner -->
+      <div class="glass-card rounded-2xl border-teal-500/25 bg-gradient-to-r from-slate-900 via-slate-900/95 to-teal-950/35 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="hReadinessRing" class="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-teal-500/50 bg-teal-500/15">
+              <span id="hReadinessScore" class="text-xl font-bold leading-none text-white">--</span>
+              <span class="mt-0.5 text-[10px] font-medium text-teal-200">/ 100</span>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-sm font-bold text-white sm:text-base">Garmin Readiness Score</h2>
+                <span id="hReadinessBadge" class="rounded-full bg-teal-500/20 px-2.5 py-0.5 text-xs font-semibold text-teal-300">รอซิงก์</span>
+              </div>
+              <p id="hReadinessLabel" class="mt-0.5 text-xs text-slate-300">คำนวณจาก HRV, การนอน/หนี้นอน, Body Battery, RHR และความเครียดเมื่อวาน</p>
+              <div class="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+                <span id="hHrvDeltaChip" class="rounded-md bg-slate-800 px-2 py-0.5 text-slate-300">HRV vs Base: --</span>
+                <span id="hRhrDeltaChip" class="rounded-md bg-slate-800 px-2 py-0.5 text-slate-300">RHR vs Base: --</span>
+                <span id="hSleepDebtChip" class="rounded-md bg-slate-800 px-2 py-0.5 text-slate-300">หนี้นอน 7 วัน: --</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full min-w-[200px] sm:w-64">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-200">WHO Fitness (7 วัน)</span>
+              <span id="hWhoText" class="font-semibold text-teal-300">0 / 150 นาที</span>
+            </div>
+            <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="hWhoBar" class="h-full rounded-full bg-gradient-to-r from-teal-400 to-emerald-400 transition-all" style="width: 0%;"></div>
+            </div>
+            <p id="hWhoSub" class="mt-1 text-[11px] text-slate-400">เป้าหมายองค์การอนามัยโลก 150 นาที/สัปดาห์</p>
+          </div>
+        </div>
+
+        <div id="hAnomalyBanner" class="mt-3 hidden rounded-xl border border-rose-500/40 bg-rose-950/50 px-3.5 py-2.5 text-xs text-rose-100">
+          <div class="flex items-start gap-2">
+            <i data-lucide="alert-triangle" class="mt-0.5 h-4 w-4 shrink-0 text-rose-300"></i>
+            <span id="hAnomalyText">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 KPI Cards -->
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div class="glass-card rounded-2xl p-4">
           <p class="text-xs text-slate-400">การนอนเฉลี่ย</p>
           <p id="hSleep" class="mt-1.5 text-2xl font-bold text-indigo-300">--</p>
+          <p id="hSleepSub" class="mt-1 text-xs text-slate-400">Deep / REM --</p>
         </div>
         <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">ชีพจรขณะพักเฉลี่ย</p>
+          <p class="text-xs text-slate-400">HRV เฉลี่ย</p>
+          <p id="hHrv" class="mt-1.5 text-2xl font-bold text-sky-300">--</p>
+          <p id="hHrvSub" class="mt-1 text-xs text-slate-400">สถานะล่าสุด: --</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">ชีพจรพัก / ความเครียด</p>
           <p id="hRhr" class="mt-1.5 text-2xl font-bold text-rose-300">--</p>
+          <p id="hStressSub" class="mt-1 text-xs text-slate-400">ความเครียดเฉลี่ย: --</p>
         </div>
         <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Body Battery เฉลี่ย</p>
+          <p class="text-xs text-slate-400">Body Battery / ก้าวเดิน</p>
           <p id="hBb" class="mt-1.5 text-2xl font-bold text-teal-300">--</p>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">ก้าวเดินเฉลี่ย/วัน</p>
-          <p id="hSteps" class="mt-1.5 text-2xl font-bold text-sky-300">--</p>
+          <p id="hSteps" class="mt-1 text-xs text-slate-400">ก้าวเฉลี่ย: --</p>
         </div>
       </div>
 
+      <!-- 3 Charts -->
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div class="glass-card rounded-2xl p-4">
-          <h2 class="mb-3 text-sm font-semibold text-white">ชั่วโมงนอนรายวัน (ชม.)</h2>
+          <h2 class="mb-3 text-sm font-semibold text-white">โครงสร้างการนอนรายวัน (Deep / REM / Light)</h2>
           <div class="relative h-64">
             <canvas id="healthSleepChart"></canvas>
           </div>
         </div>
 
         <div class="glass-card rounded-2xl p-4">
-          <h2 class="mb-3 text-sm font-semibold text-white">ชีพจรขณะพัก (bpm) &amp; Body Battery</h2>
+          <h2 class="mb-3 text-sm font-semibold text-white">HRV (ms) &amp; ชีพจรขณะพัก (เทียบ Baseline 28 วัน)</h2>
           <div class="relative h-64">
             <canvas id="healthHrChart"></canvas>
           </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <h2 class="mb-3 text-sm font-semibold text-white">Body Battery (สูงสุด / ต่ำสุด) &amp; ความเครียดเฉลี่ย</h2>
+        <div class="relative h-60">
+          <canvas id="healthBbStressChart"></canvas>
         </div>
       </div>
 
@@ -282,10 +337,12 @@
             <thead class="bg-slate-900/90 text-xs uppercase text-slate-400">
               <tr>
                 <th class="px-4 py-3">วันที่</th>
-                <th class="px-3 py-3 text-center">นอน</th>
+                <th class="px-3 py-3 text-center">นอน (Deep/REM)</th>
+                <th class="px-3 py-3 text-center">HRV</th>
                 <th class="px-3 py-3 text-center">ชีพจร</th>
-                <th class="px-3 py-3 text-center">Body Battery</th>
-                <th class="px-3 py-3 text-right">ก้าวเดิน</th>
+                <th class="px-3 py-3 text-center">BB (สูง/ต่ำ)</th>
+                <th class="px-3 py-3 text-center">เครียด</th>
+                <th class="px-3 py-3 text-right">Intensity / ก้าว</th>
                 <th class="px-4 py-3">ออกกำลังกาย</th>
               </tr>
             </thead>
@@ -686,13 +743,16 @@
     const DEMO_DATA = {
       updatedAt: 'โหมดตัวอย่าง',
       lifeLogs: [
-        { date: '2026-12-13', sleep_hours: 6.2, resting_hr: 59, body_battery: 68, sleep_score: 71, steps: 7420, exercise: 'เดินเร็ว 30 นาที', mood: 'ปกติ', notes: '' },
-        { date: '2026-12-14', sleep_hours: 7.4, resting_hr: 56, body_battery: 84, sleep_score: 82, steps: 10850, exercise: 'ตีกอล์ฟ (120 นาที)', mood: 'สดชื่น', notes: '' },
-        { date: '2026-12-15', sleep_hours: 5.5, resting_hr: 63, body_battery: 52, sleep_score: 61, steps: 6100, exercise: '', mood: 'เหนื่อยล้า', notes: 'เข้าเวรดึก' },
-        { date: '2026-12-16', sleep_hours: 6.8, resting_hr: 58, body_battery: 74, sleep_score: 76, steps: 8300, exercise: 'เล่นบอล (60 นาที)', mood: 'ดี', notes: '' },
-        { date: '2026-12-17', sleep_hours: 7.1, resting_hr: 57, body_battery: 79, sleep_score: 79, steps: 7950, exercise: '', mood: 'ปกติ', notes: '' },
-        { date: '2026-12-18', sleep_hours: 5.8, resting_hr: 61, body_battery: 60, sleep_score: 66, steps: 6890, exercise: '', mood: 'ง่วงเล็กน้อย', notes: '' },
-        { date: '2026-12-19', sleep_hours: 7.2, resting_hr: 56, body_battery: 82, sleep_score: 81, steps: 9120, exercise: 'ยืดเส้น 20 นาที', mood: 'สดชื่น', notes: '' },
+        { date: '2026-12-10', sleep_hours: 7.0, resting_hr: 56, body_battery: 80, sleep_score: 79, steps: 8200, exercise: '', mood: 'ปกติ', notes: '', hrv_ms: 58, hrv_status: 'BALANCED', stress_avg: 27, deep_min: 78, rem_min: 96, awake_min: 18, bedtime: '23:20', wake_time: '06:25', bb_lowest: 28, bb_charged: 62, bb_drained: 55, intensity_min: 20, active_kcal: 310, spo2_avg: 96.4, resp_avg: 14.2 },
+        { date: '2026-12-11', sleep_hours: 6.9, resting_hr: 57, body_battery: 78, sleep_score: 77, steps: 7600, exercise: 'เดินเร็ว 30 นาที (HR 112)', mood: 'ปกติ', notes: '', hrv_ms: 57, hrv_status: 'BALANCED', stress_avg: 30, deep_min: 72, rem_min: 90, awake_min: 22, bedtime: '23:30', wake_time: '06:30', bb_lowest: 26, bb_charged: 60, bb_drained: 58, intensity_min: 30, active_kcal: 390, spo2_avg: 96.1, resp_avg: 14.4 },
+        { date: '2026-12-12', sleep_hours: 7.3, resting_hr: 56, body_battery: 83, sleep_score: 82, steps: 8900, exercise: '', mood: 'ดี', notes: '', hrv_ms: 60, hrv_status: 'BALANCED', stress_avg: 24, deep_min: 86, rem_min: 102, awake_min: 15, bedtime: '23:10', wake_time: '06:30', bb_lowest: 31, bb_charged: 68, bb_drained: 50, intensity_min: 10, active_kcal: 280, spo2_avg: 96.6, resp_avg: 14.1 },
+        { date: '2026-12-13', sleep_hours: 6.2, resting_hr: 59, body_battery: 68, sleep_score: 71, steps: 7420, exercise: 'เดินเร็ว (30 นาที, HR 116)', mood: 'ปกติ', notes: '', hrv_ms: 52, hrv_status: 'BALANCED', stress_avg: 36, deep_min: 60, rem_min: 76, awake_min: 26, bedtime: '00:10', wake_time: '06:25', bb_lowest: 22, bb_charged: 50, bb_drained: 61, intensity_min: 25, active_kcal: 360, spo2_avg: 95.8, resp_avg: 14.6 },
+        { date: '2026-12-14', sleep_hours: 7.4, resting_hr: 56, body_battery: 84, sleep_score: 82, steps: 10850, exercise: 'ตีกอล์ฟ (120 นาที, HR 108)', mood: 'สดชื่น', notes: '', hrv_ms: 62, hrv_status: 'BALANCED', stress_avg: 25, deep_min: 92, rem_min: 106, awake_min: 16, bedtime: '23:05', wake_time: '06:30', bb_lowest: 24, bb_charged: 66, bb_drained: 64, intensity_min: 35, active_kcal: 640, spo2_avg: 96.5, resp_avg: 14.0 },
+        { date: '2026-12-15', sleep_hours: 5.5, resting_hr: 61, body_battery: 52, sleep_score: 61, steps: 6100, exercise: '', mood: 'เหนื่อยล้า', notes: 'เข้าเวรดึก', hrv_ms: 46, hrv_status: 'UNBALANCED', stress_avg: 48, deep_min: 45, rem_min: 64, awake_min: 34, bedtime: '01:05', wake_time: '06:35', bb_lowest: 14, bb_charged: 42, bb_drained: 72, intensity_min: 0, active_kcal: 220, spo2_avg: 95.4, resp_avg: 15.1 },
+        { date: '2026-12-16', sleep_hours: 6.8, resting_hr: 58, body_battery: 74, sleep_score: 76, steps: 8300, exercise: 'เล่นบอล (60 นาที, HR 142)', mood: 'ดี', notes: '', hrv_ms: 56, hrv_status: 'BALANCED', stress_avg: 33, deep_min: 74, rem_min: 88, awake_min: 21, bedtime: '23:35', wake_time: '06:25', bb_lowest: 18, bb_charged: 58, bb_drained: 68, intensity_min: 45, active_kcal: 580, spo2_avg: 96.2, resp_avg: 14.5 },
+        { date: '2026-12-17', sleep_hours: 7.1, resting_hr: 57, body_battery: 79, sleep_score: 79, steps: 7950, exercise: '', mood: 'ปกติ', notes: '', hrv_ms: 59, hrv_status: 'BALANCED', stress_avg: 28, deep_min: 82, rem_min: 96, awake_min: 17, bedtime: '23:15', wake_time: '06:20', bb_lowest: 27, bb_charged: 64, bb_drained: 52, intensity_min: 0, active_kcal: 270, spo2_avg: 96.5, resp_avg: 14.2 },
+        { date: '2026-12-18', sleep_hours: 5.8, resting_hr: 60, body_battery: 60, sleep_score: 66, steps: 6890, exercise: '', mood: 'ง่วงเล็กน้อย', notes: '', hrv_ms: 50, hrv_status: 'BALANCED', stress_avg: 41, deep_min: 52, rem_min: 72, awake_min: 28, bedtime: '00:35', wake_time: '06:25', bb_lowest: 19, bb_charged: 48, bb_drained: 63, intensity_min: 0, active_kcal: 240, spo2_avg: 95.9, resp_avg: 14.8 },
+        { date: '2026-12-19', sleep_hours: 7.3, resting_hr: 55, body_battery: 85, sleep_score: 84, steps: 9120, exercise: 'วิ่งเบาๆ (35 นาที, HR 132)', mood: 'สดชื่น', notes: '', hrv_ms: 63, hrv_status: 'BALANCED', stress_avg: 23, deep_min: 94, rem_min: 108, awake_min: 14, bedtime: '23:05', wake_time: '06:25', bb_lowest: 29, bb_charged: 70, bb_drained: 54, intensity_min: 35, active_kcal: 470, spo2_avg: 96.7, resp_avg: 13.9 },
       ],
       transactions: [
         { date: '2026-12-13', type: 'รายจ่าย', category: 'อาหาร', item: 'ข้าวกลางวัน + กาแฟ', amount: 185, payment: 'โอนเงิน', note: '' },
@@ -1000,32 +1060,112 @@
       }
     }
 
+    function computeClientHealthSummary(allLogs) {
+      const sorted = [...(allLogs || [])].filter((l) => l && l.date).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      if (!sorted.length) {
+        return { readiness: { score: null, grade: 'Unknown', label: 'รอซิงก์ Garmin' }, baseline28d: {}, deltas: {}, sleepDebt7d: 0, anomalyLevel: 'NONE', anomalies: [], weeklyFitness: { intensityMin: 0, whoTargetMin: 150, progressPct: 0, activeDaysCount: 0 } };
+      }
+      const latest = sorted[sorted.length - 1];
+      const prev = sorted.length >= 2 ? sorted[sorted.length - 2] : null;
+      const baseSample = sorted.slice(0, -1).slice(-28);
+      const mean = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+      const hrvBaseArr = baseSample.map((l) => Number(l.hrv_ms)).filter((v) => v > 0);
+      const rhrBaseArr = baseSample.map((l) => Number(l.resting_hr)).filter((v) => v > 0);
+      const hrvMean = mean(hrvBaseArr);
+      const rhrMean = mean(rhrBaseArr);
+      const recent7 = sorted.slice(-7);
+      let sleepDebt7d = 0;
+      recent7.forEach((l) => {
+        const s = Number(l.sleep_hours);
+        if (s > 0) sleepDebt7d += (7.0 - s) > 0 ? (7.0 - s) : (7.0 - s) * 0.5;
+      });
+      sleepDebt7d = Math.max(0, Number(sleepDebt7d.toFixed(1)));
+      const intensityMin = Math.round(recent7.reduce((s, l) => s + (Number(l.intensity_min) > 0 ? Number(l.intensity_min) : 0), 0));
+      const activeDaysCount = recent7.filter((l) => (l.exercise && l.exercise !== '-') || Number(l.intensity_min) >= 20).length;
+
+      let wSum = 0, wTot = 0;
+      if (Number(latest.hrv_ms) > 0) {
+        const b = hrvBaseArr.length >= 5 ? hrvMean : 60;
+        let sc = 80 + (((Number(latest.hrv_ms) - b) / b) * 100) * 1.8;
+        if (latest.hrv_status === 'BALANCED') sc += 5;
+        else if (latest.hrv_status === 'UNBALANCED') sc -= 10;
+        else if (latest.hrv_status === 'LOW' || latest.hrv_status === 'POOR') sc -= 20;
+        wSum += Math.max(15, Math.min(100, sc)) * 25; wTot += 25;
+      }
+      if (Number(latest.sleep_score) > 0 || Number(latest.sleep_hours) > 0) {
+        let sc = Number(latest.sleep_score) > 0 ? Number(latest.sleep_score) : Math.max(20, Math.min(95, (Number(latest.sleep_hours) / 7.5) * 85));
+        if (sleepDebt7d > 2) sc -= Math.min(20, (sleepDebt7d - 2) * 4);
+        wSum += Math.max(15, Math.min(100, sc)) * 25; wTot += 25;
+      }
+      if (latest.body_battery != null && latest.body_battery !== '') {
+        wSum += Math.max(0, Math.min(100, Number(latest.body_battery))) * 20; wTot += 20;
+      }
+      if (Number(latest.resting_hr) > 0) {
+        const b = rhrBaseArr.length >= 5 ? rhrMean : 60;
+        wSum += Math.max(15, Math.min(95, 92 - Math.max(0, Number(latest.resting_hr) - b) * 12)) * 15; wTot += 15;
+      }
+      const stVal = prev && prev.stress_avg != null ? Number(prev.stress_avg) : (latest.stress_avg != null ? Number(latest.stress_avg) : null);
+      if (stVal != null && stVal >= 0) {
+        wSum += (stVal < 25 ? 92 : (stVal <= 40 ? 76 : (stVal <= 55 ? 54 : 28))) * 15; wTot += 15;
+      }
+      const score = wTot ? Math.round(wSum / wTot) : null;
+      const grade = score === null ? 'Unknown' : (score >= 80 ? 'Peak' : (score >= 65 ? 'Ready' : (score >= 50 ? 'Moderate' : 'Recovery')));
+      const label = score === null ? 'รอซิงก์ Garmin' : (score >= 80 ? 'พร้อมเต็มร้อย / ลุยหนักได้' : (score >= 65 ? 'พร้อมปกติ / ซ้อมตามแผนได้' : (score >= 50 ? 'ค่อนข้างล้า / ลดความหนักลง' : 'ต้องพักฟื้น / งดหักโหม')));
+      return {
+        readiness: { score, grade, label },
+        baseline28d: {
+          hrv: { mean: hrvMean !== null ? Number(hrvMean.toFixed(1)) : null, count: hrvBaseArr.length },
+          rhr: { mean: rhrMean !== null ? Number(rhrMean.toFixed(1)) : null, count: rhrBaseArr.length },
+        },
+        deltas: {
+          hrvPct: Number(latest.hrv_ms) > 0 && hrvBaseArr.length >= 5 ? Number((((Number(latest.hrv_ms) - hrvMean) / hrvMean) * 100).toFixed(1)) : null,
+          rhrBpm: Number(latest.resting_hr) > 0 && rhrBaseArr.length >= 5 ? Number((Number(latest.resting_hr) - rhrMean).toFixed(1)) : null,
+        },
+        sleepDebt7d,
+        anomalyLevel: sleepDebt7d >= 5 ? 'WATCH' : 'NONE',
+        anomalies: sleepDebt7d >= 5 ? ['หนี้นอนสะสม 7 วันอยู่ที่ ' + sleepDebt7d.toFixed(1) + ' ชม. ควรนอนชดเชยเพิ่ม'] : [],
+        weeklyFitness: { intensityMin, whoTargetMin: 150, progressPct: Math.min(100, Math.round((intensityMin / 150) * 100)), activeDaysCount },
+      };
+    }
+
+    function getActiveHealthSummary() {
+      if (state.data && state.data.healthSummary && state.data.healthSummary.readiness) {
+        return state.data.healthSummary;
+      }
+      return computeClientHealthSummary(state.data.lifeLogs || []);
+    }
+
     function buildInsight(logs, txs, trades = []) {
+      const hs = getActiveHealthSummary();
       const sleeps = logs.map((l) => Number(l.sleep_hours)).filter((n) => n > 0);
       const bbs = logs.map((l) => Number(l.body_battery)).filter((n) => n > 0);
       const avgSleep = sleeps.length ? sleeps.reduce((a, b) => a + b, 0) / sleeps.length : 0;
       const avgBb = bbs.length ? bbs.reduce((a, b) => a + b, 0) / bbs.length : 0;
-      const exDays = logs.filter((l) => l.exercise && l.exercise !== '-').length;
       const expense = txs.filter((t) => t.type !== 'รายรับ').reduce((a, b) => a + (Number(b.amount) || 0), 0);
 
       const tips = [];
-      if (avgSleep > 0 && avgSleep < 6.5) {
-        tips.push('การนอนเฉลี่ยอยู่ที่ ' + avgSleep.toFixed(1) + ' ชม. คืนนี้ลองเข้านอนเร็วขึ้นสัก 30 นาทีเพื่อให้ร่างกายฟื้นตัวดีขึ้นครับ');
-      } else if (avgSleep >= 6.5) {
-        tips.push('การนอนเฉลี่ยดีมาก (' + avgSleep.toFixed(1) + ' ชม.) รักษาจังหวะนี้ไว้ต่อเนื่องเลยครับ');
+      if (hs.anomalyLevel === 'ALERT' && hs.anomalies && hs.anomalies.length) {
+        tips.push('⚠️ เตือนสุขภาพ: ' + hs.anomalies[0]);
+      } else if (hs.readiness && hs.readiness.score !== null) {
+        tips.push('Readiness วันนี้ ' + hs.readiness.score + '/100 (' + hs.readiness.grade + ' — ' + hs.readiness.label + ')');
       }
-      if (avgBb > 0 && avgBb < 65) {
-        tips.push('Body Battery เฉลี่ยค่อนข้างต่ำ (' + Math.round(avgBb) + ') ช่วงนี้เน้นพักผ่อนและออกกำลังกายเบาๆ ไม่ต้องหักโหมครับ');
-      } else if (logs.length >= 4 && exDays < 2) {
-        tips.push('ช่วงนี้ขยับร่างกายน้อยไปนิด ลองหาเวลาว่างเดินเบาๆ หรือยืดเส้นสัก 20 นาทีก็ช่วยคลายล้าได้ดีครับ');
+      if (avgSleep > 0 && avgSleep < 6.5) {
+        tips.push('การนอนเฉลี่ยอยู่ที่ ' + avgSleep.toFixed(1) + ' ชม. คืนนี้ลองเข้านอนเร็วขึ้นสัก 30 นาทีครับ');
+      } else if (avgSleep >= 6.5) {
+        tips.push('การนอนเฉลี่ย ' + avgSleep.toFixed(1) + ' ชม.');
+      }
+      if (hs.weeklyFitness && hs.weeklyFitness.whoTargetMin) {
+        tips.push('WHO Fitness 7 วัน: ' + hs.weeklyFitness.intensityMin + '/150 นาที');
+      } else if (avgBb > 0 && avgBb < 65) {
+        tips.push('Body Battery เฉลี่ยค่อนข้างต่ำ (' + Math.round(avgBb) + ')');
       }
       if (trades.length > 0) {
         const wins = trades.filter((t) => Number(t.pnl_usd) > 0).length;
         const pnl = trades.reduce((a, b) => a + (Number(b.pnl_usd) || 0), 0);
         const wr = ((wins / trades.length) * 100).toFixed(0);
-        tips.push('Trade Journal: Win Rate ' + wr + '% (' + formatUsd(pnl) + ' จาก ' + trades.length + ' ออเดอร์)');
+        tips.push('Trade Journal: Win Rate ' + wr + '% (' + formatUsd(pnl) + ')');
       } else if (expense > 0) {
-        tips.push('รายจ่ายรวมช่วงที่เลือกอยู่ที่ ' + formatBaht(expense));
+        tips.push('รายจ่ายเดือนนี้ ' + formatBaht(expense));
       }
       return tips.length ? tips.join(' • ') : 'ยังไม่มีข้อมูลเพียงพอ ลองส่งข้อความหรือซิงก์ Garmin เพื่อเริ่มวิเคราะห์ได้เลยครับ';
     }
@@ -1118,11 +1258,91 @@
       document.getElementById('kpiNet').className = 'mt-2 text-2xl font-bold ' + (bankBalance >= 0 ? 'text-emerald-400' : 'text-rose-400');
       document.getElementById('kpiIncomeSub').textContent = (state.financeMonth === 'all' ? 'ทุกเดือน' : monthLabel) + ': รับ ' + formatBaht(income) + ' • สุทธิ ' + (net >= 0 ? '+' : '') + formatBaht(net);
 
-      // Health KPIs
+      // Health Hero Banner & KPIs
+      const hs = getActiveHealthSummary();
+      const rd = hs.readiness || { score: null, grade: 'Unknown', label: 'รอซิงก์ Garmin' };
+      const ringEl = document.getElementById('hReadinessRing');
+      const scoreEl = document.getElementById('hReadinessScore');
+      const badgeEl = document.getElementById('hReadinessBadge');
+      const labelEl = document.getElementById('hReadinessLabel');
+      if (scoreEl) scoreEl.textContent = rd.score !== null && rd.score !== undefined ? String(rd.score) : '--';
+      if (badgeEl) {
+        badgeEl.textContent = rd.grade || 'Unknown';
+        const isAlert = hs.anomalyLevel === 'ALERT';
+        const cls = isAlert || rd.grade === 'Recovery'
+          ? 'bg-rose-500/20 text-rose-300'
+          : (rd.grade === 'Moderate' ? 'bg-amber-500/20 text-amber-300' : 'bg-teal-500/20 text-teal-300');
+        badgeEl.className = 'rounded-full px-2.5 py-0.5 text-xs font-semibold ' + cls;
+        if (ringEl) {
+          const rCls = isAlert || rd.grade === 'Recovery'
+            ? 'border-rose-500/60 bg-rose-500/15'
+            : (rd.grade === 'Moderate' ? 'border-amber-500/60 bg-amber-500/15' : 'border-teal-500/50 bg-teal-500/15');
+          ringEl.className = 'flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl border-2 ' + rCls;
+        }
+      }
+      if (labelEl) labelEl.textContent = rd.label || '';
+
+      const hrvChip = document.getElementById('hHrvDeltaChip');
+      if (hrvChip) {
+        const dH = hs.deltas && hs.deltas.hrvPct;
+        hrvChip.textContent = dH !== null && dH !== undefined ? ('HRV vs Base: ' + (dH >= 0 ? '+' : '') + dH + '%') : 'HRV vs Base: เก็บข้อมูล';
+      }
+      const rhrChip = document.getElementById('hRhrDeltaChip');
+      if (rhrChip) {
+        const dR = hs.deltas && hs.deltas.rhrBpm;
+        rhrChip.textContent = dR !== null && dR !== undefined ? ('RHR vs Base: ' + (dR >= 0 ? '+' : '') + dR + ' bpm') : 'RHR vs Base: เก็บข้อมูล';
+      }
+      const debtChip = document.getElementById('hSleepDebtChip');
+      if (debtChip) {
+        const debt = Number(hs.sleepDebt7d || 0);
+        debtChip.textContent = 'หนี้นอน 7 วัน: ' + debt.toFixed(1) + ' ชม.';
+        debtChip.className = 'rounded-md px-2 py-0.5 ' + (debt >= 5 ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-300');
+      }
+
+      const fit = hs.weeklyFitness || { intensityMin: 0, whoTargetMin: 150, progressPct: 0 };
+      const whoText = document.getElementById('hWhoText');
+      const whoBar = document.getElementById('hWhoBar');
+      const whoSub = document.getElementById('hWhoSub');
+      if (whoText) whoText.textContent = fit.intensityMin + ' / ' + (fit.whoTargetMin || 150) + ' นาที (' + fit.progressPct + '%)';
+      if (whoBar) whoBar.style.width = Math.min(100, Number(fit.progressPct || 0)) + '%';
+      if (whoSub) whoSub.textContent = 'ออกกำลัง ' + (fit.activeDaysCount || 0) + ' วันใน 7 วันล่าสุด (เป้า WHO 150 น.)';
+
+      const anomBanner = document.getElementById('hAnomalyBanner');
+      const anomText = document.getElementById('hAnomalyText');
+      if (anomBanner && anomText) {
+        if (hs.anomalyLevel && hs.anomalyLevel !== 'NONE' && hs.anomalies && hs.anomalies.length) {
+          anomBanner.classList.remove('hidden');
+          anomBanner.className = hs.anomalyLevel === 'ALERT'
+            ? 'mt-3 rounded-xl border border-rose-500/50 bg-rose-950/60 px-3.5 py-2.5 text-xs text-rose-100'
+            : 'mt-3 rounded-xl border border-amber-500/40 bg-amber-950/50 px-3.5 py-2.5 text-xs text-amber-100';
+          anomText.textContent = (hs.anomalyLevel === 'ALERT' ? '🚨 เตือนป่วย/ล้าสะสม: ' : '👀 เฝ้าระวัง: ') + hs.anomalies.join(' • ');
+        } else {
+          anomBanner.classList.add('hidden');
+        }
+      }
+
+      const deeps = logs.map((l) => Number(l.deep_min)).filter((n) => n > 0);
+      const rems = logs.map((l) => Number(l.rem_min)).filter((n) => n > 0);
+      const hrvs = logs.map((l) => Number(l.hrv_ms)).filter((n) => n > 0);
+      const latestLog = logs.length ? logs[logs.length - 1] : null;
+
       document.getElementById('hSleep').textContent = avgSleep;
+      const hSleepSub = document.getElementById('hSleepSub');
+      if (hSleepSub) {
+        hSleepSub.textContent = (deeps.length && rems.length)
+          ? ('Deep ' + Math.round(deeps.reduce((a, b) => a + b, 0) / deeps.length) + 'm / REM ' + Math.round(rems.reduce((a, b) => a + b, 0) / rems.length) + 'm')
+          : 'Deep / REM: รอซิงก์';
+      }
+      const hHrvEl = document.getElementById('hHrv');
+      const hHrvSub = document.getElementById('hHrvSub');
+      if (hHrvEl) hHrvEl.textContent = hrvs.length ? (Math.round(hrvs.reduce((a, b) => a + b, 0) / hrvs.length) + ' ms') : '-';
+      if (hHrvSub) hHrvSub.textContent = 'สถานะล่าสุด: ' + ((latestLog && latestLog.hrv_status) || '-');
       document.getElementById('hRhr').textContent = avgRhr;
+      const hStressSub = document.getElementById('hStressSub');
+      const validStresses = logs.filter((l) => l.stress_avg !== null && l.stress_avg !== undefined && l.stress_avg !== '').map((l) => Number(l.stress_avg)).filter((n) => !isNaN(n) && n >= 0);
+      if (hStressSub) hStressSub.textContent = 'ความเครียดเฉลี่ย: ' + (validStresses.length ? Math.round(validStresses.reduce((a, b) => a + b, 0) / validStresses.length) : '-');
       document.getElementById('hBb').textContent = avgBb === '-' ? '-' : avgBb + ' / 100';
-      document.getElementById('hSteps').textContent = avgSteps;
+      document.getElementById('hSteps').textContent = 'ก้าวเฉลี่ย: ' + avgSteps;
 
       // Finance Banner & Monthly KPIs
       const fBankEl = document.getElementById('fBankBalance');
@@ -1650,19 +1870,30 @@
       const tbody = document.getElementById('healthTableBody');
       const rev = [...logs].reverse();
       if (!rev.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">ยังไม่มีข้อมูลสุขภาพในช่วงเวลานี้</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">ยังไม่มีข้อมูลสุขภาพในช่วงเวลานี้</td></tr>';
         return;
       }
-      tbody.innerHTML = rev.map((l) => `
-        <tr class="hover:bg-slate-900/50">
-          <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-200">${escapeHtml(l.date)}</td>
-          <td class="px-3 py-3 text-center text-indigo-300 font-semibold">${l.sleep_hours ? Number(l.sleep_hours) + ' ชม.' : '-'}</td>
-          <td class="px-3 py-3 text-center text-rose-300">${l.resting_hr ? Number(l.resting_hr) + ' bpm' : '-'}</td>
-          <td class="px-3 py-3 text-center text-teal-300">${l.body_battery != null && l.body_battery !== '' ? Number(l.body_battery) : '-'}</td>
-          <td class="px-3 py-3 text-right text-slate-300">${l.steps ? Number(l.steps).toLocaleString('th-TH') : '-'}</td>
-          <td class="px-4 py-3 text-slate-300">${escapeHtml(l.exercise || '-')}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = rev.map((l) => {
+        const sleepStr = l.sleep_hours ? (Number(l.sleep_hours).toFixed(1) + ' ชม.') : '-';
+        const stageStr = (l.deep_min != null && l.rem_min != null) ? ('<div class="text-[10px] text-slate-400">D' + Number(l.deep_min) + '/R' + Number(l.rem_min) + 'm</div>') : '';
+        const hrvBadge = l.hrv_status ? ('<div class="text-[10px] text-slate-400">' + escapeHtml(l.hrv_status) + '</div>') : '';
+        const bbHigh = l.body_battery != null && l.body_battery !== '' ? Number(l.body_battery) : null;
+        const bbLow = l.bb_lowest != null && l.bb_lowest !== '' ? Number(l.bb_lowest) : null;
+        const bbStr = bbHigh !== null ? (bbHigh + (bbLow !== null ? ' / ' + bbLow : '')) : '-';
+        const intStr = l.intensity_min != null && l.intensity_min !== '' ? ('<div class="text-[10px] font-semibold text-teal-300">' + Number(l.intensity_min) + ' น. WHO</div>') : '';
+        return `
+          <tr class="hover:bg-slate-900/50">
+            <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-200">${escapeHtml(l.date)}</td>
+            <td class="px-3 py-3 text-center text-indigo-300 font-semibold">${sleepStr}${stageStr}</td>
+            <td class="px-3 py-3 text-center text-sky-300">${l.hrv_ms != null && l.hrv_ms !== '' ? Number(l.hrv_ms) + ' ms' : '-'}${hrvBadge}</td>
+            <td class="px-3 py-3 text-center text-rose-300">${l.resting_hr ? Number(l.resting_hr) + ' bpm' : '-'}</td>
+            <td class="px-3 py-3 text-center text-teal-300">${bbStr}</td>
+            <td class="px-3 py-3 text-center text-amber-300">${l.stress_avg != null && l.stress_avg !== '' ? Number(l.stress_avg) : '-'}</td>
+            <td class="px-3 py-3 text-right text-slate-300">${l.steps ? Number(l.steps).toLocaleString('th-TH') : '-'}${intStr}</td>
+            <td class="px-4 py-3 text-slate-300">${escapeHtml(l.exercise || '-')}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function renderTxTable(txs) {
@@ -1761,45 +1992,114 @@
 
       // Health Charts
       if (state.activeTab === 'health') {
+        const hs = getActiveHealthSummary();
+        const hasStages = logs.some((l) => l.deep_min != null && l.rem_min != null && l.sleep_hours != null);
+
         destroyChart('healthSleepChart');
-        state.charts.healthSleepChart = new Chart(document.getElementById('healthSleepChart'), {
-          type: 'bar',
-          data: {
-            labels,
-            datasets: [{ label: 'ชั่วโมงนอน', data: sleepVals, backgroundColor: '#6366f1', borderRadius: 6 }],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { ticks: { color: tickColor }, grid: { display: false } },
-              y: { min: 0, max: 10, ticks: { color: tickColor }, grid: { color: gridColor } },
+        if (hasStages) {
+          const deepHrs = logs.map((l) => l.deep_min != null ? Number((Number(l.deep_min) / 60).toFixed(2)) : null);
+          const remHrs = logs.map((l) => l.rem_min != null ? Number((Number(l.rem_min) / 60).toFixed(2)) : null);
+          const lightHrs = logs.map((l) => {
+            if (l.sleep_hours == null) return null;
+            if (l.deep_min == null || l.rem_min == null) return Number(l.sleep_hours);
+            const rem = Number(l.sleep_hours) - (Number(l.deep_min) + Number(l.rem_min)) / 60;
+            return Number(Math.max(0, rem).toFixed(2));
+          });
+          state.charts.healthSleepChart = new Chart(document.getElementById('healthSleepChart'), {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [
+                { label: 'Deep (ชม.)', data: deepHrs, backgroundColor: '#4338ca', borderRadius: 4 },
+                { label: 'REM (ชม.)', data: remHrs, backgroundColor: '#a855f7', borderRadius: 4 },
+                { label: 'Light / รวม (ชม.)', data: lightHrs, backgroundColor: '#60a5fa', borderRadius: 4 },
+              ],
             },
-          },
-        });
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 12 } } },
+              scales: {
+                x: { stacked: true, ticks: { color: tickColor }, grid: { display: false } },
+                y: { stacked: true, min: 0, max: 10, ticks: { color: tickColor }, grid: { color: gridColor } },
+              },
+            },
+          });
+        } else {
+          state.charts.healthSleepChart = new Chart(document.getElementById('healthSleepChart'), {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [{ label: 'ชั่วโมงนอน', data: sleepVals, backgroundColor: '#6366f1', borderRadius: 6 }],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: tickColor }, grid: { display: false } },
+                y: { min: 0, max: 10, ticks: { color: tickColor }, grid: { color: gridColor } },
+              },
+            },
+          });
+        }
+
+        const hrvVals = logs.map((l) => l.hrv_ms != null && l.hrv_ms !== '' ? Number(l.hrv_ms) : null);
+        const hrvBaseMean = hs.baseline28d && hs.baseline28d.hrv && hs.baseline28d.hrv.mean;
+        const rhrBaseMean = hs.baseline28d && hs.baseline28d.rhr && hs.baseline28d.rhr.mean;
+        const hrDatasets = [
+          { label: 'HRV (ms)', data: hrvVals, borderColor: '#38bdf8', backgroundColor: 'transparent', tension: 0.3, yAxisID: 'y' },
+          { label: 'ชีพจรขณะพัก (bpm)', data: rhrVals, borderColor: '#fb7185', backgroundColor: 'transparent', tension: 0.3, yAxisID: 'y1' },
+        ];
+        if (hrvBaseMean != null) {
+          hrDatasets.push({ label: 'HRV Base', data: labels.map(() => hrvBaseMean), borderColor: 'rgba(56,189,248,0.45)', borderDash: [5, 5], pointRadius: 0, fill: false, yAxisID: 'y' });
+        }
+        if (rhrBaseMean != null) {
+          hrDatasets.push({ label: 'RHR Base', data: labels.map(() => rhrBaseMean), borderColor: 'rgba(251,113,133,0.45)', borderDash: [5, 5], pointRadius: 0, fill: false, yAxisID: 'y1' });
+        }
 
         destroyChart('healthHrChart');
         state.charts.healthHrChart = new Chart(document.getElementById('healthHrChart'), {
           type: 'line',
-          data: {
-            labels,
-            datasets: [
-              { label: 'ชีพจรขณะพัก (bpm)', data: rhrVals, borderColor: '#fb7185', tension: 0.3, yAxisID: 'y' },
-              { label: 'Body Battery', data: bbVals, borderColor: '#2dd4bf', tension: 0.3, yAxisID: 'y1' },
-            ],
-          },
+          data: { labels, datasets: hrDatasets },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 12 } } },
             scales: {
               x: { ticks: { color: tickColor }, grid: { color: gridColor } },
-              y: { position: 'left', ticks: { color: '#fb7185' }, grid: { color: gridColor } },
-              y1: { position: 'right', min: 0, max: 100, ticks: { color: '#2dd4bf' }, grid: { drawOnChartArea: false } },
+              y: { position: 'left', ticks: { color: '#38bdf8' }, grid: { color: gridColor } },
+              y1: { position: 'right', ticks: { color: '#fb7185' }, grid: { drawOnChartArea: false } },
             },
           },
         });
+
+        const bbLowVals = logs.map((l) => l.bb_lowest != null && l.bb_lowest !== '' ? Number(l.bb_lowest) : null);
+        const stressVals = logs.map((l) => l.stress_avg != null && l.stress_avg !== '' ? Number(l.stress_avg) : null);
+        destroyChart('healthBbStressChart');
+        const bbCanvas = document.getElementById('healthBbStressChart');
+        if (bbCanvas) {
+          state.charts.healthBbStressChart = new Chart(bbCanvas, {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                { label: 'BB สูงสุด', data: bbVals, borderColor: '#2dd4bf', backgroundColor: 'rgba(45,212,191,0.12)', fill: true, tension: 0.3 },
+                { label: 'BB ต่ำสุด', data: bbLowVals, borderColor: '#0d9488', borderDash: [4, 4], backgroundColor: 'transparent', tension: 0.3 },
+                { label: 'ความเครียดเฉลี่ย', data: stressVals, borderColor: '#fbbf24', backgroundColor: 'transparent', tension: 0.3 },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 12 } } },
+              scales: {
+                x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+                y: { min: 0, max: 100, ticks: { color: tickColor }, grid: { color: gridColor } },
+              },
+            },
+          });
+        }
       }
 
       // Finance Charts
