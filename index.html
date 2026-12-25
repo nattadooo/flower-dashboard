@@ -150,10 +150,6 @@
           <i data-lucide="wallet" class="h-4 w-4"></i>
           <span>รายรับ-รายจ่าย</span>
         </button>
-        <button data-tab="trade" type="button" class="tab-btn flex items-center gap-1.5 rounded-xl bg-slate-900/90 px-4 py-2 text-sm font-semibold text-slate-300 transition hover:bg-slate-800">
-          <i data-lucide="candlestick-chart" class="h-4 w-4"></i>
-          <span>Trade Journal</span>
-        </button>
         <button data-tab="autobot" type="button" class="tab-btn flex items-center gap-1.5 rounded-xl bg-slate-900/90 px-4 py-2 text-sm font-semibold text-slate-300 transition hover:bg-slate-800">
           <i data-lucide="bot" class="h-4 w-4"></i>
           <span>XAU Auto-Bot</span>
@@ -242,7 +238,7 @@
       </div>
 
       <!-- Sync Health Strip -->
-      <div id="syncHealthStrip" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+      <div id="syncHealthStrip" class="grid grid-cols-2 gap-2"></div>
 
       <!-- KPI Strip (Grouped clearly with time-window tags) -->
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -329,92 +325,16 @@
         <div id="ovBudgetsBox" class="space-y-2.5 text-xs"></div>
       </div>
 
-      <!-- Overview Charts -->
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <!-- Overview Chart (Full-Width Health Trend) -->
+      <div class="grid grid-cols-1 gap-4">
         <div class="glass-card rounded-2xl p-4">
           <div class="mb-3 flex items-center justify-between">
             <h2 class="text-sm font-semibold text-white">แนวโน้มการนอน &amp; Body Battery</h2>
             <span class="text-xs text-slate-400">ชม. / คะแนน</span>
           </div>
-          <div class="relative h-60 sm:h-64">
+          <div class="relative h-64 sm:h-72">
             <canvas id="overviewHealthChart"></canvas>
           </div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-semibold text-white">Trade Journal Equity Curve</h2>
-              <p id="ovTradeSub" class="text-xs text-slate-400">0 ออเดอร์</p>
-            </div>
-            <div class="flex items-center gap-2 text-xs">
-              <span id="ovTradeWinRate" class="rounded-full bg-sky-500/15 px-2.5 py-1 font-semibold text-sky-300">WR --</span>
-              <span id="ovTradePnl" class="rounded-full bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-300">$0.00</span>
-            </div>
-          </div>
-          <div class="relative h-60 sm:h-64">
-            <canvas id="overviewTradeChart"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- Live Trading Radar: EntryZones & OpenTrades -->
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div class="glass-card overflow-hidden rounded-2xl">
-          <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-            <div class="flex items-center gap-2">
-              <i data-lucide="crosshair" class="h-4 w-4 text-amber-400"></i>
-              <h2 class="text-sm font-semibold text-white">โซนรอเข้าวันนี้ (EntryZones)</h2>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="openLotCalcBtn" class="rounded-lg bg-slate-800 px-2 py-1 text-[11px] font-medium text-amber-300 hover:bg-slate-700">คำนวณ Lot</button>
-              <span id="entryZonesCount" class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300">0 โซน</span>
-            </div>
-          </div>
-          <div id="entryZonesList" class="divide-y divide-slate-800/70 p-3 text-xs sm:text-sm"></div>
-        </div>
-
-        <div class="glass-card overflow-hidden rounded-2xl">
-          <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-            <div class="flex items-center gap-2">
-              <i data-lucide="radar" class="h-4 w-4 text-emerald-400"></i>
-              <h2 class="text-sm font-semibold text-white">ไม้ที่ถืออยู่ (OpenTrades)</h2>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" data-open-quick="trade" class="rounded-lg bg-slate-800 px-2 py-1 text-[11px] font-medium text-emerald-300 hover:bg-slate-700">+ เปิดไม้</button>
-              <span id="openTradesCount" class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">0 ไม้</span>
-            </div>
-          </div>
-          <div id="openTradesList" class="divide-y divide-slate-800/70 p-3 text-xs sm:text-sm"></div>
-        </div>
-      </div>
-
-      <!-- Recent 5 Trades -->
-      <div class="glass-card overflow-hidden rounded-2xl">
-        <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-          <div class="flex items-center gap-2">
-            <i data-lucide="candlestick-chart" class="h-4 w-4 text-sky-400"></i>
-            <h2 class="text-sm font-semibold text-white">บันทึกการเทรดล่าสุด (Trade Journal)</h2>
-          </div>
-          <button id="ovGoTradeBtn" type="button" class="inline-flex items-center gap-1 rounded-lg bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-sky-300 transition hover:bg-slate-700 hover:text-white">
-            <span>ดูทั้งหมด</span>
-            <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
-          </button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead class="bg-slate-900/90 text-xs uppercase text-slate-400">
-              <tr>
-                <th class="px-4 py-2.5">วันที่</th>
-                <th class="px-3 py-2.5">คู่เงิน</th>
-                <th class="px-3 py-2.5 text-center">ฝั่ง</th>
-                <th class="px-3 py-2.5 text-center">ผลลัพธ์</th>
-                <th class="px-3 py-2.5 text-right">PnL</th>
-                <th class="px-4 py-2.5">เหตุผล / Setup</th>
-              </tr>
-            </thead>
-            <tbody id="overviewTradeBody" class="divide-y divide-slate-800/70"></tbody>
-          </table>
         </div>
       </div>
     </section>
@@ -652,116 +572,6 @@
       </div>
     </section>
 
-    <!-- TAB 4: TRADE JOURNAL -->
-    <section id="tab-trade" class="hidden space-y-4 sm:space-y-5">
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Win Rate</p>
-          <p id="tWinRate" class="mt-1.5 text-2xl font-bold text-sky-300">--</p>
-          <p id="tWinLossSub" class="mt-1 text-xs text-slate-400">0 Win / 0 Loss</p>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">กำไร/ขาดทุนรวม (USD eq.)</p>
-          <p id="tTotalPnl" class="mt-1.5 text-2xl font-bold text-emerald-400">--</p>
-          <p id="tCountSub" class="mt-1 text-xs text-slate-400">0 ออเดอร์</p>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Profit Factor / Expectancy</p>
-          <p id="tProfitFactor" class="mt-1.5 text-2xl font-bold text-amber-300">--</p>
-          <p id="tExpectancySub" class="mt-1 text-xs text-slate-400">Avg W/L: --</p>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Max DD / คู่เงินเด่น</p>
-          <p id="tMaxDd" class="mt-1.5 text-2xl font-bold text-rose-300">--</p>
-          <p id="tBestPairSub" class="mt-1 text-xs text-slate-400">Best: --</p>
-        </div>
-      </div>
-
-      <!-- Sleep vs Win Rate Visual Card -->
-      <div class="glass-card rounded-2xl p-4">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <i data-lucide="moon-star" class="h-4 w-4 text-indigo-300"></i>
-            <h2 class="text-sm font-semibold text-white">สถิติความสัมพันธ์การนอน vs Win Rate</h2>
-          </div>
-          <span class="text-[11px] text-slate-400">เทียบกับ Garmin LifeLog ทั้งหมด</span>
-        </div>
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div class="rounded-xl border border-teal-500/25 bg-slate-900/70 p-3">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-teal-300">นอนพอ (≥ 6.5 ชม.)</span>
-              <span id="tSleepWin" class="text-sm font-bold text-white">--</span>
-            </div>
-            <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-800">
-              <div id="tSleepGoodBar" class="h-full rounded-full bg-teal-400 transition-all" style="width: 0%;"></div>
-            </div>
-            <p id="tSleepGoodCount" class="mt-1 text-[11px] text-slate-400">0 ออเดอร์</p>
-          </div>
-          <div class="rounded-xl border border-amber-500/25 bg-slate-900/70 p-3">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-amber-300">นอนน้อย (&lt; 6.5 ชม.)</span>
-              <span id="tSleepLowWin" class="text-sm font-bold text-white">--</span>
-            </div>
-            <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-800">
-              <div id="tSleepLowBar" class="h-full rounded-full bg-amber-400 transition-all" style="width: 0%;"></div>
-            </div>
-            <p id="tSleepLowSub" class="mt-1 text-[11px] text-slate-400">0 ออเดอร์</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div class="glass-card rounded-2xl p-4">
-          <h2 class="mb-3 text-sm font-semibold text-white">กราฟกำไร/ขาดทุนสะสม (Equity Curve - USD)</h2>
-          <div class="relative h-64">
-            <canvas id="tradeEquityChart"></canvas>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4">
-          <h2 class="mb-3 text-sm font-semibold text-white">กำไร/ขาดทุนแยกตามคู่เงิน (USD)</h2>
-          <div class="relative h-64">
-            <canvas id="tradePairChart"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <div class="glass-card overflow-hidden rounded-2xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
-          <h2 class="text-sm font-semibold text-white">Trade Journal List (บันทึกการเทรด)</h2>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="tradePairFilter" aria-label="กรองคู่เงิน" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-400 focus:outline-none">
-              <option value="all">ทุกคู่เงิน</option>
-            </select>
-            <select id="tradeOutcomeFilter" aria-label="กรองผลลัพธ์" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-400 focus:outline-none">
-              <option value="all">ทุกผลลัพธ์</option>
-              <option value="Win">เฉพาะ Win</option>
-              <option value="Loss">เฉพาะ Loss</option>
-              <option value="BE">เฉพาะ BE</option>
-            </select>
-            <input id="tradeSearch" type="text" placeholder="ค้นหา Setup..." class="w-32 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:w-40" />
-            <button id="exportTradeCsvBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-sky-300 hover:bg-slate-800">Export CSV</button>
-          </div>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead class="bg-slate-900/90 text-xs uppercase text-slate-400">
-              <tr>
-                <th class="px-4 py-3">วันที่</th>
-                <th class="px-3 py-3">คู่เงิน</th>
-                <th class="px-3 py-3 text-center">ฝั่ง</th>
-                <th class="px-3 py-3 text-center">Lot</th>
-                <th class="px-3 py-3 text-center">ผลลัพธ์</th>
-                <th class="px-3 py-3 text-right">PnL</th>
-                <th class="px-4 py-3">เหตุผล / Setup</th>
-              </tr>
-            </thead>
-            <tbody id="tradeTableBody" class="divide-y divide-slate-800/70"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
     <!-- TAB 5: XAU AUTO-BOT -->
     <section id="tab-autobot" class="hidden space-y-4 sm:space-y-5">
       <div class="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border-amber-500/25 bg-gradient-to-r from-slate-900 via-slate-900/95 to-amber-950/30 p-4">
@@ -815,7 +625,7 @@
         </div>
         <div class="glass-card rounded-2xl p-4">
           <div class="flex items-center justify-between text-xs text-slate-400">
-            <span id="botKillSwitchLabel">Daily PnL (Kill-Switch -6%)</span>
+            <span id="botKillSwitchLabel">Daily PnL (Kill-Switch -8%)</span>
           </div>
           <p id="botDailyPnl" class="mt-1.5 text-lg font-bold text-emerald-400 sm:text-xl">--</p>
           <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
@@ -920,7 +730,7 @@
           </div>
 
           <div class="overflow-x-auto rounded-xl border border-slate-800">
-            <div class="bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">เทียบความเสี่ยง Risk 1% / 2% / 3% / 5%</div>
+            <div class="bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">เทียบความเสี่ยง Risk 1% / 1.5% / 2% / 3%</div>
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-950/60 text-[11px] uppercase text-slate-400">
                 <tr>
@@ -970,7 +780,7 @@
 
   <!-- Mobile Sticky Bottom Navigation Bar -->
   <nav aria-label="เมนูหลักมือถือ" class="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-800/90 bg-slate-950/95 backdrop-blur-lg md:hidden" style="padding-bottom: env(safe-area-inset-bottom); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);">
-    <div class="grid grid-cols-5 px-1 pt-1.5 pb-1">
+    <div class="grid grid-cols-4 px-1 pt-1.5 pb-1">
       <button data-tab="overview" type="button" class="bottom-nav-btn bottom-nav-active flex flex-col items-center gap-0.5 py-1 text-[10px] font-medium text-slate-400 transition">
         <span class="nav-pill rounded-xl px-3 py-1"><i data-lucide="layout-dashboard" class="h-4.5 w-4.5" style="height:1.125rem;width:1.125rem;"></i></span>
         <span>ภาพรวม</span>
@@ -982,10 +792,6 @@
       <button data-tab="finance" type="button" class="bottom-nav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-medium text-slate-400 transition">
         <span class="nav-pill rounded-xl px-3 py-1"><i data-lucide="wallet" class="h-4.5 w-4.5" style="height:1.125rem;width:1.125rem;"></i></span>
         <span>การเงิน</span>
-      </button>
-      <button data-tab="trade" type="button" class="bottom-nav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-medium text-slate-400 transition">
-        <span class="nav-pill rounded-xl px-3 py-1"><i data-lucide="candlestick-chart" class="h-4.5 w-4.5" style="height:1.125rem;width:1.125rem;"></i></span>
-        <span>เทรด</span>
       </button>
       <button data-tab="autobot" type="button" class="bottom-nav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-medium text-slate-400 transition">
         <span class="nav-pill rounded-xl px-3 py-1"><i data-lucide="bot" class="h-4.5 w-4.5" style="height:1.125rem;width:1.125rem;"></i></span>
@@ -1004,11 +810,10 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-4 gap-1.5 rounded-xl bg-slate-950 p-1 mb-4">
+      <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-950 p-1 mb-4">
         <button type="button" data-quick-tab="tx" class="qtab-btn rounded-lg bg-sky-500 px-2 py-1.5 text-xs font-semibold text-slate-950">เงิน</button>
         <button type="button" data-quick-tab="task" class="qtab-btn rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">งาน</button>
         <button type="button" data-quick-tab="event" class="qtab-btn rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">นัดหมาย</button>
-        <button type="button" data-quick-tab="trade" class="qtab-btn rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">เทรด</button>
       </div>
 
       <!-- Quick Tx Form -->
@@ -1122,79 +927,6 @@
         <button type="submit" class="w-full rounded-xl bg-sky-500 py-2.5 text-sm font-semibold text-slate-950 hover:bg-sky-400">สร้างนัดหมาย Google Calendar</button>
       </form>
 
-      <!-- Quick Trade Form -->
-      <form id="quickTradeForm" class="hidden space-y-3">
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-trade-mode="open" class="tr-mode-btn rounded-xl border border-amber-500/50 bg-amber-500/20 py-2 text-xs font-semibold text-amber-200">เปิดไม้ใหม่ (OpenTrades)</button>
-          <button type="button" data-trade-mode="log" class="tr-mode-btn rounded-xl border border-slate-700 bg-slate-900 py-2 text-xs font-semibold text-slate-300">บันทึกปิดแล้ว (Journal)</button>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <div class="col-span-2">
-            <label class="mb-1 block text-[11px] text-slate-400">คู่เงิน *</label>
-            <select id="qTrPair" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none">
-              <option value="XAUUSDc">XAUUSDc (Cent)</option>
-              <option value="EURUSDc">EURUSDc (Cent)</option>
-              <option value="USDJPYc">USDJPYc (Cent)</option>
-              <option value="XAUUSD">XAUUSD (Standard)</option>
-              <option value="EURUSD">EURUSD (Standard)</option>
-              <option value="USDJPY">USDJPY (Standard)</option>
-            </select>
-          </div>
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">ฝั่ง</label>
-            <select id="qTrSide" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white focus:border-amber-400 focus:outline-none">
-              <option value="Buy">Buy</option>
-              <option value="Sell">Sell</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">Lot *</label>
-            <input id="qTrLot" type="number" step="0.01" min="0.01" value="0.01" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none" />
-          </div>
-          <label class="mt-5 inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
-            <input id="qTrIsCent" type="checkbox" checked class="accent-amber-500" />
-            <span>บัญชี Exness Cent (USC)</span>
-          </label>
-        </div>
-
-        <div id="qTrOpenFields" class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">ราคาเข้า *</label>
-            <input id="qTrEntry" type="number" step="0.00001" placeholder="2648.00" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white focus:border-amber-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">SL</label>
-            <input id="qTrSl" type="number" step="0.00001" placeholder="2638.00" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white focus:border-rose-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">TP</label>
-            <input id="qTrTp" type="number" step="0.00001" placeholder="2670.00" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none" />
-          </div>
-        </div>
-
-        <div id="qTrLogFields" class="hidden grid grid-cols-2 gap-2.5">
-          <div>
-            <label id="qTrPnlLabel" class="mb-1 block text-[11px] text-slate-400">PnL (USC) *</label>
-            <input id="qTrPnl" type="number" step="0.01" placeholder="120 หรือ -50" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">ผลลัพธ์</label>
-            <select id="qTrOutcome" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none">
-              <option value="Win">Win</option>
-              <option value="Loss">Loss</option>
-              <option value="BE">BE</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="mb-1 block text-[11px] text-slate-400">Setup / หมายเหตุ</label>
-          <input id="qTrNotes" type="text" placeholder="เช่น Pullback H1 + M15 Engulfing" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none" />
-        </div>
-        <button id="qTrSubmitBtn" type="submit" class="w-full rounded-xl bg-amber-500 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-400">บันทึกไม้ที่เปิด</button>
-      </form>
     </div>
   </div>
 
@@ -1270,120 +1002,6 @@
         </div>
         <button type="submit" class="w-full rounded-xl bg-amber-500 py-2.5 text-xs font-semibold text-slate-950 hover:bg-amber-400">บันทึกงบประมาณ</button>
       </form>
-    </div>
-  </div>
-
-  <!-- Open Trade Action Modal (Update SL/TP or Close Trade) -->
-  <div id="tradeActionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-    <div class="glass-card w-full max-w-md rounded-2xl border-slate-700 p-5">
-      <div class="flex items-center justify-between mb-3">
-        <h3 id="taTitle" class="text-base font-bold text-white">จัดการออเดอร์</h3>
-        <button id="closeTaBtn" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
-      </div>
-      <form id="taUpdateForm" class="space-y-3">
-        <input id="taTradeId" type="hidden" />
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">SL ใหม่</label>
-            <input id="taSl" type="number" step="0.00001" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">TP ใหม่</label>
-            <input id="taTp" type="number" step="0.00001" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
-          </div>
-        </div>
-        <div>
-          <label class="mb-1 block text-[11px] text-slate-400">หมายเหตุ</label>
-          <input id="taNotes" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
-        </div>
-        <button type="submit" class="w-full rounded-xl bg-sky-500 py-2.5 text-xs font-semibold text-slate-950 hover:bg-sky-400">อัปเดต SL/TP</button>
-      </form>
-      <form id="taCloseForm" class="hidden space-y-3">
-        <input id="tcTradeId" type="hidden" />
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">ราคาปิด</label>
-            <input id="tcClosePrice" type="number" step="0.00001" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
-          </div>
-          <div>
-            <label id="tcPnlLabel" class="mb-1 block text-[11px] text-slate-400">PnL *</label>
-            <input id="tcPnl" type="number" step="0.01" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">ผลลัพธ์</label>
-            <select id="tcOutcome" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white">
-              <option value="Win">Win</option>
-              <option value="Loss">Loss</option>
-              <option value="BE">BE</option>
-            </select>
-          </div>
-          <label class="mt-5 inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
-            <input id="tcIsCent" type="checkbox" class="accent-amber-500" />
-            <span>หน่วย USC (Cent)</span>
-          </label>
-        </div>
-        <div>
-          <label class="mb-1 block text-[11px] text-slate-400">หมายเหตุการปิดไม้</label>
-          <input id="tcNotes" type="text" placeholder="เช่น ปิดตามแผน TP1" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
-        </div>
-        <button type="submit" class="w-full rounded-xl bg-emerald-500 py-2.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400">ปิดไม้ &amp; บันทึกลง Journal</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Lot / Risk Calculator Modal -->
-  <div id="lotCalcModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-    <div class="glass-card w-full max-w-md rounded-2xl border-slate-700 p-5">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-bold text-white">คำนวณ Lot &amp; ความเสี่ยง (Exness)</h3>
-        <button id="closeLotCalcBtn" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
-      </div>
-      <div class="space-y-3 text-xs">
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">คู่เงิน</label>
-            <select id="lcPair" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white">
-              <option value="XAUUSD">XAUUSD (Gold)</option>
-              <option value="EURUSD">EURUSD</option>
-              <option value="USDJPY">USDJPY</option>
-            </select>
-          </div>
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">ประเภทบัญชี</label>
-            <select id="lcAccount" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white">
-              <option value="USC">Exness Cent (USC)</option>
-              <option value="USD">Standard (USD)</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label id="lcBalanceLabel" class="mb-1 block text-[11px] text-slate-400">Balance (USC)</label>
-            <input id="lcBalance" type="number" step="1" value="1000" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">Risk ต่อไม้ (%)</label>
-            <input id="lcRiskPct" type="number" step="0.25" value="1.5" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
-          </div>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">Entry</label>
-            <input id="lcEntry" type="number" step="0.00001" value="2645.00" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">SL</label>
-            <input id="lcSl" type="number" step="0.00001" value="2635.00" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-[11px] text-slate-400">TP1</label>
-            <input id="lcTp" type="number" step="0.00001" value="2665.00" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-white" />
-          </div>
-        </div>
-        <div id="lcResultBox" class="rounded-xl border border-amber-500/30 bg-slate-950/90 p-3 space-y-1.5"></div>
-      </div>
     </div>
   </div>
 
@@ -1612,16 +1230,11 @@
       categoryFilter: 'all',
       hideInternalTransfers: true,
       searchQuery: '',
-      tradePairFilter: 'all',
-      tradeOutcomeFilter: 'all',
-      tradeSearch: '',
       quickTxType: 'รายจ่าย',
       quickEvCat: 'work',
-      quickTradeMode: 'open',
       data: cloneJson(DEMO_DATA),
       charts: {},
       filteredTxCache: [],
-      filteredTradeCache: [],
       botTickerTimer: null,
       botAutoRefreshTimer: null,
       swWaitingWorker: null,
@@ -1936,64 +1549,6 @@
         d.budgets.items = items;
         return { status: 'ok', demo: true };
       }
-      if (action === 'trade_open') {
-        const tid = 'T' + Date.now().toString().slice(-6);
-        d.openTrades = d.openTrades || [];
-        d.openTrades.push({ trade_id: tid, opened_at: getTodayIso() + ' ' + new Date().toTimeString().slice(0, 5), held_hours: 0, ...payload, is_cent: Boolean(payload.is_cent), currency: payload.is_cent ? 'USC' : 'USD' });
-        return { status: 'ok', demo: true, trade_id: tid };
-      }
-      if (action === 'trade_update') {
-        const ot = (d.openTrades || []).find((x) => x.trade_id === payload.trade_id);
-        if (ot) {
-          if (payload.sl != null && payload.sl !== '') ot.sl = Number(payload.sl);
-          if (payload.tp != null && payload.tp !== '') ot.tp = Number(payload.tp);
-          if (payload.notes != null) ot.notes = payload.notes;
-        }
-        return { status: 'ok', demo: true };
-      }
-      if (action === 'trade_log') {
-        const isCent = Boolean(payload.is_cent || isCentPairOrRow(payload));
-        const rawPnl = Number(payload.pnl_usd || 0);
-        const pnlUsd = isCent ? rawPnl / 100 : rawPnl;
-        d.trades.push({
-          row_number: Date.now(),
-          date: payload.date || getTodayIso(),
-          pair: payload.pair || 'XAUUSD',
-          side: payload.side || 'Buy',
-          lot: payload.lot || 0.01,
-          pnl_usd: Number(pnlUsd.toFixed(4)),
-          outcome: payload.outcome || (pnlUsd > 0 ? 'Win' : (pnlUsd < 0 ? 'Loss' : 'BE')),
-          setup: payload.setup || payload.notes || '',
-          notes: payload.notes || '',
-          is_cent: isCent,
-          currency: isCent ? 'USC' : 'USD',
-        });
-        return { status: 'ok', demo: true };
-      }
-      if (action === 'trade_close') {
-        const ot = (d.openTrades || []).find((x) => x.trade_id === payload.trade_id);
-        const isCent = Boolean(payload.is_cent || (ot && isCentPairOrRow(ot)));
-        const rawPnl = Number(payload.pnl_usd || 0);
-        const pnlUsd = isCent ? rawPnl / 100 : rawPnl;
-        d.trades.push({
-          row_number: Date.now(),
-          date: getTodayIso(),
-          pair: (ot && ot.pair) || payload.pair || 'XAUUSD',
-          side: (ot && ot.side) || payload.side || 'Buy',
-          lot: (ot && ot.lot) || payload.lot || 0.01,
-          pnl_usd: Number(pnlUsd.toFixed(2)),
-          outcome: payload.outcome || (pnlUsd > 0 ? 'Win' : (pnlUsd < 0 ? 'Loss' : 'BE')),
-          setup: payload.notes || (ot && ot.notes) || '',
-          is_cent: isCent,
-          currency: isCent ? 'USC' : 'USD',
-        });
-        if (payload.trade_id) d.openTrades = (d.openTrades || []).filter((x) => x.trade_id !== payload.trade_id);
-        return { status: 'ok', demo: true };
-      }
-      if (action === 'trade_delete') {
-        d.openTrades = (d.openTrades || []).filter((x) => x.trade_id !== payload.trade_id);
-        return { status: 'ok', demo: true };
-      }
       if (action === 'ask_flower') {
         return {
           status: 'ok',
@@ -2117,7 +1672,7 @@
     function syncPeriodSelectVisibility() {
       const sel = document.getElementById('periodSelect');
       if (!sel) return;
-      const show = state.activeTab === 'overview' || state.activeTab === 'health' || state.activeTab === 'trade';
+      const show = state.activeTab === 'overview' || state.activeTab === 'health';
       sel.classList.toggle('hidden', !show);
     }
 
@@ -2134,10 +1689,10 @@
       if (avgSleep > 0) tips.push(`นอนเฉลี่ย ${avgSleep.toFixed(1)} ชม.`);
       const openTasks = (state.data.tasks || []).filter((t) => String(t.status || 'Open').toLowerCase() !== 'done').length;
       if (openTasks > 0) tips.push(`งานค้าง ${openTasks} งาน`);
-      if (trades.length > 0) {
-        const wins = trades.filter((t) => Number(t.pnl_usd) > 0).length;
-        const pnl = trades.reduce((a, b) => a + (Number(b.pnl_usd) || 0), 0);
-        tips.push(`เทรด WR ${((wins / trades.length) * 100).toFixed(0)}% (${formatUsd(pnl)})`);
+      const bot = state.data && state.data.botStatus;
+      if (bot && bot.state) {
+        const dPct = Number(bot.daily_pnl_pct || 0);
+        tips.push(`บอททอง ${bot.state} (${dPct >= 0 ? '+' : ''}${dPct.toFixed(2)}%)`);
       }
       return tips.length ? tips.join(' • ') : 'พร้อมใช้งานครับ — สั่งงาน Flower หรือกด + เพื่อเพิ่มข้อมูลได้ทันที';
     }
@@ -2153,9 +1708,7 @@
       };
       const items = [
         { label: 'Garmin', raw: sh.garmin_last_sync, icon: 'watch', warnMin: 1800 },
-        { label: 'XAU Bot', raw: sh.bot_last_heartbeat, icon: 'bot', warnMin: 15 },
-        { label: 'Pre-Market', raw: sh.premarket_last_run, icon: 'candlestick-chart', warnMin: 2880 },
-        { label: 'Monitor', raw: sh.monitor_last_run, icon: 'radar', warnMin: 60 },
+        { label: 'XAU Auto-Bot', raw: sh.bot_last_heartbeat, icon: 'bot', warnMin: 15 },
       ];
       el.innerHTML = items.map((it) => {
         const dt = parseIsoOrThDate(it.raw);
@@ -2470,258 +2023,6 @@
       });
     }
 
-    function renderLiveTradingPanels(zones, openTrades) {
-      const zCount = document.getElementById('entryZonesCount');
-      const zBox = document.getElementById('entryZonesList');
-      if (zCount) zCount.textContent = zones.length + ' โซน';
-      if (zBox) {
-        if (!zones.length) {
-          zBox.innerHTML = '<div class="py-5 text-center text-slate-500">ยังไม่มีโซนรอเข้าของวันนี้</div>';
-        } else {
-          zBox.innerHTML = zones.map((z, idx) => {
-            const isBuy = String(z.recommended_side || '').toLowerCase() === 'buy';
-            const st = String(z.status || 'Waiting').toLowerCase();
-            let statusCls = 'bg-amber-500/15 text-amber-300 border border-amber-500/25';
-            let statusLabel = 'Waiting';
-            if (st === 'triggered') { statusCls = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'; statusLabel = 'Triggered'; }
-            else if (st === 'invalidated') { statusCls = 'bg-rose-500/15 text-rose-300 border border-rose-500/30'; statusLabel = 'Invalidated'; }
-            else if (st === 'missed') { statusCls = 'bg-slate-700/60 text-slate-300 border border-slate-600/50'; statusLabel = 'Missed'; }
-            const gradeBadge = z.grade ? `<span class="rounded-md border border-violet-500/30 bg-violet-500/20 px-1.5 py-0.5 text-[11px] font-bold text-violet-300">เกรด ${escapeHtml(z.grade)}</span>` : '';
-            const entryText = (z.entry_low != null && z.entry_high != null && Number(z.entry_low) !== Number(z.entry_high))
-              ? `${formatPairPrice(z.pair, z.entry_low)}–${formatPairPrice(z.pair, z.entry_high)}`
-              : formatPairPrice(z.pair, z.entry_zone);
-            return `<div class="py-3 first:pt-1 last:pb-1">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-bold text-white">${escapeHtml(z.pair || '-')}</span>
-                  <span class="rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-rose-500/15 text-rose-300'}">${escapeHtml(z.recommended_side || '-')} ${z.confidence_pct ? Number(z.confidence_pct) + '%' : ''}</span>
-                  ${gradeBadge}
-                </div>
-                <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusCls}">${statusLabel}</span>
-              </div>
-              <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
-                <span>เข้า: <strong class="text-white">${escapeHtml(entryText)}</strong></span>
-                <span>SL: <strong class="text-rose-300">${formatPairPrice(z.pair, z.sl)}</strong></span>
-                <span>TP1: <strong class="text-emerald-300">${formatPairPrice(z.pair, z.tp1)}</strong></span>
-              </div>
-              <div class="mt-2 flex flex-wrap gap-1.5">
-                <button type="button" data-copy-zone="${idx}" class="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-sky-300 hover:bg-slate-700">คัดลอกราคา</button>
-                <button type="button" data-calc-zone="${idx}" class="rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-medium text-amber-300 hover:bg-amber-500/25">คำนวณ Lot</button>
-              </div>
-            </div>`;
-          }).join('');
-          zBox.querySelectorAll('[data-copy-zone]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const z = zones[Number(btn.getAttribute('data-copy-zone'))];
-              if (!z) return;
-              const txt = `${z.pair} ${z.recommended_side}\nEntry: ${z.entry_range || z.entry_zone}\nSL: ${formatPairPrice(z.pair, z.sl)}\nTP1: ${formatPairPrice(z.pair, z.tp1)} | TP2: ${formatPairPrice(z.pair, z.tp2)}`;
-              if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showToast('คัดลอกราคาเข้า/SL/TP แล้ว!')).catch(() => showToast(txt, 5000));
-              else showToast(txt, 5000);
-            });
-          });
-          zBox.querySelectorAll('[data-calc-zone]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const z = zones[Number(btn.getAttribute('data-calc-zone'))];
-              if (!z) return;
-              openLotCalcModal(z);
-            });
-          });
-        }
-      }
-
-      const oCount = document.getElementById('openTradesCount');
-      const oBox = document.getElementById('openTradesList');
-      if (oCount) oCount.textContent = openTrades.length + ' ไม้';
-      if (oBox) {
-        if (!openTrades.length) {
-          oBox.innerHTML = '<div class="py-5 text-center text-slate-500">ไม่มีออเดอร์เปิดค้างอยู่</div>';
-        } else {
-          oBox.innerHTML = openTrades.map((t, idx) => {
-            const isBuy = String(t.side || '').toLowerCase() === 'buy';
-            const isCent = isCentPairOrRow(t);
-            const heldTxt = t.held_hours != null ? 'ถือ ' + Number(t.held_hours) + ' ชม.' : (t.opened_at || '-');
-            return `<div class="py-3 first:pt-1 last:pb-1">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-bold text-white">${escapeHtml(t.pair || '-')}</span>
-                  <span class="rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(t.side || '-')} ${escapeHtml(t.lot ?? '')}</span>
-                  ${isCent ? '<span class="rounded bg-violet-500/20 px-1.5 py-0.5 text-[10px] font-bold text-violet-300">USC</span>' : ''}
-                </div>
-                <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-sky-300">${escapeHtml(heldTxt)}</span>
-              </div>
-              <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
-                <span>เข้า: <strong class="text-white">${formatPairPrice(t.pair, t.entry_price)}</strong></span>
-                <span>SL: <strong class="text-rose-300">${formatPairPrice(t.pair, t.sl)}</strong></span>
-                <span>TP: <strong class="text-emerald-300">${formatPairPrice(t.pair, t.tp)}</strong></span>
-              </div>
-              <div class="mt-2 flex flex-wrap gap-1.5">
-                <button type="button" data-ot-be="${idx}" class="rounded-lg bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-300 hover:bg-sky-500/25">เลื่อน SL → BE</button>
-                <button type="button" data-ot-edit="${idx}" class="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:bg-slate-700">แก้ SL/TP</button>
-                <button type="button" data-ot-close="${idx}" class="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25">ปิดไม้</button>
-              </div>
-            </div>`;
-          }).join('');
-          oBox.querySelectorAll('[data-ot-be]').forEach((btn) => {
-            btn.addEventListener('click', async () => {
-              const t = openTrades[Number(btn.getAttribute('data-ot-be'))];
-              if (!t || !confirm(`เลื่อน SL ของ ${t.pair} ไปที่จุดเข้า ${t.entry_price} (กันทุน BE)?`)) return;
-              const r = await sendDashboardAction('trade_update', { trade_id: t.trade_id, sl: Number(t.entry_price), notes: (t.notes ? t.notes + ' • ' : '') + 'BE' });
-              if (r.status === 'ok') {
-                showToast('อัปเดต SL เป็นจุดเข้า (BE) แล้ว ✅');
-                if (state.mode !== 'demo') fetchLiveData(); else renderAll();
-              } else showToast('อัปเดตไม่สำเร็จ: ' + (r.error || r.status));
-            });
-          });
-          oBox.querySelectorAll('[data-ot-edit]').forEach((btn) => {
-            btn.addEventListener('click', () => openTradeActionModal(openTrades[Number(btn.getAttribute('data-ot-edit'))], 'update'));
-          });
-          oBox.querySelectorAll('[data-ot-close]').forEach((btn) => {
-            btn.addEventListener('click', () => openTradeActionModal(openTrades[Number(btn.getAttribute('data-ot-close'))], 'close'));
-          });
-        }
-      }
-    }
-
-    function renderTradeSection(trades, allLogs) {
-      const winsArr = trades.filter((t) => Number(t.pnl_usd) > 0);
-      const lossArr = trades.filter((t) => Number(t.pnl_usd) < 0);
-      const wins = winsArr.length;
-      const losses = lossArr.length;
-      const grossWin = winsArr.reduce((a, b) => a + Number(b.pnl_usd || 0), 0);
-      const grossLoss = Math.abs(lossArr.reduce((a, b) => a + Number(b.pnl_usd || 0), 0));
-      const totalPnl = trades.reduce((a, b) => a + (Number(b.pnl_usd) || 0), 0);
-      const winRate = trades.length ? ((wins / trades.length) * 100).toFixed(1) + '%' : '-';
-      const pf = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : (grossWin > 0 ? '∞' : '-');
-      const avgWin = wins ? grossWin / wins : 0;
-      const avgLoss = losses ? grossLoss / losses : 0;
-      const expectancy = trades.length ? (totalPnl / trades.length) : 0;
-
-      // Max Drawdown (USD)
-      let cum = 0, peak = 0, maxDd = 0;
-      trades.forEach((t) => {
-        cum += Number(t.pnl_usd || 0);
-        if (cum > peak) peak = cum;
-        const dd = peak - cum;
-        if (dd > maxDd) maxDd = dd;
-      });
-
-      const pairPnl = {};
-      trades.forEach((t) => {
-        const p = t.pair || 'OTHER';
-        pairPnl[p] = (pairPnl[p] || 0) + (Number(t.pnl_usd) || 0);
-      });
-      const pairSorted = Object.entries(pairPnl).sort((a, b) => b[1] - a[1]);
-      const bestPair = pairSorted.length ? `${pairSorted[0][0]} (${formatUsd(pairSorted[0][1])})` : '-';
-
-      // Sleep correlation built from FULL state.data.lifeLogs (not period-filtered slice!)
-      const sleepMap = {};
-      (allLogs || []).forEach((l) => { if (l.date && l.sleep_hours) sleepMap[String(l.date).slice(0, 10)] = Number(l.sleep_hours); });
-      let gTot = 0, gWin = 0, lTot = 0, lWin = 0;
-      trades.forEach((t) => {
-        const s = sleepMap[String(t.date || '').slice(0, 10)];
-        if (!s) return;
-        const isW = Number(t.pnl_usd) > 0;
-        if (s >= 6.5) { gTot++; if (isW) gWin++; }
-        else { lTot++; if (isW) lWin++; }
-      });
-      const gPct = gTot ? Math.round((gWin / gTot) * 100) : null;
-      const lPct = lTot ? Math.round((lWin / lTot) * 100) : null;
-
-      document.getElementById('tWinRate').textContent = winRate;
-      document.getElementById('tWinLossSub').textContent = `${wins} Win / ${losses} Loss`;
-      const pnlEl = document.getElementById('tTotalPnl');
-      pnlEl.textContent = formatUsd(totalPnl);
-      pnlEl.className = 'mt-1.5 text-2xl font-bold ' + (totalPnl >= 0 ? 'text-emerald-400' : 'text-rose-400');
-      document.getElementById('tCountSub').textContent = `${trades.length} ออเดอร์ • Exp ${formatUsd(expectancy)}`;
-      document.getElementById('tProfitFactor').textContent = pf;
-      document.getElementById('tExpectancySub').textContent = `Avg W ${formatUsd(avgWin)} / L -$${avgLoss.toFixed(2)}`;
-      document.getElementById('tMaxDd').textContent = maxDd > 0 ? `-$${maxDd.toFixed(2)}` : '$0.00';
-      document.getElementById('tBestPairSub').textContent = 'Best: ' + bestPair;
-
-      document.getElementById('tSleepWin').textContent = gPct !== null ? gPct + '%' : '-';
-      document.getElementById('tSleepGoodBar').style.width = (gPct || 0) + '%';
-      document.getElementById('tSleepGoodCount').textContent = `${gWin}/${gTot} ชนะ`;
-      document.getElementById('tSleepLowWin').textContent = lPct !== null ? lPct + '%' : '-';
-      document.getElementById('tSleepLowBar').style.width = (lPct || 0) + '%';
-      document.getElementById('tSleepLowSub').textContent = `${lWin}/${lTot} ชนะ`;
-
-      // Pair filter dropdown
-      const pairSel = document.getElementById('tradePairFilter');
-      const allPairs = Array.from(new Set(trades.map((t) => t.pair || 'OTHER')));
-      const prevPair = state.tradePairFilter;
-      pairSel.innerHTML = '<option value="all">ทุกคู่เงิน</option>' +
-        allPairs.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-      pairSel.value = allPairs.includes(prevPair) ? prevPair : 'all';
-      state.tradePairFilter = pairSel.value;
-
-      // Overview Trade Summary
-      const ovSub = document.getElementById('ovTradeSub');
-      const ovWr = document.getElementById('ovTradeWinRate');
-      const ovPnl = document.getElementById('ovTradePnl');
-      if (ovSub) ovSub.textContent = `${trades.length} ออเดอร์ (${wins}W / ${losses}L)`;
-      if (ovWr) ovWr.textContent = 'WR ' + winRate;
-      if (ovPnl) {
-        ovPnl.textContent = formatUsd(totalPnl);
-        ovPnl.className = 'rounded-full px-2.5 py-1 font-semibold ' + (totalPnl >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300');
-      }
-
-      const ovTbody = document.getElementById('overviewTradeBody');
-      if (ovTbody) {
-        const recent = [...trades].reverse().slice(0, 5);
-        ovTbody.innerHTML = !recent.length
-          ? '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">ยังไม่มีรายการเทรดในช่วงเวลานี้</td></tr>'
-          : recent.map((t) => {
-              const pnl = Number(t.pnl_usd) || 0;
-              const out = t.outcome || (pnl > 0 ? 'Win' : (pnl < 0 ? 'Loss' : 'BE'));
-              const isBuy = String(t.side || '').toLowerCase() === 'buy';
-              const badgeCls = out === 'Win' ? 'bg-emerald-500/15 text-emerald-300' : (out === 'Loss' ? 'bg-rose-500/15 text-rose-300' : 'bg-slate-700 text-slate-300');
-              return `<tr class="hover:bg-slate-900/50">
-                <td class="whitespace-nowrap px-4 py-2.5 text-slate-400">${escapeHtml(t.date || '-')}</td>
-                <td class="px-3 py-2.5 font-semibold text-white">${escapeHtml(t.pair || '-')}</td>
-                <td class="px-3 py-2.5 text-center"><span class="rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(t.side || '-')}</span></td>
-                <td class="px-3 py-2.5 text-center"><span class="rounded-full px-2 py-0.5 text-xs font-semibold ${badgeCls}">${escapeHtml(out)}</span></td>
-                <td class="whitespace-nowrap px-3 py-2.5 text-right">${formatTradePnlHtml(t)}</td>
-                <td class="px-4 py-2.5 text-slate-300">${escapeHtml(t.setup || '-')}</td>
-              </tr>`;
-            }).join('');
-      }
-      renderTradeTable(trades);
-    }
-
-    function renderTradeTable(trades) {
-      const tbody = document.getElementById('tradeTableBody');
-      if (!tbody) return;
-      const q = state.tradeSearch.trim().toLowerCase();
-      const filtered = [...trades].reverse().filter((t) => {
-        if (state.tradePairFilter !== 'all' && (t.pair || 'OTHER') !== state.tradePairFilter) return false;
-        const out = t.outcome || (Number(t.pnl_usd) > 0 ? 'Win' : (Number(t.pnl_usd) < 0 ? 'Loss' : 'BE'));
-        if (state.tradeOutcomeFilter !== 'all' && out !== state.tradeOutcomeFilter) return false;
-        if (q && !String(t.setup || '').toLowerCase().includes(q) && !String(t.pair || '').toLowerCase().includes(q)) return false;
-        return true;
-      });
-      state.filteredTradeCache = filtered;
-      if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">ไม่พบรายการเทรดที่ตรงกับตัวกรอง</td></tr>';
-        return;
-      }
-      tbody.innerHTML = filtered.map((t) => {
-        const pnl = Number(t.pnl_usd) || 0;
-        const out = t.outcome || (pnl > 0 ? 'Win' : (pnl < 0 ? 'Loss' : 'BE'));
-        const isBuy = String(t.side || '').toLowerCase() === 'buy';
-        const isCent = isCentPairOrRow(t);
-        const badgeCls = out === 'Win' ? 'bg-emerald-500/15 text-emerald-300' : (out === 'Loss' ? 'bg-rose-500/15 text-rose-300' : 'bg-slate-700 text-slate-300');
-        return `<tr class="hover:bg-slate-900/50">
-          <td class="whitespace-nowrap px-4 py-3 text-slate-400">${escapeHtml(t.date || '-')}</td>
-          <td class="px-3 py-3 font-semibold text-white">${escapeHtml(t.pair || '-')}${isCent ? ' <span class="rounded bg-violet-500/20 px-1 py-0.5 text-[9px] text-violet-300">USC</span>' : ''}</td>
-          <td class="px-3 py-3 text-center"><span class="rounded-md px-2 py-0.5 text-xs font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(t.side || '-')}</span></td>
-          <td class="px-3 py-3 text-center text-slate-300">${escapeHtml(t.lot ?? '-')}</td>
-          <td class="px-3 py-3 text-center"><span class="rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeCls}">${escapeHtml(out)}</span></td>
-          <td class="whitespace-nowrap px-3 py-3 text-right">${formatTradePnlHtml(t)}</td>
-          <td class="px-4 py-3 text-slate-300">${escapeHtml(t.setup || '-')}</td>
-        </tr>`;
-      }).join('');
-    }
-
     function renderHealthTable(logs) {
       const tbody = document.getElementById('healthTableBody');
       if (!tbody) return;
@@ -2954,7 +2255,6 @@
       const anchorDate = getSharedAnchorDate();
       const logs = filterByPeriod(state.data.lifeLogs || [], anchorDate);
       const txs = getFinanceMonthTransactions(state.data.transactions || []);
-      const trades = filterByPeriod(state.data.trades || [], anchorDate);
       const { catStats } = computeCatStats(txs);
       const catEntries = catStats.map((c) => [c.category, c.amount]);
 
@@ -2985,16 +2285,6 @@
               y1: { position: 'right', min: 0, max: 100, ticks: { color: '#2dd4bf' }, grid: { drawOnChartArea: false } },
             },
           },
-        });
-        let ovCum = 0;
-        destroyChart('overviewTradeChart');
-        state.charts.overviewTradeChart = new Chart(document.getElementById('overviewTradeChart'), {
-          type: 'line',
-          data: {
-            labels: trades.length ? trades.map((t, i) => `${shortDate(t.date)} #${i + 1}`) : ['-'],
-            datasets: [{ label: 'PnL สะสม (USD)', data: trades.length ? trades.map((t) => Number((ovCum += Number(t.pnl_usd || 0)).toFixed(2))) : [0], borderColor: ovCum >= 0 ? '#34d399' : '#fb7185', backgroundColor: ovCum >= 0 ? 'rgba(52,211,153,0.16)' : 'rgba(251,113,133,0.16)', fill: true, tension: 0.3 }],
-          },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tickColor }, grid: { color: gridColor } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } },
         });
       }
 
@@ -3060,29 +2350,6 @@
         });
       }
 
-      if (state.activeTab === 'trade') {
-        let cum = 0;
-        destroyChart('tradeEquityChart');
-        state.charts.tradeEquityChart = new Chart(document.getElementById('tradeEquityChart'), {
-          type: 'line',
-          data: {
-            labels: trades.length ? trades.map((t, i) => `${shortDate(t.date)} #${i + 1}`) : ['-'],
-            datasets: [{ label: 'PnL สะสม (USD)', data: trades.length ? trades.map((t) => Number((cum += Number(t.pnl_usd || 0)).toFixed(2))) : [0], borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.16)', fill: true, tension: 0.3 }],
-          },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tickColor }, grid: { color: gridColor } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } },
-        });
-        const pairMap = {};
-        trades.forEach((t) => { const p = t.pair || 'OTHER'; pairMap[p] = (pairMap[p] || 0) + (Number(t.pnl_usd) || 0); });
-        const pLabels = Object.keys(pairMap);
-        const pVals = pLabels.map((p) => Number(pairMap[p].toFixed(2)));
-        destroyChart('tradePairChart');
-        state.charts.tradePairChart = new Chart(document.getElementById('tradePairChart'), {
-          type: 'bar',
-          data: { labels: pLabels.length ? pLabels : ['-'], datasets: [{ label: 'PnL (USD)', data: pVals.length ? pVals : [0], backgroundColor: pVals.length ? pVals.map((v) => v >= 0 ? '#10b981' : '#f43f5e') : ['#334155'], borderRadius: 6 }] },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tickColor }, grid: { display: false } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } },
-        });
-      }
-
       if (state.activeTab === 'autobot') {
         const bt = state.data.backtestReport;
         const eq = bt && Array.isArray(bt.equity_curve) ? bt.equity_curve : [];
@@ -3131,7 +2398,6 @@
       const expenseItems = txs.filter((t) => t.type !== 'รายรับ');
       const net = income - expense;
       const topCatStat = catStats.length ? catStats[0] : null;
-      const trades = filterByPeriod(state.data.trades || [], anchorDate);
 
       // MoM Expense Comparison
       const prevYm = getPrevYearMonth(state.financeMonth);
@@ -3147,7 +2413,7 @@
         } else momEl.textContent = 'กำลังแสดงรวมทุกเดือน';
       }
 
-      document.getElementById('insightText').textContent = buildInsight(logs, txs, trades);
+      document.getElementById('insightText').textContent = buildInsight(logs, txs, []);
       const pTag = state.period === 'all' ? '(ทั้งหมด)' : `(${state.period} วัน)`;
       document.getElementById('kpiPeriodTag1').textContent = pTag;
 
@@ -3241,8 +2507,6 @@
       catSelect.value = allCats.includes(prevCat) ? prevCat : 'all';
       state.categoryFilter = catSelect.value;
 
-      renderTradeSection(trades, state.data.lifeLogs || []);
-      renderLiveTradingPanels(state.data.entryZones || [], state.data.openTrades || []);
       renderAutobotSection(state.data.botStatus || null, state.data.botDecisions || [], state.data.backtestReport || null);
       renderHealthTable(logs);
       renderTxTable(txs);
@@ -3251,6 +2515,7 @@
     }
 
     function switchTab(tabName) {
+      if (!['overview', 'health', 'finance', 'autobot'].includes(tabName)) tabName = 'overview';
       state.activeTab = tabName;
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         const active = btn.dataset.tab === tabName;
@@ -3263,7 +2528,7 @@
         btn.classList.toggle('bottom-nav-active', active);
         btn.classList.toggle('text-slate-400', !active);
       });
-      ['overview', 'health', 'finance', 'trade', 'autobot'].forEach((t) => {
+      ['overview', 'health', 'finance', 'autobot'].forEach((t) => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
       });
       syncPeriodSelectVisibility();
@@ -3354,7 +2619,7 @@
         const act = b.dataset.quickTab === tab;
         b.className = 'qtab-btn rounded-lg px-2 py-1.5 text-xs font-semibold ' + (act ? 'bg-sky-500 text-slate-950' : 'text-slate-300 hover:text-white');
       });
-      ['tx', 'task', 'event', 'trade'].forEach((k) => {
+      ['tx', 'task', 'event'].forEach((k) => {
         const f = document.getElementById('quick' + k.charAt(0).toUpperCase() + k.slice(1) + 'Form');
         if (f) f.classList.toggle('hidden', k !== tab);
       });
@@ -3387,76 +2652,6 @@
       document.getElementById('eTxPayment').value = tx.payment || '';
       document.getElementById('eTxNote').value = tx.note || '';
       openModal('editTxModal');
-    }
-
-    function openTradeActionModal(ot, mode) {
-      if (!ot) return;
-      document.getElementById('taTitle').textContent = mode === 'close' ? `ปิดไม้ ${ot.pair} (${ot.side})` : `แก้ SL/TP ${ot.pair}`;
-      document.getElementById('taUpdateForm').classList.toggle('hidden', mode !== 'update');
-      document.getElementById('taCloseForm').classList.toggle('hidden', mode !== 'close');
-      if (mode === 'update') {
-        document.getElementById('taTradeId').value = ot.trade_id || '';
-        document.getElementById('taSl').value = ot.sl ?? '';
-        document.getElementById('taTp').value = ot.tp ?? '';
-        document.getElementById('taNotes').value = ot.notes || '';
-      } else {
-        const isCent = isCentPairOrRow(ot);
-        document.getElementById('tcTradeId').value = ot.trade_id || '';
-        document.getElementById('tcClosePrice').value = ot.tp ?? ot.entry_price ?? '';
-        document.getElementById('tcPnl').value = '';
-        document.getElementById('tcIsCent').checked = isCent;
-        document.getElementById('tcPnlLabel').textContent = isCent ? 'PnL (USC) *' : 'PnL (USD) *';
-        document.getElementById('tcNotes').value = ot.notes || '';
-      }
-      openModal('tradeActionModal');
-    }
-
-    function recalcLot() {
-      const pair = document.getElementById('lcPair').value;
-      const acct = document.getElementById('lcAccount').value;
-      const bal = Number(document.getElementById('lcBalance').value || 0);
-      const riskPct = Number(document.getElementById('lcRiskPct').value || 0);
-      const entry = Number(document.getElementById('lcEntry').value || 0);
-      const sl = Number(document.getElementById('lcSl').value || 0);
-      const tp = Number(document.getElementById('lcTp').value || 0);
-      document.getElementById('lcBalanceLabel').textContent = `Balance (${acct})`;
-      const dist = Math.abs(entry - sl);
-      const tpDist = Math.abs(tp - entry);
-      const box = document.getElementById('lcResultBox');
-      if (!bal || !riskPct || !dist) {
-        box.innerHTML = '<p class="text-slate-400">กรอก Balance, Risk %, Entry และ SL ให้ครบ</p>';
-        return;
-      }
-      const riskMoney = bal * (riskPct / 100);
-      // Contract value per 1.00 lot move of 1.0 price unit:
-      // Standard XAUUSD: $100 per $1 move; Cent XAUUSDc: 100 USC ($1) per $1 move
-      // Standard EURUSD: $100,000 per 1.00000 move; Cent EURUSDc: 100,000 USC per 1.00000 move
-      // Standard USDJPY: ~$100,000/price (~$667 per 1.000 move)
-      let valPerLotPerUnit = 100;
-      if (pair === 'EURUSD') valPerLotPerUnit = 100000;
-      else if (pair === 'USDJPY') valPerLotPerUnit = entry > 0 ? 100000 / entry : 667;
-      // Since 1 Cent lot = 1/100 Standard lot, AND balance is in USC (1 USD = 100 USC), the numeric formula in account units is identical!
-      const rawLot = riskMoney / (dist * valPerLotPerUnit);
-      const lot = Math.max(0.01, Math.floor(rawLot * 100) / 100);
-      const estSlMoney = lot * dist * valPerLotPerUnit;
-      const estTpMoney = tpDist > 0 ? lot * tpDist * valPerLotPerUnit : 0;
-      const rr = tpDist > 0 ? (tpDist / dist) : 0;
-      box.innerHTML = `<div class="flex justify-between"><span class="text-slate-400">Lot แนะนำ:</span><strong class="text-base text-amber-300">${lot.toFixed(2)} lot</strong></div>
-        <div class="flex justify-between"><span class="text-slate-400">ความเสี่ยง SL (${riskPct}%):</span><strong class="text-rose-300">-${estSlMoney.toFixed(2)} ${acct}${acct === 'USC' ? ` (-$${(estSlMoney / 100).toFixed(2)})` : ''}</strong></div>
-        <div class="flex justify-between"><span class="text-slate-400">เป้า TP1:</span><strong class="text-emerald-300">+${estTpMoney.toFixed(2)} ${acct}${acct === 'USC' ? ` (+$${(estTpMoney / 100).toFixed(2)})` : ''}</strong></div>
-        <div class="flex justify-between"><span class="text-slate-400">R:R Ratio:</span><strong class="text-sky-300">1 : ${rr.toFixed(2)}</strong></div>`;
-    }
-
-    function openLotCalcModal(zone) {
-      if (zone) {
-        const up = String(zone.pair || '').toUpperCase();
-        document.getElementById('lcPair').value = up.includes('EUR') ? 'EURUSD' : (up.includes('JPY') ? 'USDJPY' : 'XAUUSD');
-        document.getElementById('lcEntry').value = zone.entry_zone ?? zone.entry_low ?? '';
-        document.getElementById('lcSl').value = zone.sl ?? '';
-        document.getElementById('lcTp').value = zone.tp1 ?? '';
-      }
-      recalcLot();
-      openModal('lotCalcModal');
     }
 
     function openSettings() {
@@ -3531,9 +2726,7 @@
       document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach((btn) => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
-      document.getElementById('ovGoTradeBtn').addEventListener('click', () => switchTab('trade'));
       document.getElementById('ovGoFinanceBtn').addEventListener('click', () => switchTab('finance'));
-      document.getElementById('openLotCalcBtn').addEventListener('click', () => openLotCalcModal(null));
 
       // Header controls
       document.getElementById('periodSelect').addEventListener('change', (e) => { state.period = e.target.value; renderAll(); });
@@ -3617,28 +2810,8 @@
         showToast(`Export CSV รายรับ-รายจ่ายแล้ว (${rows.length} รายการ)`);
       });
 
-      // Trade controls (NO full renderAll on search/filter!)
-      document.getElementById('tradePairFilter').addEventListener('change', (e) => {
-        state.tradePairFilter = e.target.value;
-        renderTradeTable(filterByPeriod(state.data.trades || [], getSharedAnchorDate()));
-      });
-      document.getElementById('tradeOutcomeFilter').addEventListener('change', (e) => {
-        state.tradeOutcomeFilter = e.target.value;
-        renderTradeTable(filterByPeriod(state.data.trades || [], getSharedAnchorDate()));
-      });
-      document.getElementById('tradeSearch').addEventListener('input', debounce((e) => {
-        state.tradeSearch = e.target.value;
-        renderTradeTable(filterByPeriod(state.data.trades || [], getSharedAnchorDate()));
-      }, 180));
-      document.getElementById('exportTradeCsvBtn').addEventListener('click', () => {
-        const list = state.filteredTradeCache || [];
-        const rows = list.map((t) => [t.date, t.pair, t.side, t.lot ?? '', t.outcome || '', t.pnl_usd, isCentPairOrRow(t) ? 'USC' : 'USD', t.setup || '', t.notes || '']);
-        downloadCsv('flower_trade_journal.csv', ['Date', 'Pair', 'Side', 'Lot', 'Outcome', 'PnL_USD', 'Currency', 'Setup', 'Notes'], rows);
-        showToast(`Export CSV Trade Journal แล้ว (${rows.length} รายการ)`);
-      });
-
       // Quick Action Sheet
-      document.getElementById('fabQuickBtn').addEventListener('click', () => openQuickModal(state.activeTab === 'finance' ? 'tx' : (state.activeTab === 'trade' ? 'trade' : 'tx')));
+      document.getElementById('fabQuickBtn').addEventListener('click', () => openQuickModal('tx'));
       document.querySelectorAll('[data-open-quick]').forEach((b) => b.addEventListener('click', () => openQuickModal(b.getAttribute('data-open-quick'))));
       document.getElementById('closeQuickBtn').addEventListener('click', () => closeModal('quickModal'));
       document.querySelectorAll('.qtab-btn').forEach((b) => b.addEventListener('click', () => switchQuickTab(b.dataset.quickTab)));
@@ -3661,27 +2834,6 @@
           });
         });
       });
-      document.querySelectorAll('.tr-mode-btn').forEach((b) => {
-        b.addEventListener('click', () => {
-          state.quickTradeMode = b.dataset.tradeMode;
-          document.querySelectorAll('.tr-mode-btn').forEach((x) => {
-            const act = x.dataset.tradeMode === state.quickTradeMode;
-            x.className = 'tr-mode-btn rounded-xl border py-2 text-xs font-semibold ' + (act ? 'border-amber-500/50 bg-amber-500/20 text-amber-200' : 'border-slate-700 bg-slate-900 text-slate-300');
-          });
-          document.getElementById('qTrOpenFields').classList.toggle('hidden', state.quickTradeMode !== 'open');
-          document.getElementById('qTrLogFields').classList.toggle('hidden', state.quickTradeMode !== 'log');
-          document.getElementById('qTrSubmitBtn').textContent = state.quickTradeMode === 'open' ? 'บันทึกไม้ที่เปิด' : 'บันทึกลง Trade Journal';
-        });
-      });
-      document.getElementById('qTrIsCent').addEventListener('change', (e) => {
-        document.getElementById('qTrPnlLabel').textContent = e.target.checked ? 'PnL (USC) *' : 'PnL (USD) *';
-      });
-      document.getElementById('qTrPair').addEventListener('change', (e) => {
-        const isC = /c$/i.test(e.target.value);
-        document.getElementById('qTrIsCent').checked = isC;
-        document.getElementById('qTrPnlLabel').textContent = isC ? 'PnL (USC) *' : 'PnL (USD) *';
-      });
-
       document.getElementById('quickTxForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const payload = {
@@ -3735,42 +2887,6 @@
           if (!r.demo) fetchLiveData(true); else renderAll();
         } else showToast('สร้างนัดไม่สำเร็จ: ' + (r.error || r.status));
       });
-      document.getElementById('quickTradeForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const isCent = document.getElementById('qTrIsCent').checked;
-        const common = {
-          pair: document.getElementById('qTrPair').value,
-          side: document.getElementById('qTrSide').value,
-          lot: Number(document.getElementById('qTrLot').value),
-          is_cent: isCent,
-          notes: document.getElementById('qTrNotes').value.trim(),
-        };
-        let r;
-        if (state.quickTradeMode === 'open') {
-          const entry = Number(document.getElementById('qTrEntry').value);
-          if (!entry) { showToast('กรุณากรอกราคาเข้า'); return; }
-          r = await sendDashboardAction('trade_open', {
-            ...common, entry_price: entry,
-            sl: document.getElementById('qTrSl').value ? Number(document.getElementById('qTrSl').value) : '',
-            tp: document.getElementById('qTrTp').value ? Number(document.getElementById('qTrTp').value) : '',
-          });
-        } else {
-          const pnl = Number(document.getElementById('qTrPnl').value);
-          r = await sendDashboardAction('trade_log', {
-            ...common,
-            date: getTodayIso(),
-            pnl_usd: pnl,
-            outcome: document.getElementById('qTrOutcome').value,
-            setup: common.notes,
-          });
-        }
-        if (r.status === 'ok') {
-          closeModal('quickModal');
-          showToast('บันทึกออเดอร์เรียบร้อย ✅');
-          if (!r.demo) fetchLiveData(true); else renderAll();
-        } else showToast('บันทึกไม่สำเร็จ: ' + (r.error || r.status));
-      });
-
       // Edit Tx modal
       document.getElementById('closeEditTxBtn').addEventListener('click', () => closeModal('editTxModal'));
       document.getElementById('editTxForm').addEventListener('submit', async (e) => {
@@ -3814,48 +2930,6 @@
           closeModal('budgetModal'); showToast('บันทึกงบประมาณแล้ว ✅');
           if (!r.demo) fetchLiveData(true); else renderAll();
         } else showToast('บันทึกไม่สำเร็จ: ' + (r.error || r.status));
-      });
-
-      // Trade action modal
-      document.getElementById('closeTaBtn').addEventListener('click', () => closeModal('tradeActionModal'));
-      document.getElementById('taUpdateForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const r = await sendDashboardAction('trade_update', {
-          trade_id: document.getElementById('taTradeId').value,
-          sl: document.getElementById('taSl').value ? Number(document.getElementById('taSl').value) : '',
-          tp: document.getElementById('taTp').value ? Number(document.getElementById('taTp').value) : '',
-          notes: document.getElementById('taNotes').value.trim(),
-        });
-        if (r.status === 'ok') {
-          closeModal('tradeActionModal'); showToast('อัปเดต SL/TP แล้ว ✅');
-          if (!r.demo) fetchLiveData(true); else renderAll();
-        } else showToast('อัปเดตไม่สำเร็จ: ' + (r.error || r.status));
-      });
-      document.getElementById('taCloseForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const isCent = document.getElementById('tcIsCent').checked;
-        const r = await sendDashboardAction('trade_close', {
-          trade_id: document.getElementById('tcTradeId').value,
-          close_price: document.getElementById('tcClosePrice').value ? Number(document.getElementById('tcClosePrice').value) : '',
-          pnl_usd: Number(document.getElementById('tcPnl').value),
-          outcome: document.getElementById('tcOutcome').value,
-          is_cent: isCent,
-          notes: document.getElementById('tcNotes').value.trim(),
-        });
-        if (r.status === 'ok') {
-          closeModal('tradeActionModal'); showToast('ปิดไม้ & บันทึกลง Journal แล้ว ✅');
-          if (!r.demo) fetchLiveData(true); else renderAll();
-        } else showToast('ปิดไม้ไม่สำเร็จ: ' + (r.error || r.status));
-      });
-      document.getElementById('tcIsCent').addEventListener('change', (e) => {
-        document.getElementById('tcPnlLabel').textContent = e.target.checked ? 'PnL (USC) *' : 'PnL (USD) *';
-      });
-
-      // Lot calculator
-      document.getElementById('closeLotCalcBtn').addEventListener('click', () => closeModal('lotCalcModal'));
-      ['lcPair', 'lcAccount', 'lcBalance', 'lcRiskPct', 'lcEntry', 'lcSl', 'lcTp'].forEach((id) => {
-        document.getElementById(id).addEventListener('input', recalcLot);
-        document.getElementById(id).addEventListener('change', recalcLot);
       });
 
       // Auto-Bot controls
@@ -3937,13 +3011,13 @@
       });
 
       // Backdrop & ESC close for all modals
-      ['quickModal', 'editTxModal', 'budgetModal', 'tradeActionModal', 'lotCalcModal', 'settingsModal'].forEach((id) => {
+      ['quickModal', 'editTxModal', 'budgetModal', 'settingsModal'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('click', (e) => { if (e.target.id === id) closeModal(id); });
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          ['quickModal', 'editTxModal', 'budgetModal', 'tradeActionModal', 'lotCalcModal', 'settingsModal'].forEach(closeModal);
+          ['quickModal', 'editTxModal', 'budgetModal', 'settingsModal'].forEach(closeModal);
         }
       });
 
