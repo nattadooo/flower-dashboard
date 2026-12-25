@@ -1,7 +1,7 @@
 {
   "name": "Flower Personal Dashboard",
   "short_name": "Flower",
-  "description": "แดชบอร์ดส่วนตัว Garmin สุขภาพ รายรับ-รายจ่าย Trade Journal และ XAU Auto-Bot",
+  "description": "ผู้ช่วยส่วนตัว Flower — สุขภาพ Garmin, รายรับ-รายจ่าย, งาน/นัดหมาย, Trade Journal และ XAU Auto-Bot",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -13,13 +13,25 @@
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flower-dashboard-v2';
+const CACHE_NAME = 'flower-dashboard-v3';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -7,36 +7,81 @@ const SHELL_ASSETS = [
   './icon-512.png',
 ];
 
+const CDN_HOSTS = new Set([
+  'cdn.tailwindcss.com',
+  'cdn.jsdelivr.net',
+  'unpkg.com',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com',
+]);
+
+function isCacheableResponse(res) {
+  if (!res) return false;
+  // Opaque responses happen on cross-origin font/script requests without CORS headers
+  if (res.type === 'opaque') return true;
+  return res.ok && res.status === 200;
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) =>
+      // Non-atomic install so one flaky asset never blocks the entire Service Worker
+      Promise.allSettled(
+        SHELL_ASSETS.map((asset) =>
+          fetch(asset, { cache: 'no-cache' })
+            .then((res) => (isCacheableResponse(res) ? cache.put(asset, res.clone()) : null))
+            .catch(() => null)
+        )
+      )
+    )
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
+    caches
+      .keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
+      .then(() =>
+        self.clients.matchAll({ type: 'window' }).then((clients) => {
+          clients.forEach((client) => client.postMessage({ type: 'SW_UPDATED', cache: CACHE_NAME }));
+        })
+      )
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (e) {
+    return;
+  }
+
+  // Never cache Apps Script or non-allowlisted external hosts
+  const isSameOrigin = url.origin === self.location.origin;
+  const isAllowedCdn = CDN_HOSTS.has(url.hostname);
+  if (!isSameOrigin && !isAllowedCdn) return;
 
   // Network-first for HTML navigation so GitHub Pages updates appear immediately, fallback to cache offline
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+  if (isSameOrigin && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/'))) {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          if (isCacheableResponse(res)) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
@@ -44,16 +89,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first with background refresh for icons & manifest
+  // Stale-while-revalidate for same-origin static assets & CDN libraries (Tailwind, Chart.js, Lucide, Fonts)
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          if (isCacheableResponse(res)) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => cached || Response.error());
+
       return cached || networkFetch;
     })
   );
