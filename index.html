@@ -137,7 +137,7 @@
 
         <div class="glass-card rounded-2xl p-4">
           <div class="flex items-center justify-between text-xs text-slate-400">
-            <span>รายจ่ายรวม</span>
+            <span id="kpiExpenseLabel">รายจ่ายประจำเดือน</span>
             <i data-lucide="arrow-up-right" class="h-4 w-4 text-rose-400"></i>
           </div>
           <p id="kpiExpense" class="mt-2 text-2xl font-bold text-rose-400">--</p>
@@ -146,11 +146,11 @@
 
         <div class="glass-card rounded-2xl p-4">
           <div class="flex items-center justify-between text-xs text-slate-400">
-            <span>คงเหลือสุทธิ</span>
+            <span id="kpiNetLabel">คงเหลือบัญชี TTB</span>
             <i data-lucide="piggy-bank" class="h-4 w-4 text-emerald-400"></i>
           </div>
           <p id="kpiNet" class="mt-2 text-2xl font-bold text-emerald-400">--</p>
-          <p id="kpiIncomeSub" class="mt-1 text-xs text-slate-400">รายรับ --</p>
+          <p id="kpiIncomeSub" class="mt-1 text-xs text-slate-400">รายรับเดือนนี้ --</p>
         </div>
       </div>
 
@@ -297,23 +297,47 @@
 
     <!-- TAB 3: FINANCES -->
     <section id="tab-finance" class="hidden space-y-5">
+      <!-- Live TTB Balance + Month Selector Banner -->
+      <div class="glass-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border-sky-500/25 bg-gradient-to-r from-slate-900 via-slate-900/95 to-sky-950/40 p-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-500/20 text-sky-300">
+            <i data-lucide="landmark" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-400">ยอดคงเหลือบัญชี TTB ล่าสุด</p>
+            <p id="fBankBalance" class="mt-0.5 text-2xl font-bold tracking-tight text-white">--</p>
+            <p class="mt-0.5 text-[11px] text-slate-400">อัปเดตอัตโนมัติจากรายการที่ส่งเข้า LINE และ TTB Statement</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="financeMonthSelect" aria-label="เลือกเดือนรายรับ-รายจ่าย" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-white focus:border-sky-400 focus:outline-none sm:text-sm"></select>
+          <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200">
+            <input id="hideInternalToggle" type="checkbox" checked class="accent-sky-500" />
+            <span>ซ่อนโอนภายใน/พักเงิน</span>
+          </label>
+        </div>
+      </div>
+
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">รายรับรวม</p>
+          <p class="text-xs text-slate-400">รายรับประจำเดือน</p>
           <p id="fIncome" class="mt-1.5 text-2xl font-bold text-emerald-400">--</p>
+          <p id="fIncomeSub" class="mt-1 text-xs text-slate-400">0 รายการ</p>
         </div>
         <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">รายจ่ายรวม</p>
+          <p class="text-xs text-slate-400">รายจ่ายประจำเดือน</p>
           <p id="fExpense" class="mt-1.5 text-2xl font-bold text-rose-400">--</p>
+          <p id="fExpenseSub" class="mt-1 text-xs text-slate-400">0 รายการ</p>
         </div>
         <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">คงเหลือสุทธิ</p>
+          <p class="text-xs text-slate-400">คงเหลือสุทธิประจำเดือน</p>
           <p id="fNet" class="mt-1.5 text-2xl font-bold text-sky-300">--</p>
-          <p id="fBankBalSub" class="mt-1 text-xs text-slate-400">คงเหลือบัญชี TTB: --</p>
+          <p id="fNetSub" class="mt-1 text-xs text-slate-400">ประจำเดือน --</p>
         </div>
         <div class="glass-card rounded-2xl p-4">
           <p class="text-xs text-slate-400">หมวดที่ใช้เยอะสุด</p>
           <p id="fTopCat" class="mt-1.5 text-xl font-bold text-amber-300">--</p>
+          <p id="fTopCatSub" class="mt-1 text-xs text-slate-400">0 รายการ • 0 ฿</p>
         </div>
       </div>
 
@@ -333,14 +357,22 @@
         </div>
       </div>
 
+      <!-- Ranked Category Expense Breakdown -->
+      <div class="glass-card overflow-hidden rounded-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white">สถิติรายจ่ายแยกตามหมวดหมู่ (มาก → น้อย)</h2>
+            <p id="fCatStatsMonth" class="text-xs text-slate-400">คลิกหมวดเพื่อกรองรายการด้านล่าง</p>
+          </div>
+          <span id="fCatStatsTotal" class="rounded-full bg-rose-500/15 px-3 py-1 text-xs font-semibold text-rose-300">0 รายการ • 0.00 ฿</span>
+        </div>
+        <div id="financeCatStatsList" class="divide-y divide-slate-800/70 px-4 py-2"></div>
+      </div>
+
       <div class="glass-card overflow-hidden rounded-2xl">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
           <h2 class="text-sm font-semibold text-white">รายการรายรับ-รายจ่าย</h2>
           <div class="flex flex-wrap items-center gap-2">
-            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200">
-              <input id="hideInternalToggle" type="checkbox" checked class="accent-sky-500" />
-              <span>ซ่อนโอนภายใน/พักเงิน</span>
-            </label>
             <select id="catFilter" aria-label="กรองหมวดหมู่" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-400 focus:outline-none">
               <option value="all">ทุกหมวดหมู่</option>
             </select>
@@ -765,6 +797,7 @@
       'หนี้สิน/บัตรเครดิต': '#f87171',
       'โอนภายใน/พักเงิน': '#64748b',
       'ยอดยกมา': '#94a3b8',
+      'ปรับยอดบัญชี': '#64748b',
       'อื่นๆ': '#94a3b8',
     };
 
@@ -773,6 +806,7 @@
       apiUrl: '',
       secret: '',
       period: '30',
+      financeMonth: '',
       activeTab: 'overview',
       categoryFilter: 'all',
       hideInternalTransfers: true,
@@ -811,7 +845,100 @@
     }
     function isInternalTx(t) {
       const c = String((t && t.category) || '').trim();
-      return c === 'โอนภายใน/พักเงิน' || c === 'ยอดยกมา';
+      return c === 'โอนภายใน/พักเงิน' || c === 'ยอดยกมา' || c === 'ปรับยอดบัญชี';
+    }
+    const THAI_SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    function getCurrentYearMonth() {
+      const now = new Date();
+      return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    }
+    function formatThaiMonth(ym) {
+      if (!ym || ym === 'all') return 'ทุกเดือน (ทั้งหมด)';
+      const parts = String(ym).split('-');
+      if (parts.length !== 2) return ym;
+      const mIdx = Number(parts[1]) - 1;
+      const beYear = Number(parts[0]) + 543;
+      return (THAI_SHORT_MONTHS[mIdx] || parts[1]) + ' ' + beYear;
+    }
+    function syncFinanceMonthOptions(allTxs) {
+      const sel = document.getElementById('financeMonthSelect');
+      const monthSet = new Set();
+      (allTxs || []).forEach((t) => {
+        const d = String((t && t.date) || '');
+        if (/^\d{4}-\d{2}/.test(d)) monthSet.add(d.slice(0, 7));
+      });
+      const curYm = getCurrentYearMonth();
+      if (state.mode !== 'demo') monthSet.add(curYm);
+      const months = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+      if (!state.financeMonth || (state.financeMonth !== 'all' && !months.includes(state.financeMonth))) {
+        if (state.mode !== 'demo' && months.includes(curYm)) {
+          state.financeMonth = curYm;
+        } else {
+          state.financeMonth = months[0] || 'all';
+        }
+      }
+      if (sel) {
+        sel.innerHTML = months.map((m) => '<option value="' + escapeHtml(m) + '">ประจำเดือน ' + escapeHtml(formatThaiMonth(m)) + '</option>').join('') +
+          '<option value="all">ทุกเดือน (ทั้งหมด)</option>';
+        sel.value = state.financeMonth;
+      }
+    }
+    function getFinanceMonthTransactions(allTxs) {
+      const list = Array.isArray(allTxs) ? allTxs : [];
+      const sorted = [...list].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      const byMonth = state.financeMonth === 'all'
+        ? sorted
+        : sorted.filter((t) => String((t && t.date) || '').startsWith(state.financeMonth));
+      return state.hideInternalTransfers ? byMonth.filter((t) => !isInternalTx(t)) : byMonth;
+    }
+    function renderFinanceCatStats(catStats, totalExpense, monthLabel) {
+      const monthEl = document.getElementById('fCatStatsMonth');
+      const totalEl = document.getElementById('fCatStatsTotal');
+      const box = document.getElementById('financeCatStatsList');
+      const totalCount = catStats.reduce((s, c) => s + c.count, 0);
+      if (monthEl) monthEl.textContent = 'ประจำ' + (monthLabel === 'ทุกเดือน (ทั้งหมด)' ? 'ทุกเดือน' : ('เดือน ' + monthLabel)) + ' • คลิกหมวดเพื่อกรองรายการด้านล่าง';
+      if (totalEl) totalEl.textContent = totalCount + ' รายการ • ' + formatBahtExact(totalExpense);
+      if (!box) return;
+      if (!catStats.length) {
+        box.innerHTML = '<div class="py-5 text-center text-xs text-slate-500">ไม่มีรายจ่ายในเดือนที่เลือก</div>';
+        return;
+      }
+      const maxAmt = catStats[0].amount || 1;
+      box.innerHTML = catStats.map((c, idx) => {
+        const color = CAT_COLORS[c.category] || '#94a3b8';
+        const barPct = Math.max(3, Math.round((c.amount / maxAmt) * 100));
+        const isActive = state.categoryFilter === c.category;
+        return '<button type="button" data-cat-pick="' + escapeHtml(c.category) + '" class="w-full py-2.5 text-left transition hover:bg-slate-900/60 ' + (isActive ? 'bg-sky-500/10 rounded-lg px-2' : '') + '">' +
+          '<div class="flex items-center justify-between gap-2 text-xs sm:text-sm">' +
+            '<div class="flex min-w-0 items-center gap-2">' +
+              '<span class="w-6 shrink-0 text-xs font-bold text-slate-400">#' + (idx + 1) + '</span>' +
+              '<span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:' + color + '"></span>' +
+              '<span class="truncate font-semibold text-white">' + escapeHtml(c.category) + '</span>' +
+              '<span class="shrink-0 rounded-full bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">' + c.count + ' รายการ</span>' +
+            '</div>' +
+            '<div class="shrink-0 text-right">' +
+              '<span class="font-bold text-rose-300">' + formatBahtExact(c.amount) + '</span>' +
+              '<span class="ml-1.5 text-[11px] text-slate-400">(' + c.pct.toFixed(1) + '%)</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mt-1.5 ml-8 h-1.5 overflow-hidden rounded-full bg-slate-800/90">' +
+            '<div class="h-full rounded-full transition-all" style="width:' + barPct + '%;background:' + color + '"></div>' +
+          '</div>' +
+        '</button>';
+      }).join('');
+      box.querySelectorAll('[data-cat-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const picked = btn.getAttribute('data-cat-pick');
+          state.categoryFilter = state.categoryFilter === picked ? 'all' : picked;
+          const sel = document.getElementById('catFilter');
+          if (sel) sel.value = state.categoryFilter;
+          const txsNow = getFinanceMonthTransactions(state.data.transactions || []);
+          renderTxTable(txsNow);
+          renderFinanceCatStats(catStats, totalExpense, monthLabel);
+          const tbl = document.getElementById('txTableBody');
+          if (tbl && state.categoryFilter !== 'all') tbl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
     }
     function formatUsd(num) {
       const n = Number(num || 0);
@@ -930,8 +1057,9 @@
       const bankExpense = allTxs.filter((t) => t.type !== 'รายรับ').reduce((a, b) => a + (Number(b.amount) || 0), 0);
       const bankBalance = bankIncome - bankExpense;
 
-      const rawTxs = filterByPeriod(allTxs, anchorDate);
-      const txs = state.hideInternalTransfers ? rawTxs.filter((t) => !isInternalTx(t)) : rawTxs;
+      syncFinanceMonthOptions(allTxs);
+      const monthLabel = formatThaiMonth(state.financeMonth);
+      const txs = getFinanceMonthTransactions(allTxs);
 
       // Metrics
       const sleeps = logs.map((l) => Number(l.sleep_hours)).filter((n) => n > 0);
@@ -944,19 +1072,31 @@
       const avgBb = bbs.length ? Math.round(bbs.reduce((a, b) => a + b, 0) / bbs.length) : '-';
       const avgSteps = stepsArr.length ? Math.round(stepsArr.reduce((a, b) => a + b, 0) / stepsArr.length).toLocaleString('th-TH') : '-';
 
-      const income = txs.filter((t) => t.type === 'รายรับ').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const incomeItems = txs.filter((t) => t.type === 'รายรับ');
+      const income = incomeItems.reduce((a, b) => a + (Number(b.amount) || 0), 0);
       const expenseItems = txs.filter((t) => t.type !== 'รายรับ');
       const expense = expenseItems.reduce((a, b) => a + (Number(b.amount) || 0), 0);
       const net = income - expense;
 
-      // Category totals
-      const catMap = {};
+      // Category totals + item counts (sorted descending by amount)
+      const catDetailMap = {};
       expenseItems.forEach((t) => {
         const c = t.category || 'อื่นๆ';
-        catMap[c] = (catMap[c] || 0) + (Number(t.amount) || 0);
+        if (!catDetailMap[c]) catDetailMap[c] = { amount: 0, count: 0 };
+        catDetailMap[c].amount += (Number(t.amount) || 0);
+        catDetailMap[c].count += 1;
       });
-      const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
-      const topCat = catEntries.length ? catEntries[0][0] : '-';
+      const catStats = Object.entries(catDetailMap)
+        .map(([category, info]) => ({
+          category,
+          count: info.count,
+          amount: info.amount,
+          pct: expense > 0 ? (info.amount / expense) * 100 : 0,
+        }))
+        .sort((a, b) => b.amount - a.amount);
+      const catEntries = catStats.map((c) => [c.category, c.amount]);
+      const topCatStat = catStats.length ? catStats[0] : null;
+      const topCat = topCatStat ? topCatStat.category : '-';
 
       const trades = filterByPeriod(state.data.trades || [], anchorDate);
 
@@ -968,11 +1108,15 @@
       document.getElementById('kpiSleepSub').textContent = 'บันทึก ' + sleeps.length + ' วัน';
       document.getElementById('kpiHrBb').textContent = avgRhr + ' / ' + avgBb;
       document.getElementById('kpiHrBbSub').textContent = 'Resting HR / Body Battery';
-      document.getElementById('kpiExpense').textContent = formatBaht(expense);
-      document.getElementById('kpiExpenseSub').textContent = expenseItems.length + ' รายการรายจ่าย';
-      document.getElementById('kpiNet').textContent = (net >= 0 ? '+' : '') + formatBaht(net);
-      document.getElementById('kpiNet').className = 'mt-2 text-2xl font-bold ' + (net >= 0 ? 'text-emerald-400' : 'text-rose-400');
-      document.getElementById('kpiIncomeSub').textContent = 'รายรับ ' + formatBaht(income) + ' • บัญชี TTB ' + formatBahtExact(bankBalance);
+      const ovExpLbl = document.getElementById('kpiExpenseLabel');
+      if (ovExpLbl) ovExpLbl.textContent = state.financeMonth === 'all' ? 'รายจ่ายทั้งหมด' : ('รายจ่าย (' + monthLabel + ')');
+      document.getElementById('kpiExpense').textContent = formatBahtExact(expense);
+      document.getElementById('kpiExpenseSub').textContent = expenseItems.length + ' รายการ' + (topCatStat ? (' • สูงสุด: ' + topCatStat.category) : '');
+      const ovNetLbl = document.getElementById('kpiNetLabel');
+      if (ovNetLbl) ovNetLbl.textContent = 'คงเหลือบัญชี TTB';
+      document.getElementById('kpiNet').textContent = formatBahtExact(bankBalance);
+      document.getElementById('kpiNet').className = 'mt-2 text-2xl font-bold ' + (bankBalance >= 0 ? 'text-emerald-400' : 'text-rose-400');
+      document.getElementById('kpiIncomeSub').textContent = (state.financeMonth === 'all' ? 'ทุกเดือน' : monthLabel) + ': รับ ' + formatBaht(income) + ' • สุทธิ ' + (net >= 0 ? '+' : '') + formatBaht(net);
 
       // Health KPIs
       document.getElementById('hSleep').textContent = avgSleep;
@@ -980,14 +1124,27 @@
       document.getElementById('hBb').textContent = avgBb === '-' ? '-' : avgBb + ' / 100';
       document.getElementById('hSteps').textContent = avgSteps;
 
-      // Finance KPIs
-      document.getElementById('fIncome').textContent = formatBaht(income);
-      document.getElementById('fExpense').textContent = formatBaht(expense);
-      document.getElementById('fNet').textContent = (net >= 0 ? '+' : '') + formatBaht(net);
+      // Finance Banner & Monthly KPIs
+      const fBankEl = document.getElementById('fBankBalance');
+      if (fBankEl) {
+        fBankEl.textContent = formatBahtExact(bankBalance);
+        fBankEl.className = 'mt-0.5 text-2xl font-bold tracking-tight ' + (bankBalance >= 0 ? 'text-white' : 'text-rose-400');
+      }
+      document.getElementById('fIncome').textContent = formatBahtExact(income);
+      const fIncSub = document.getElementById('fIncomeSub');
+      if (fIncSub) fIncSub.textContent = incomeItems.length + ' รายการ';
+      document.getElementById('fExpense').textContent = formatBahtExact(expense);
+      const fExpSub = document.getElementById('fExpenseSub');
+      if (fExpSub) fExpSub.textContent = expenseItems.length + ' รายการ';
+      document.getElementById('fNet').textContent = (net >= 0 ? '+' : '') + formatBahtExact(net);
       document.getElementById('fNet').className = 'mt-1.5 text-2xl font-bold ' + (net >= 0 ? 'text-sky-300' : 'text-rose-400');
-      const fBankSub = document.getElementById('fBankBalSub');
-      if (fBankSub) fBankSub.textContent = 'คงเหลือบัญชี TTB: ' + formatBahtExact(bankBalance);
+      const fNetSub = document.getElementById('fNetSub');
+      if (fNetSub) fNetSub.textContent = state.financeMonth === 'all' ? 'รวมทุกเดือน' : ('ประจำเดือน ' + monthLabel);
       document.getElementById('fTopCat').textContent = topCat;
+      const fTopSub = document.getElementById('fTopCatSub');
+      if (fTopSub) fTopSub.textContent = topCatStat ? (topCatStat.count + ' รายการ • ' + formatBahtExact(topCatStat.amount)) : 'ยังไม่มีรายจ่าย';
+
+      renderFinanceCatStats(catStats, expense, monthLabel);
 
       // Update Category Filter Dropdown
       const catSelect = document.getElementById('catFilter');
@@ -1848,10 +2005,18 @@
         state.period = e.target.value;
         renderAll();
       });
+      const finMonthEl = document.getElementById('financeMonthSelect');
+      if (finMonthEl) {
+        finMonthEl.addEventListener('change', (e) => {
+          state.financeMonth = e.target.value;
+          state.categoryFilter = 'all';
+          renderAll();
+        });
+      }
       document.getElementById('catFilter').addEventListener('change', (e) => {
         state.categoryFilter = e.target.value;
-        const base = filterByPeriod(state.data.transactions || [], getSharedAnchorDate());
-        renderTxTable(state.hideInternalTransfers ? base.filter((t) => !isInternalTx(t)) : base);
+        renderTxTable(getFinanceMonthTransactions(state.data.transactions || []));
+        renderAll();
       });
       const hideIntEl = document.getElementById('hideInternalToggle');
       if (hideIntEl) {
@@ -1862,8 +2027,7 @@
       }
       document.getElementById('txSearch').addEventListener('input', debounce((e) => {
         state.searchQuery = e.target.value;
-        const base = filterByPeriod(state.data.transactions || [], getSharedAnchorDate());
-        renderTxTable(state.hideInternalTransfers ? base.filter((t) => !isInternalTx(t)) : base);
+        renderTxTable(getFinanceMonthTransactions(state.data.transactions || []));
       }, 180));
       document.getElementById('tradePairFilter').addEventListener('change', (e) => {
         state.tradePairFilter = e.target.value;
@@ -1880,9 +2044,10 @@
       const exportTxBtn = document.getElementById('exportTxCsvBtn');
       if (exportTxBtn) {
         exportTxBtn.addEventListener('click', () => {
-          const rows = filterByPeriod(state.data.transactions || [], getSharedAnchorDate())
+          const rows = getFinanceMonthTransactions(state.data.transactions || [])
             .map((t) => [t.date, t.type, t.category, t.item, t.amount, t.payment, t.note || '']);
-          downloadCsv('flower_transactions.csv', ['วันที่', 'ประเภท', 'หมวดหมู่', 'รายการ', 'จำนวนเงิน', 'ช่องทางจ่าย', 'หมายเหตุ'], rows);
+          const tag = state.financeMonth || 'all';
+          downloadCsv('flower_transactions_' + tag + '.csv', ['วันที่', 'ประเภท', 'หมวดหมู่', 'รายการ', 'จำนวนเงิน', 'ช่องทางจ่าย', 'หมายเหตุ'], rows);
           showToast('ดาวน์โหลด CSV รายรับ-รายจ่ายแล้ว (' + rows.length + ' รายการ)');
         });
       }
