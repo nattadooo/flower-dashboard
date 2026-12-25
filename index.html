@@ -309,6 +309,7 @@
         <div class="glass-card rounded-2xl p-4">
           <p class="text-xs text-slate-400">คงเหลือสุทธิ</p>
           <p id="fNet" class="mt-1.5 text-2xl font-bold text-sky-300">--</p>
+          <p id="fBankBalSub" class="mt-1 text-xs text-slate-400">คงเหลือบัญชี TTB: --</p>
         </div>
         <div class="glass-card rounded-2xl p-4">
           <p class="text-xs text-slate-400">หมวดที่ใช้เยอะสุด</p>
@@ -336,6 +337,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
           <h2 class="text-sm font-semibold text-white">รายการรายรับ-รายจ่าย</h2>
           <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200">
+              <input id="hideInternalToggle" type="checkbox" checked class="accent-sky-500" />
+              <span>ซ่อนโอนภายใน/พักเงิน</span>
+            </label>
             <select id="catFilter" aria-label="กรองหมวดหมู่" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-400 focus:outline-none">
               <option value="all">ทุกหมวดหมู่</option>
             </select>
@@ -751,6 +756,15 @@
       'ของใช้': '#a78bfa',
       'ที่พัก': '#2dd4bf',
       'เงินเดือน': '#34d399',
+      'กีฬา': '#22d3ee',
+      'ครอบครัว': '#f472b6',
+      'ประกันรถ': '#fb923c',
+      'คืนเงิน/หารค่าใช้จ่าย': '#4ade80',
+      'เทรด/ลงทุน': '#818cf8',
+      'แอป/สมัครสมาชิก': '#c084fc',
+      'หนี้สิน/บัตรเครดิต': '#f87171',
+      'โอนภายใน/พักเงิน': '#64748b',
+      'ยอดยกมา': '#94a3b8',
       'อื่นๆ': '#94a3b8',
     };
 
@@ -761,6 +775,7 @@
       period: '30',
       activeTab: 'overview',
       categoryFilter: 'all',
+      hideInternalTransfers: true,
       searchQuery: '',
       tradePairFilter: 'all',
       tradeOutcomeFilter: 'all',
@@ -790,6 +805,13 @@
 
     function formatBaht(num) {
       return Number(num || 0).toLocaleString('th-TH', { maximumFractionDigits: 0 }) + ' ฿';
+    }
+    function formatBahtExact(num) {
+      return Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ฿';
+    }
+    function isInternalTx(t) {
+      const c = String((t && t.category) || '').trim();
+      return c === 'โอนภายใน/พักเงิน' || c === 'ยอดยกมา';
     }
     function formatUsd(num) {
       const n = Number(num || 0);
@@ -903,7 +925,13 @@
       updateStatusUI();
       const anchorDate = getSharedAnchorDate();
       const logs = filterByPeriod(state.data.lifeLogs || [], anchorDate);
-      const txs = filterByPeriod(state.data.transactions || [], anchorDate);
+      const allTxs = state.data.transactions || [];
+      const bankIncome = allTxs.filter((t) => t.type === 'รายรับ').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const bankExpense = allTxs.filter((t) => t.type !== 'รายรับ').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const bankBalance = bankIncome - bankExpense;
+
+      const rawTxs = filterByPeriod(allTxs, anchorDate);
+      const txs = state.hideInternalTransfers ? rawTxs.filter((t) => !isInternalTx(t)) : rawTxs;
 
       // Metrics
       const sleeps = logs.map((l) => Number(l.sleep_hours)).filter((n) => n > 0);
@@ -944,7 +972,7 @@
       document.getElementById('kpiExpenseSub').textContent = expenseItems.length + ' รายการรายจ่าย';
       document.getElementById('kpiNet').textContent = (net >= 0 ? '+' : '') + formatBaht(net);
       document.getElementById('kpiNet').className = 'mt-2 text-2xl font-bold ' + (net >= 0 ? 'text-emerald-400' : 'text-rose-400');
-      document.getElementById('kpiIncomeSub').textContent = 'รายรับ ' + formatBaht(income);
+      document.getElementById('kpiIncomeSub').textContent = 'รายรับ ' + formatBaht(income) + ' • บัญชี TTB ' + formatBahtExact(bankBalance);
 
       // Health KPIs
       document.getElementById('hSleep').textContent = avgSleep;
@@ -956,6 +984,9 @@
       document.getElementById('fIncome').textContent = formatBaht(income);
       document.getElementById('fExpense').textContent = formatBaht(expense);
       document.getElementById('fNet').textContent = (net >= 0 ? '+' : '') + formatBaht(net);
+      document.getElementById('fNet').className = 'mt-1.5 text-2xl font-bold ' + (net >= 0 ? 'text-sky-300' : 'text-rose-400');
+      const fBankSub = document.getElementById('fBankBalSub');
+      if (fBankSub) fBankSub.textContent = 'คงเหลือบัญชี TTB: ' + formatBahtExact(bankBalance);
       document.getElementById('fTopCat').textContent = topCat;
 
       // Update Category Filter Dropdown
@@ -1819,11 +1850,20 @@
       });
       document.getElementById('catFilter').addEventListener('change', (e) => {
         state.categoryFilter = e.target.value;
-        renderTxTable(filterByPeriod(state.data.transactions || []));
+        const base = filterByPeriod(state.data.transactions || [], getSharedAnchorDate());
+        renderTxTable(state.hideInternalTransfers ? base.filter((t) => !isInternalTx(t)) : base);
       });
+      const hideIntEl = document.getElementById('hideInternalToggle');
+      if (hideIntEl) {
+        hideIntEl.addEventListener('change', (e) => {
+          state.hideInternalTransfers = Boolean(e.target.checked);
+          renderAll();
+        });
+      }
       document.getElementById('txSearch').addEventListener('input', debounce((e) => {
         state.searchQuery = e.target.value;
-        renderTxTable(filterByPeriod(state.data.transactions || [], getSharedAnchorDate()));
+        const base = filterByPeriod(state.data.transactions || [], getSharedAnchorDate());
+        renderTxTable(state.hideInternalTransfers ? base.filter((t) => !isInternalTx(t)) : base);
       }, 180));
       document.getElementById('tradePairFilter').addEventListener('change', (e) => {
         state.tradePairFilter = e.target.value;
