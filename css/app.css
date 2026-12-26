@@ -1,73 +1,925 @@
-:root {
-      color-scheme: dark;
-    }
-    html, body {
-      font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
-      background: #0b1120;
-      color: #e2e8f0;
-      overflow-x: hidden;
-    }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.86);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      box-shadow: 0 10px 30px -12px rgba(2, 6, 23, 0.72);
-    }
-    .tab-btn-active {
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      color: #ffffff;
-      box-shadow: 0 6px 18px -6px rgba(14, 165, 233, 0.55);
-    }
-    .bottom-nav-active {
-      color: #38bdf8;
-    }
-    .bottom-nav-active .nav-pill {
-      background: rgba(14, 165, 233, 0.16);
-    }
-    .skeleton {
-      background: linear-gradient(90deg, rgba(30, 41, 59, 0.75) 25%, rgba(51, 65, 85, 0.85) 50%, rgba(30, 41, 59, 0.75) 75%);
-      background-size: 200% 100%;
-      animation: flower-shimmer 1.3s ease-in-out infinite;
-      border-radius: 0.5rem;
-    }
-    @keyframes flower-shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-    .safe-px {
-      padding-left: max(1rem, env(safe-area-inset-left));
-      padding-right: max(1rem, env(safe-area-inset-right));
-    }
-    .safe-main-pb {
-      padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
-    }
-    @media (min-width: 768px) {
-      .safe-main-pb {
-        padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
-      }
-    }
-    .fab-pos {
-      bottom: calc(4.85rem + env(safe-area-inset-bottom));
-      right: max(1rem, env(safe-area-inset-right));
-    }
-    @media (min-width: 768px) {
-      .fab-pos {
-        bottom: calc(1.5rem + env(safe-area-inset-bottom));
-        right: max(1.5rem, env(safe-area-inset-right));
-      }
-    }
-    .toast-pos {
-      bottom: calc(5.1rem + env(safe-area-inset-bottom));
-    }
-    @media (min-width: 768px) {
-      .toast-pos {
-        bottom: calc(1.5rem + env(safe-area-inset-bottom));
-      }
-    }
-    .sheet-pb {
-      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
-    }
-    input[type="date"]::-webkit-calendar-picker-indicator,
-    input[type="datetime-local"]::-webkit-calendar-picker-indicator,
-    input[type="time"]::-webkit-calendar-picker-indicator {
-      filter: invert(0.8);
-    }
+/* ==========================================================================
+   Flower Personal Dashboard — Futuristic Command Center Theme System
+   ========================================================================== */
+
+:root,
+html[data-theme="aurora"] {
+  color-scheme: dark;
+  --bg-void: #040814;
+  --bg-deep: #070d1f;
+  --accent-1: #38bdf8;       /* Electric Sky */
+  --accent-2: #818cf8;       /* Cyber Indigo */
+  --accent-3: #2dd4bf;       /* Bio Teal */
+  --accent-rgb: 56, 189, 248;
+  --accent-2-rgb: 129, 140, 248;
+  --accent-3-rgb: 45, 212, 191;
+  --orb-1: rgba(14, 165, 233, 0.22);
+  --orb-2: rgba(99, 102, 241, 0.20);
+  --orb-3: rgba(20, 184, 166, 0.16);
+  --grid-color: rgba(56, 189, 248, 0.11);
+  --glass-bg: rgba(11, 18, 36, 0.68);
+  --glass-bg-hover: rgba(14, 23, 46, 0.78);
+  --glass-border: rgba(148, 163, 184, 0.16);
+  --glass-border-hover: rgba(56, 189, 248, 0.45);
+  --header-bg: rgba(5, 10, 24, 0.76);
+  --tab-grad: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+  --tab-glow: rgba(56, 189, 248, 0.55);
+  --fab-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 55%, #2dd4bf 100%);
+  --cursor-core: #7dd3fc;
+  --cursor-ring: rgba(56, 189, 248, 0.85);
+  --cursor-glow: rgba(56, 189, 248, 0.35);
+}
+
+html[data-theme="quantum"] {
+  --bg-void: #07060b;
+  --bg-deep: #100d17;
+  --accent-1: #fbbf24;       /* Liquid Gold */
+  --accent-2: #f97316;       /* Plasma Amber */
+  --accent-3: #38bdf8;       /* Quantum Cyan */
+  --accent-rgb: 251, 191, 36;
+  --accent-2-rgb: 249, 115, 22;
+  --accent-3-rgb: 56, 189, 248;
+  --orb-1: rgba(245, 158, 11, 0.22);
+  --orb-2: rgba(234, 88, 12, 0.16);
+  --orb-3: rgba(56, 189, 248, 0.14);
+  --grid-color: rgba(251, 191, 36, 0.11);
+  --glass-bg: rgba(18, 14, 24, 0.72);
+  --glass-bg-hover: rgba(26, 20, 34, 0.82);
+  --glass-border: rgba(251, 191, 36, 0.16);
+  --glass-border-hover: rgba(251, 191, 36, 0.50);
+  --header-bg: rgba(9, 7, 14, 0.80);
+  --tab-grad: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  --tab-glow: rgba(245, 158, 11, 0.52);
+  --fab-grad: linear-gradient(135deg, #fbbf24 0%, #f97316 60%, #fb7185 100%);
+  --cursor-core: #fde68a;
+  --cursor-ring: rgba(251, 191, 36, 0.90);
+  --cursor-glow: rgba(245, 158, 11, 0.36);
+}
+
+html[data-theme="emerald"] {
+  --bg-void: #030c0a;
+  --bg-deep: #061713;
+  --accent-1: #34d399;       /* Neon Emerald */
+  --accent-2: #06b6d4;       /* Cyber Cyan */
+  --accent-3: #a3e635;       /* Bio Lime */
+  --accent-rgb: 52, 211, 153;
+  --accent-2-rgb: 6, 182, 212;
+  --accent-3-rgb: 163, 230, 53;
+  --orb-1: rgba(16, 185, 129, 0.22);
+  --orb-2: rgba(6, 182, 212, 0.18);
+  --orb-3: rgba(132, 204, 22, 0.12);
+  --grid-color: rgba(52, 211, 153, 0.11);
+  --glass-bg: rgba(7, 22, 19, 0.70);
+  --glass-bg-hover: rgba(10, 30, 26, 0.80);
+  --glass-border: rgba(52, 211, 153, 0.16);
+  --glass-border-hover: rgba(52, 211, 153, 0.50);
+  --header-bg: rgba(4, 15, 13, 0.80);
+  --tab-grad: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+  --tab-glow: rgba(16, 185, 129, 0.52);
+  --fab-grad: linear-gradient(135deg, #34d399 0%, #06b6d4 100%);
+  --cursor-core: #a7f3d0;
+  --cursor-ring: rgba(52, 211, 153, 0.90);
+  --cursor-glow: rgba(16, 185, 129, 0.35);
+}
+
+html[data-theme="nebula"] {
+  --bg-void: #090512;
+  --bg-deep: #130924;
+  --accent-1: #f472b6;       /* Hyper Pink */
+  --accent-2: #a855f7;       /* Neon Violet */
+  --accent-3: #38bdf8;       /* Starlight Blue */
+  --accent-rgb: 244, 114, 182;
+  --accent-2-rgb: 168, 85, 247;
+  --accent-3-rgb: 56, 189, 248;
+  --orb-1: rgba(236, 72, 153, 0.22);
+  --orb-2: rgba(147, 51, 234, 0.22);
+  --orb-3: rgba(56, 189, 248, 0.15);
+  --grid-color: rgba(232, 121, 249, 0.11);
+  --glass-bg: rgba(19, 10, 34, 0.70);
+  --glass-bg-hover: rgba(27, 14, 48, 0.80);
+  --glass-border: rgba(217, 70, 239, 0.18);
+  --glass-border-hover: rgba(244, 114, 182, 0.52);
+  --header-bg: rgba(11, 6, 22, 0.80);
+  --tab-grad: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+  --tab-glow: rgba(236, 72, 153, 0.52);
+  --fab-grad: linear-gradient(135deg, #f472b6 0%, #9333ea 55%, #38bdf8 100%);
+  --cursor-core: #fbcfe8;
+  --cursor-ring: rgba(244, 114, 182, 0.90);
+  --cursor-glow: rgba(168, 85, 247, 0.38);
+}
+
+html, body {
+  font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-void);
+  color: #e2e8f0;
+  overflow-x: hidden;
+  transition: background-color 0.45s ease;
+}
+
+/* Crisp tabular numbers & futuristic display numerals */
+#kpiSleep, #kpiHrBb, #kpiExpense, #kpiNet,
+#hReadinessScore, #hSleep, #hHrv, #hRhr, #hBb,
+#fBankBalance, #fIncome, #fExpense, #fNet,
+#botBalance, #botDailyPnl, #botPrice, #botScore,
+table td {
+  font-variant-numeric: tabular-nums;
+}
+
+h1, #kpiSleep, #kpiHrBb, #kpiExpense, #kpiNet,
+#hReadinessScore, #fBankBalance, #botBalance, #botDailyPnl, #botPrice, #botScore {
+  font-family: 'Space Grotesk', 'Inter', 'Noto Sans Thai', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Custom Neon Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-void);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-rgb), 0.25);
+  border-radius: 999px;
+  border: 2px solid var(--bg-void);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-rgb), 0.55);
+}
+
+/* ==========================================================================
+   Living Futuristic Background Layers (Aurora + Interactive Grid + Canvas)
+   ========================================================================== */
+#fx-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(var(--accent-rgb), 0.14), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 90% 100%, rgba(var(--accent-2-rgb), 0.12), transparent 65%),
+    var(--bg-void);
+  transition: background 0.5s ease;
+}
+
+.fx-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(88px);
+  opacity: 0.9;
+  will-change: transform;
+}
+
+.fx-orb-1 {
+  top: -12%;
+  left: -8%;
+  width: 44vw;
+  height: 44vw;
+  max-width: 620px;
+  max-height: 620px;
+  background: var(--orb-1);
+  animation: fx-float-1 18s ease-in-out infinite alternate;
+}
+
+.fx-orb-2 {
+  top: 28%;
+  right: -12%;
+  width: 42vw;
+  height: 42vw;
+  max-width: 580px;
+  max-height: 580px;
+  background: var(--orb-2);
+  animation: fx-float-2 22s ease-in-out infinite alternate;
+}
+
+.fx-orb-3 {
+  bottom: -16%;
+  left: 24%;
+  width: 38vw;
+  height: 38vw;
+  max-width: 520px;
+  max-height: 520px;
+  background: var(--orb-3);
+  animation: fx-float-3 25s ease-in-out infinite alternate;
+}
+
+@keyframes fx-float-1 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(5vw, 4vh, 0) scale(1.08); }
+  100% { transform: translate3d(2vw, 9vh, 0) scale(0.95); }
+}
+@keyframes fx-float-2 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-6vw, -5vh, 0) scale(1.1); }
+  100% { transform: translate3d(-3vw, 6vh, 0) scale(0.96); }
+}
+@keyframes fx-float-3 {
+  0%   { transform: translate3d(0, 0, 0) scale(0.96); }
+  50%  { transform: translate3d(4vw, -6vh, 0) scale(1.08); }
+  100% { transform: translate3d(-4vw, -2vh, 0) scale(1); }
+}
+
+/* Interactive Cyber Grid illuminated around pointer */
+.fx-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(460px circle at var(--gx, 50%) var(--gy, 25%), rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0.06) 100%);
+  -webkit-mask-image: radial-gradient(460px circle at var(--gx, 50%) var(--gy, 25%), rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0.06) 100%);
+}
+
+/* Subtle horizontal HUD scanline shimmer */
+.fx-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 160px;
+  top: -160px;
+  background: linear-gradient(180deg, transparent 0%, rgba(var(--accent-rgb), 0.055) 50%, transparent 100%);
+  animation: fx-scan-sweep 11s linear infinite;
+}
+
+@keyframes fx-scan-sweep {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(calc(100vh + 320px)); }
+}
+
+#fx-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Ensure app chrome sits cleanly above background layer */
+header, main, nav[aria-label="เมนูหลักมือถือ"] {
+  position: relative;
+  z-index: 10;
+}
+
+/* ==========================================================================
+   Futuristic Glass Header & Brand Logo Aura
+   ========================================================================== */
+.cyber-header {
+  background: var(--header-bg) !important;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.16) !important;
+  box-shadow: 0 12px 36px -18px rgba(0, 0, 0, 0.85);
+}
+
+.cyber-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(var(--accent-rgb), 0.12) 15%,
+    rgba(var(--accent-rgb), 0.78) 50%,
+    rgba(var(--accent-2-rgb), 0.45) 75%,
+    transparent 100%);
+  background-size: 200% 100%;
+  animation: fx-energy-beam 6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes fx-energy-beam {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.brand-logo-wrap {
+  position: relative;
+  display: inline-flex;
+  border-radius: 0.85rem;
+}
+
+.brand-logo-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 0.9rem;
+  background: conic-gradient(from 0deg, var(--accent-1), var(--accent-2), var(--accent-3), var(--accent-1));
+  opacity: 0.55;
+  filter: blur(4px);
+  animation: fx-spin-slow 8s linear infinite;
+  z-index: -1;
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.brand-logo-wrap:hover::before {
+  opacity: 0.95;
+  filter: blur(6px);
+}
+
+@keyframes fx-spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+/* Live Status Radar Ping Dot */
+#statusBadge {
+  position: relative;
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
+  box-shadow: 0 0 16px -4px rgba(var(--accent-rgb), 0.35);
+}
+
+#statusBadge > span {
+  position: relative;
+}
+
+#statusBadge > span::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  background: inherit;
+  opacity: 0.75;
+  animation: fx-radar-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes fx-radar-ping {
+  0%   { transform: scale(1); opacity: 0.75; }
+  75%, 100% { transform: scale(2.8); opacity: 0; }
+}
+
+/* Sync health dots pulse */
+#syncHealthStrip .bg-emerald-400 {
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+}
+
+/* ==========================================================================
+   Theme Switcher & FX Controls Pill
+   ========================================================================== */
+.theme-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.45rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(var(--accent-rgb), 0.24);
+  background: rgba(10, 17, 34, 0.78);
+  backdrop-filter: blur(12px);
+}
+
+.theme-swatch {
+  position: relative;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.theme-swatch:hover {
+  transform: scale(1.22);
+}
+
+.theme-swatch.is-active {
+  border-color: #ffffff;
+  transform: scale(1.16);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.4), 0 0 14px var(--accent-1);
+}
+
+.theme-swatch[data-set-theme="aurora"]  { background: linear-gradient(135deg, #38bdf8, #6366f1); }
+.theme-swatch[data-set-theme="quantum"] { background: linear-gradient(135deg, #fbbf24, #ea580c); }
+.theme-swatch[data-set-theme="emerald"] { background: linear-gradient(135deg, #34d399, #06b6d4); }
+.theme-swatch[data-set-theme="nebula"]  { background: linear-gradient(135deg, #f472b6, #8b5cf6); }
+
+.cursor-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  transition: all 0.2s ease;
+}
+
+.cursor-toggle-btn:hover {
+  color: #ffffff;
+  background: rgba(var(--accent-rgb), 0.15);
+}
+
+.cursor-toggle-btn.is-on {
+  color: var(--accent-1);
+  border-color: rgba(var(--accent-rgb), 0.38);
+  background: rgba(var(--accent-rgb), 0.14);
+  box-shadow: 0 0 12px -3px rgba(var(--accent-rgb), 0.55);
+}
+
+/* ==========================================================================
+   Next-Gen Glass Cards + Mouse-Tracking Spotlight Border & Sheen
+   ========================================================================== */
+.glass-card {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 36px -16px rgba(2, 6, 23, 0.85);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease,
+    background-color 0.28s ease;
+}
+
+/* Inner radial spotlight following cursor inside each card */
+main .glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--accent-rgb), 0.13),
+    rgba(var(--accent-2-rgb), 0.05) 40%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Glowing border edge spotlight following cursor */
+main .glass-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--accent-rgb), 0.82),
+    rgba(var(--accent-2-rgb), 0.35) 45%,
+    transparent 72%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+main .glass-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+main .glass-card:hover {
+  transform: translateY(-2px);
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 44px -18px rgba(0, 0, 0, 0.9),
+    0 0 28px -12px rgba(var(--accent-rgb), 0.38);
+}
+
+main .glass-card:hover::before,
+main .glass-card:hover::after {
+  opacity: 1;
+}
+
+/* Subtle breathing highlight on the daily insight banner */
+#insightBanner {
+  border-color: rgba(var(--accent-rgb), 0.34) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 12px 32px -14px rgba(var(--accent-rgb), 0.25);
+}
+
+/* Staggered card entrance animation when switching tabs */
+.fx-card-enter {
+  animation: fx-card-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--stagger, 0ms);
+}
+
+@keyframes fx-card-rise {
+  0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* ==========================================================================
+   Futuristic Navigation Tabs, Buttons & Liquid Sheen
+   ========================================================================== */
+.tab-btn {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  backdrop-filter: blur(10px);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.tab-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 80%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.22) 50%, transparent 80%);
+  transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.tab-btn:hover {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  box-shadow: 0 6px 20px -8px rgba(var(--accent-rgb), 0.42);
+}
+
+.tab-btn:hover::after {
+  left: 140%;
+}
+
+.tab-btn.tab-btn-active {
+  background: var(--tab-grad) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 26px -6px var(--tab-glow),
+    0 0 18px -4px rgba(var(--accent-rgb), 0.55);
+}
+
+.bottom-nav-active {
+  color: var(--accent-1);
+}
+.bottom-nav-active .nav-pill {
+  background: rgba(var(--accent-rgb), 0.18);
+  box-shadow: 0 0 14px -4px rgba(var(--accent-rgb), 0.6);
+}
+
+/* Primary Buttons Holographic Glow & Sweep */
+#openSettingsBtn,
+#askFlowerBtn,
+#fabQuickBtn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.25s ease;
+}
+
+#openSettingsBtn {
+  background: var(--tab-grad) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 6px 20px -6px var(--tab-glow);
+}
+
+#openSettingsBtn:hover,
+#askFlowerBtn:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 10px 28px -6px var(--tab-glow), 0 0 20px -4px rgba(var(--accent-rgb), 0.5);
+}
+
+#refreshBtn {
+  border-color: rgba(var(--accent-rgb), 0.24) !important;
+  background: rgba(11, 18, 36, 0.78) !important;
+  backdrop-filter: blur(10px);
+}
+#refreshBtn:hover {
+  border-color: rgba(var(--accent-rgb), 0.65) !important;
+  box-shadow: 0 0 18px -5px rgba(var(--accent-rgb), 0.45);
+}
+
+#fabQuickBtn {
+  background: var(--fab-grad) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 12px 30px -6px var(--tab-glow),
+    0 0 24px -4px rgba(var(--accent-rgb), 0.55);
+  animation: fx-fab-breathe 3.6s ease-in-out infinite;
+}
+
+#fabQuickBtn:hover {
+  animation: none;
+  box-shadow:
+    0 16px 38px -6px var(--tab-glow),
+    0 0 34px 0 rgba(var(--accent-rgb), 0.72);
+}
+
+@keyframes fx-fab-breathe {
+  0%, 100% { box-shadow: 0 12px 30px -6px var(--tab-glow), 0 0 18px -4px rgba(var(--accent-rgb), 0.42); }
+  50%      { box-shadow: 0 14px 36px -4px var(--tab-glow), 0 0 30px 0 rgba(var(--accent-rgb), 0.72); }
+}
+
+/* Interactive Table Row Cyber Highlight */
+tbody tr {
+  transition: background-color 0.2s ease;
+}
+tbody tr:hover {
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.08) 0%, rgba(var(--accent-2-rgb), 0.04) 60%, transparent 100%);
+}
+
+/* Futuristic Input Focus Glow */
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent-1) !important;
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18), 0 0 16px -4px rgba(var(--accent-rgb), 0.45);
+}
+
+/* Modal Pop-in Feel */
+#quickModal.flex > .glass-card,
+#editTxModal.flex > .glass-card,
+#budgetModal.flex > .glass-card,
+#recurringModal.flex > .glass-card,
+#settingsModal.flex > .glass-card {
+  animation: fx-modal-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  border-color: rgba(var(--accent-rgb), 0.32);
+  box-shadow:
+    0 24px 64px -16px rgba(0, 0, 0, 0.92),
+    0 0 36px -12px rgba(var(--accent-rgb), 0.35);
+}
+
+@keyframes fx-modal-pop {
+  0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* ==========================================================================
+   Signature Futuristic Custom Cursor (Desktop Pointer: Fine)
+   ========================================================================== */
+body.custom-cursor-active,
+body.custom-cursor-active * {
+  cursor: none !important;
+}
+
+#cyber-cursor-dot,
+#cyber-cursor-ring,
+#cyber-cursor-aura {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  opacity: 0;
+  will-change: transform, width, height, border-radius, opacity;
+  transition: opacity 0.25s ease;
+}
+
+body.custom-cursor-active #cyber-cursor-dot,
+body.custom-cursor-active #cyber-cursor-ring,
+body.custom-cursor-active #cyber-cursor-aura {
+  opacity: 1;
+}
+
+body.custom-cursor-active.cursor-hidden #cyber-cursor-dot,
+body.custom-cursor-active.cursor-hidden #cyber-cursor-ring,
+body.custom-cursor-active.cursor-hidden #cyber-cursor-aura {
+  opacity: 0;
+}
+
+/* Soft Ambient Spotlight Aura following cursor */
+#cyber-cursor-aura {
+  width: 240px;
+  height: 240px;
+  margin-left: -120px;
+  margin-top: -120px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.12) 0%, rgba(var(--accent-2-rgb), 0.04) 42%, transparent 70%);
+  z-index: 99990;
+}
+
+/* Precision Inner Core */
+#cyber-cursor-dot {
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  margin-top: -3.5px;
+  border-radius: 9999px;
+  background: var(--cursor-core);
+  box-shadow: 0 0 10px var(--cursor-core), 0 0 20px var(--accent-1);
+  transition:
+    width 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.2s ease,
+    background 0.2s ease,
+    opacity 0.2s ease;
+}
+
+/* Trailing Orbital HUD Ring with 4 Reticle Corner Brackets */
+#cyber-cursor-ring {
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--cursor-ring);
+  background: rgba(var(--accent-rgb), 0.04);
+  box-shadow: 0 0 18px var(--cursor-glow), inset 0 0 10px rgba(var(--accent-rgb), 0.08);
+  transition:
+    width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    background 0.22s ease,
+    box-shadow 0.22s ease,
+    opacity 0.2s ease;
+}
+
+/* 4 Sci-Fi HUD Corner Brackets inside the Ring */
+#cyber-cursor-ring .c-bracket {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-color: var(--cursor-core);
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#cyber-cursor-ring .c-tl { top: -3px; left: -3px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 4px; transform: translate(4px, 4px); }
+#cyber-cursor-ring .c-tr { top: -3px; right: -3px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 4px; transform: translate(-4px, 4px); }
+#cyber-cursor-ring .c-bl { bottom: -3px; left: -3px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 4px; transform: translate(4px, -4px); }
+#cyber-cursor-ring .c-br { bottom: -3px; right: -3px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 4px; transform: translate(-4px, -4px); }
+
+/* --- Cursor State: Hovering Button / Interactive Action (Targeting Reticle) --- */
+body.cursor-state-button #cyber-cursor-ring {
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+  border-radius: 14px;
+  border-color: rgba(var(--accent-rgb), 0.95);
+  background: rgba(var(--accent-rgb), 0.10);
+  box-shadow: 0 0 26px rgba(var(--accent-rgb), 0.55), inset 0 0 14px rgba(var(--accent-rgb), 0.2);
+}
+body.cursor-state-button #cyber-cursor-ring .c-bracket {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+body.cursor-state-button #cyber-cursor-dot {
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  margin-top: -2.5px;
+  background: #ffffff;
+  box-shadow: 0 0 12px #ffffff, 0 0 24px var(--accent-1);
+}
+
+/* --- Cursor State: Hovering Glass Card (Scanner Halo) --- */
+body.cursor-state-card #cyber-cursor-ring {
+  width: 42px;
+  height: 42px;
+  margin-left: -21px;
+  margin-top: -21px;
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: rgba(var(--accent-rgb), 0.04);
+}
+
+/* --- Cursor State: Hovering Text Input (Laser I-Beam) --- */
+body.cursor-state-text #cyber-cursor-dot {
+  width: 2.5px;
+  height: 22px;
+  margin-left: -1.25px;
+  margin-top: -11px;
+  border-radius: 2px;
+  background: var(--accent-1);
+  box-shadow: 0 0 12px var(--accent-1);
+  animation: fx-ibeam-blink 1s ease-in-out infinite;
+}
+body.cursor-state-text #cyber-cursor-ring {
+  width: 26px;
+  height: 30px;
+  margin-left: -13px;
+  margin-top: -15px;
+  border-radius: 8px;
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: transparent;
+}
+@keyframes fx-ibeam-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+/* --- Cursor State: Hovering Select / Checkbox / Swatch (Diamond Node) --- */
+body.cursor-state-control #cyber-cursor-ring {
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -15px;
+  border-radius: 6px;
+  border-color: var(--accent-3);
+  box-shadow: 0 0 20px rgba(var(--accent-3-rgb), 0.55);
+}
+body.cursor-state-control #cyber-cursor-ring .c-bracket {
+  opacity: 0.9;
+  border-color: var(--accent-3);
+  transform: translate(0, 0);
+}
+
+/* --- Cursor State: Pointer Down (Crisp Energy Snap) --- */
+body.cursor-pressed #cyber-cursor-ring {
+  width: 24px !important;
+  height: 24px !important;
+  margin-left: -12px !important;
+  margin-top: -12px !important;
+  background: rgba(var(--accent-rgb), 0.28) !important;
+  border-color: #ffffff !important;
+}
+body.cursor-pressed #cyber-cursor-dot {
+  width: 10px !important;
+  height: 10px !important;
+  margin-left: -5px !important;
+  margin-top: -5px !important;
+  background: #ffffff !important;
+}
+
+/* Click Shockwave Pulse Ripple */
+.cyber-click-ripple {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  border-radius: 9999px;
+  border: 2px solid var(--accent-1);
+  box-shadow: 0 0 18px var(--accent-1), inset 0 0 10px rgba(var(--accent-rgb), 0.4);
+  pointer-events: none;
+  z-index: 99998;
+  animation: fx-click-wave 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fx-click-wave {
+  0%   { transform: translate3d(var(--cx), var(--cy), 0) scale(0.5); opacity: 0.95; }
+  100% { transform: translate3d(var(--cx), var(--cy), 0) scale(4.2); opacity: 0; }
+}
+
+/* ==========================================================================
+   Skeleton, Safe Areas & Existing PWA Layout Rules (Preserved)
+   ========================================================================== */
+.skeleton {
+  background: linear-gradient(90deg, rgba(30, 41, 59, 0.75) 25%, rgba(var(--accent-rgb), 0.22) 50%, rgba(30, 41, 59, 0.75) 75%);
+  background-size: 200% 100%;
+  animation: flower-shimmer 1.3s ease-in-out infinite;
+  border-radius: 0.5rem;
+}
+@keyframes flower-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.safe-px {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+.safe-main-pb {
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .safe-main-pb {
+    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+}
+.fab-pos {
+  bottom: calc(4.85rem + env(safe-area-inset-bottom));
+  right: max(1rem, env(safe-area-inset-right));
+}
+@media (min-width: 768px) {
+  .fab-pos {
+    bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    right: max(1.5rem, env(safe-area-inset-right));
+  }
+}
+.toast-pos {
+  bottom: calc(5.1rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .toast-pos {
+    bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  }
+}
+.sheet-pb {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.8);
+}
+
+/* Accessibility: Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .fx-orb, .fx-scanline, .brand-logo-wrap::before, .cyber-header::after,
+  #statusBadge > span::after, #fabQuickBtn, .fx-card-enter {
+    animation: none !important;
+  }
+  main .glass-card:hover {
+    transform: none !important;
+  }
+}

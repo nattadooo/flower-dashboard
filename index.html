@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" class="dark">
+<html lang="th" class="dark" data-theme="aurora">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#040814" />
   <meta name="color-scheme" content="dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -15,18 +15,30 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="./css/app.css" />
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30">
+  <!-- Living Futuristic Ambient Background -->
+  <div id="fx-bg-layer" aria-hidden="true">
+    <div class="fx-orb fx-orb-1"></div>
+    <div class="fx-orb fx-orb-2"></div>
+    <div class="fx-orb fx-orb-3"></div>
+    <div class="fx-grid"></div>
+    <div class="fx-scanline"></div>
+    <canvas id="fx-particles"></canvas>
+  </div>
+
   <!-- Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/92 backdrop-blur-md" style="padding-top: env(safe-area-inset-top);">
+  <header class="cyber-header sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/92 backdrop-blur-md" style="padding-top: env(safe-area-inset-top);">
     <div class="safe-px mx-auto flex max-w-6xl items-center justify-between gap-2 py-2.5 sm:py-3">
       <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
-        <img src="icon-192.png" alt="Flower" class="h-9 w-9 shrink-0 rounded-xl border border-sky-400/30 object-cover shadow-lg shadow-sky-500/15 sm:h-10 sm:w-10" />
+        <span class="brand-logo-wrap shrink-0">
+          <img src="icon-192.png" alt="Flower" class="h-9 w-9 shrink-0 rounded-xl border border-sky-400/40 object-cover shadow-lg shadow-sky-500/20 sm:h-10 sm:w-10" />
+        </span>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="truncate text-sm font-bold tracking-tight text-white sm:text-lg">Flower</h1>
@@ -43,6 +55,18 @@
       </div>
 
       <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <!-- Theme & Custom Cursor Dock -->
+        <div class="theme-dock hidden sm:inline-flex" role="group" aria-label="เลือกธีมล้ำสมัย">
+          <button type="button" data-set-theme="aurora" class="theme-swatch is-active" title="Cyber Aurora (ไซเบอร์ออโรร่า)" aria-label="ธีม Cyber Aurora"></button>
+          <button type="button" data-set-theme="quantum" class="theme-swatch" title="Gold Quantum (ทองคำควอนตัม)" aria-label="ธีม Gold Quantum"></button>
+          <button type="button" data-set-theme="emerald" class="theme-swatch" title="Matrix Emerald (เมทริกซ์มรกต)" aria-label="ธีม Matrix Emerald"></button>
+          <button type="button" data-set-theme="nebula" class="theme-swatch" title="Crimson Nebula (เนบิวลาล้ำสมัย)" aria-label="ธีม Crimson Nebula"></button>
+          <span class="mx-0.5 h-3.5 w-px bg-slate-700/80"></span>
+          <button id="toggleCursorBtn" type="button" class="cursor-toggle-btn is-on" title="สลับเคอร์เซอร์ล้ำสมัย" aria-label="สลับเคอร์เซอร์ล้ำสมัย">
+            <i data-lucide="crosshair" class="h-3.5 w-3.5"></i>
+          </button>
+        </div>
+
         <button id="offlineQueueBtn" type="button" title="ซิงก์รายการออฟไลน์" class="hidden items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2 py-1.5 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/25">
           <i data-lucide="cloud-upload" class="h-3.5 w-3.5"></i>
           <span id="offlineQueueCount">รอซิงก์ 0</span>
@@ -1037,6 +1061,15 @@
         </div>
       </div>
       <div class="mt-4 border-t border-slate-800 pt-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400">ธีมหน้าตา Command Center</span>
+          <div class="flex items-center gap-2">
+            <button type="button" data-set-theme="aurora" class="theme-swatch is-active" title="Cyber Aurora" aria-label="ธีม Cyber Aurora"></button>
+            <button type="button" data-set-theme="quantum" class="theme-swatch" title="Gold Quantum" aria-label="ธีม Gold Quantum"></button>
+            <button type="button" data-set-theme="emerald" class="theme-swatch" title="Matrix Emerald" aria-label="ธีม Matrix Emerald"></button>
+            <button type="button" data-set-theme="nebula" class="theme-swatch" title="Crimson Nebula" aria-label="ธีม Crimson Nebula"></button>
+          </div>
+        </div>
         <div class="flex items-center justify-between">
           <span class="text-[11px] text-slate-400">สำรองข้อมูลทุกแท็บเป็น JSON ลง Google Drive</span>
           <button id="backupDriveBtn" type="button" class="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20">
@@ -1058,5 +1091,6 @@
 
   <script src="./js/offline-queue.js"></script>
   <script src="./js/app.js"></script>
+  <script src="./js/fx-engine.js"></script>
 </body>
 </html>
