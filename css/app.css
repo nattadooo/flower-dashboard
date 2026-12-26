@@ -1,0 +1,73 @@
+:root {
+      color-scheme: dark;
+    }
+    html, body {
+      font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      background: #0b1120;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 30px -12px rgba(2, 6, 23, 0.72);
+    }
+    .tab-btn-active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 6px 18px -6px rgba(14, 165, 233, 0.55);
+    }
+    .bottom-nav-active {
+      color: #38bdf8;
+    }
+    .bottom-nav-active .nav-pill {
+      background: rgba(14, 165, 233, 0.16);
+    }
+    .skeleton {
+      background: linear-gradient(90deg, rgba(30, 41, 59, 0.75) 25%, rgba(51, 65, 85, 0.85) 50%, rgba(30, 41, 59, 0.75) 75%);
+      background-size: 200% 100%;
+      animation: flower-shimmer 1.3s ease-in-out infinite;
+      border-radius: 0.5rem;
+    }
+    @keyframes flower-shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .safe-px {
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+    }
+    .safe-main-pb {
+      padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 768px) {
+      .safe-main-pb {
+        padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+      }
+    }
+    .fab-pos {
+      bottom: calc(4.85rem + env(safe-area-inset-bottom));
+      right: max(1rem, env(safe-area-inset-right));
+    }
+    @media (min-width: 768px) {
+      .fab-pos {
+        bottom: calc(1.5rem + env(safe-area-inset-bottom));
+        right: max(1.5rem, env(safe-area-inset-right));
+      }
+    }
+    .toast-pos {
+      bottom: calc(5.1rem + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 768px) {
+      .toast-pos {
+        bottom: calc(1.5rem + env(safe-area-inset-bottom));
+      }
+    }
+    .sheet-pb {
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+    }
