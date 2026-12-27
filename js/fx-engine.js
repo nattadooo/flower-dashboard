@@ -258,7 +258,7 @@
     const cards = activeSection.querySelectorAll('.glass-card');
     cards.forEach((card, idx) => {
       card.classList.remove('fx-card-enter');
-      card.style.setProperty('--stagger', Math.min(idx * 38, 340) + 'ms');
+      card.style.setProperty('--stagger', Math.min(idx * 22, 130) + 'ms');
       // Force reflow cleanly so animation replays
       void card.offsetWidth;
       card.classList.add('fx-card-enter');
