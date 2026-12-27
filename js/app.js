@@ -104,13 +104,13 @@ const ALL_CATEGORIES = [
         floating_pnl: 7.30,
         daily_pnl: 14.80,
         daily_pnl_pct: 1.44,
-        max_daily_loss_pct: 6.0,
-        open_positions_count: 1,
-        max_open_positions: 2,
+        max_daily_loss_pct: 8.0,
+        open_positions_count: 2,
+        max_open_positions: 6,
         symbol: 'XAUUSDc',
-        price: 2648.40,
-        spread_usd: 0.21,
-        strategy_name: 'trend_pullback',
+        price: 3636.98,
+        spread_usd: 0.20,
+        strategy_name: 'micro_bos_continuation',
         regime: 'Trending',
         h4_trend: 'Bullish',
         h1_trend: 'Bullish',
@@ -119,46 +119,123 @@ const ALL_CATEGORIES = [
         news_status: 'CLEAR',
         news_risk_level: 'NORMAL',
         macro_bias: 'Gold-Bullish',
+        symbol_snapshots: [
+          {
+            symbol: 'XAUUSDc', digits: 3, price: 3636.98, spread: 0.20, spread_label: '$0.20',
+            strategy: 'micro_bos_continuation', regime: 'Trending', h4_trend: 'Bullish', h1_trend: 'Bullish',
+            signal: 'WAIT', score: 72, open_count: 1, max_open: 4, risk_pct: 2.0, max_hold_hours: 0,
+            news_status: 'CLEAR', news_currencies: ['USD'], is_stale: false,
+            reason: 'H4/H1 Bullish ชัดเจน — รอจังหวะ Micro BOS หรือ Pullback บน M15',
+          },
+          {
+            symbol: 'EURUSDc', digits: 5, price: 1.07045, spread: 0.00008, spread_label: '0.8 pips',
+            strategy: 'eur_auto', regime: 'Range', h4_trend: 'Sideway', h1_trend: 'Bullish',
+            signal: 'WAIT', score: 68, open_count: 1, max_open: 2, risk_pct: 1.25, max_hold_hours: 36,
+            news_status: 'CLEAR', news_currencies: ['USD', 'EUR'], is_stale: false,
+            reason: 'รอ Sweep ขอบ BB (16:00–23:45) หรือ NY Overlap Breakout (19:00–21:45)',
+          },
+        ],
         open_positions: [
-          { ticket: 182336540, side: 'Buy', lot: 0.01, entry: 2643.20, sl: 2635.00, tp: 2663.20, floating_pnl: 7.30, r_multiple: 0.63 },
+          { ticket: 182336540, symbol: 'XAUUSDc', side: 'Buy', lot: 0.01, entry: 3631.20, sl: 3622.00, tp: 3653.20, floating_pnl: 5.78, r_multiple: 0.63 },
+          { ticket: 182336812, symbol: 'EURUSDc', side: 'Sell', lot: 0.04, entry: 1.07250, sl: 1.07500, tp: 1.06750, floating_pnl: 8.20, r_multiple: 0.82 },
         ],
         next_news: [
-          { title: 'USD Core PCE Price Index m/m', impact: 'High', hhmm: '20:30', minutes_until: 125 },
-          { title: 'USD Unemployment Claims', impact: 'Medium', hhmm: '20:30', minutes_until: 125 },
+          { title: 'Core PCE Price Index m/m', currency: 'USD', impact: 'High', hhmm: '20:30', minutes_until: 125 },
+          { title: 'ECB President Lagarde Speaks', currency: 'EUR', impact: 'High', hhmm: '21:15', minutes_until: 170 },
+          { title: 'Unemployment Claims', currency: 'USD', impact: 'Medium', hhmm: '20:30', minutes_until: 125 },
         ],
         remote_command: 'RUNNING',
-        last_message: 'H4/H1 Bullish ชัดเจน — รอราคาย่อเข้าโซน EMA20 บน M15 เพื่อยืนยันแท่งเทียน',
+        last_message: 'H4/H1 Bullish — รอจังหวะเข้าไม้ | EURUSDc 1.07045 (WAIT 68)',
         algo_enabled: true,
       },
       botDecisions: [
-        { timestamp: '2026-12-25 13:58', symbol: 'XAUUSDc', price: 2648.40, strategy: 'trend_pullback', regime: 'Trending', score: 72, news_status: 'CLEAR', action: 'WAIT', reason: 'ราคายังไม่ย่อเข้าโซน EMA20/50 บน M15' },
-        { timestamp: '2026-12-25 11:30', symbol: 'XAUUSDc', price: 2643.20, strategy: 'trend_pullback', regime: 'Trending', score: 84, news_status: 'CLEAR', action: 'OPEN_BUY', reason: 'Trend Pullback BUY: H4 HH/HL + Bullish Engulfing' },
+        { timestamp: '2026-12-25 20:15', symbol: 'EURUSDc', price: 1.07250, strategy: 'london_ny_reversion', regime: 'Range', score: 82, news_status: 'CLEAR', action: 'OPEN_SELL', reason: 'London/NY Reversion SELL: Sweep เหนือ BB Upper + Bearish Engulf' },
+        { timestamp: '2026-12-25 19:45', symbol: 'XAUUSDc', price: 3636.98, strategy: 'micro_bos_continuation', regime: 'Trending', score: 72, news_status: 'CLEAR', action: 'WAIT', reason: 'ยังไม่เกิด Micro BOS ปิดทะลุกรอบ 5 แท่ง' },
+        { timestamp: '2026-12-25 18:30', symbol: 'XAUUSDc', price: 3631.20, strategy: 'trend_pullback', regime: 'Trending', score: 84, news_status: 'CLEAR', action: 'OPEN_BUY', reason: 'Trend Pullback BUY: H4 HH/HL + Bullish Engulfing' },
       ],
       backtestReport: {
-        generated_at: '2026-12-24 23:30',
-        symbol: 'XAUUSDc (ตัวอย่าง)',
+        generated_at: '2026-12-27 16:40',
+        symbol: 'EURUSDc',
         currency: 'USC',
-        period: 'รอเชื่อมข้อมูลจริงจาก Exness MT5',
-        best_strategy: 'trend_pullback',
-        recommended_risk_note: 'ตัวอย่างการเปรียบเทียบ Risk 1% vs 2% vs 3% vs 5% — รัน run_backtest.py --sync เพื่ออัปเดตตัวเลขจริง',
+        period: '2025-12-29 -> 2026-12-25 (24,726 M15 bars)',
+        best_strategy: 'eur_auto',
+        recommended_risk_note: 'ที่ความเสี่ยง 1.25% ได้ผลตอบแทน +41.8% MaxDD 13.0% (4/4 ไตรมาสกำไร, ถือเฉลี่ย 15.3 ชม., <=36h 100%)',
         strategies: [
-          { strategy: 'trend_pullback', total_trades: 42, win_rate_pct: 47.6, profit_factor: 1.58, out_of_sample_pf: 1.44, max_drawdown_pct: 7.4 },
-          { strategy: 'session_breakout', total_trades: 28, win_rate_pct: 42.9, profit_factor: 1.32, out_of_sample_pf: 1.18, max_drawdown_pct: 9.2 },
-          { strategy: 'mean_reversion', total_trades: 19, win_rate_pct: 52.6, profit_factor: 1.24, out_of_sample_pf: 1.09, max_drawdown_pct: 6.8 },
+          { strategy: 'eur_auto', total_trades: 141, win_rate_pct: 50.4, profit_factor: 1.57, out_of_sample_pf: 2.15, avg_hold_hours: 15.3, max_drawdown_pct: 10.7 },
+          { strategy: 'london_ny_reversion', total_trades: 93, win_rate_pct: 40.9, profit_factor: 1.26, out_of_sample_pf: 2.25, avg_hold_hours: 17.6, max_drawdown_pct: 11.2 },
+          { strategy: 'ema_impulse', total_trades: 36, win_rate_pct: 52.8, profit_factor: 1.48, out_of_sample_pf: 3.53, avg_hold_hours: 20.9, max_drawdown_pct: 6.8 },
         ],
         risk_comparison: [
-          { risk_pct: 1.0, net_return_pct: 16.4, max_drawdown_pct: 4.1, max_consecutive_losses: 4, final_balance: 1164 },
-          { risk_pct: 2.0, net_return_pct: 34.2, max_drawdown_pct: 8.3, max_consecutive_losses: 4, final_balance: 1342 },
-          { risk_pct: 3.0, net_return_pct: 52.8, max_drawdown_pct: 12.6, max_consecutive_losses: 4, final_balance: 1528 },
-          { risk_pct: 5.0, net_return_pct: 88.5, max_drawdown_pct: 21.8, max_consecutive_losses: 4, final_balance: 1885 },
+          { risk_pct: 0.75, net_return_pct: 23.2, max_drawdown_pct: 7.8, max_consecutive_losses: 8, final_balance: 1232 },
+          { risk_pct: 1.0, net_return_pct: 32.5, max_drawdown_pct: 10.7, max_consecutive_losses: 8, final_balance: 1325 },
+          { risk_pct: 1.25, net_return_pct: 41.8, max_drawdown_pct: 13.0, max_consecutive_losses: 8, final_balance: 1418 },
+          { risk_pct: 1.5, net_return_pct: 49.5, max_drawdown_pct: 16.1, max_consecutive_losses: 8, final_balance: 1495 },
         ],
+        monte_carlo: { runs: 500, median_return_pct: 40.2, p95_max_dd_pct: 15.5, prob_dd_over_30_pct: 0.0 },
+        rolling_walk_forward: { profitable_folds: 4, total_folds: 4, consistency_pct: 100.0 },
+        portfolio: { net_return_pct: 76.4, max_drawdown_pct: 33.6, sharpe_ratio: 1.05, daily_pnl_correlation: -0.088 },
         equity_curve: [
-          { time: 'Day 1', balance: 1000, segment: 'IS' },
-          { time: 'Day 30', balance: 1120, segment: 'IS' },
-          { time: 'Day 60', balance: 1245, segment: 'IS' },
-          { time: 'Day 90', balance: 1380, segment: 'OOS' },
-          { time: 'Day 120', balance: 1528, segment: 'OOS' },
+          { time: '2026-01', balance: 1000, segment: 'IS' },
+          { time: '2026-04', balance: 1110, segment: 'IS' },
+          { time: '2026-07', balance: 1155, segment: 'IS' },
+          { time: '2026-10', balance: 1245, segment: 'OOS' },
+          { time: '2026-12', balance: 1418, segment: 'OOS' },
         ],
+      },
+      backtestReports: {
+        XAUUSDc: {
+          generated_at: '2026-12-26 21:20',
+          symbol: 'XAUUSDc',
+          currency: 'USC',
+          period: '2026-06-29 -> 2026-12-25 (11,743 M15 bars)',
+          best_strategy: 'micro_bos_continuation',
+          recommended_risk_note: 'ที่ความเสี่ยง 2.0% ได้ผลตอบแทน +34.0% MaxDD 20.4% (แพ้ติดกันสูงสุด 7 ไม้)',
+          strategies: [
+            { strategy: 'micro_bos_continuation', total_trades: 119, win_rate_pct: 40.3, profit_factor: 1.24, out_of_sample_pf: 1.41, avg_hold_hours: 5.8, max_drawdown_pct: 20.4 },
+            { strategy: 'auto', total_trades: 258, win_rate_pct: 38.4, profit_factor: 1.09, out_of_sample_pf: 1.17, avg_hold_hours: 5.6, max_drawdown_pct: 34.8 },
+            { strategy: 'trend_pullback', total_trades: 221, win_rate_pct: 37.6, profit_factor: 1.07, out_of_sample_pf: 1.16, avg_hold_hours: 6.1, max_drawdown_pct: 28.7 },
+          ],
+          risk_comparison: [
+            { risk_pct: 1.0, net_return_pct: 16.4, max_drawdown_pct: 10.4, max_consecutive_losses: 7, final_balance: 1164 },
+            { risk_pct: 1.5, net_return_pct: 25.1, max_drawdown_pct: 15.5, max_consecutive_losses: 7, final_balance: 1251 },
+            { risk_pct: 2.0, net_return_pct: 34.0, max_drawdown_pct: 20.4, max_consecutive_losses: 7, final_balance: 1340 },
+          ],
+          equity_curve: [
+            { time: '2026-07', balance: 1000, segment: 'IS' },
+            { time: '2026-09', balance: 1122, segment: 'IS' },
+            { time: '2026-11', balance: 1225, segment: 'OOS' },
+            { time: '2026-12', balance: 1340, segment: 'OOS' },
+          ],
+        },
+        EURUSDc: {
+          generated_at: '2026-12-27 16:40',
+          symbol: 'EURUSDc',
+          currency: 'USC',
+          period: '2025-12-29 -> 2026-12-25 (24,726 M15 bars)',
+          best_strategy: 'eur_auto',
+          recommended_risk_note: 'ที่ความเสี่ยง 1.25% ได้ผลตอบแทน +41.8% MaxDD 13.0% (4/4 ไตรมาสกำไร, ถือเฉลี่ย 15.3 ชม., <=36h 100%)',
+          strategies: [
+            { strategy: 'eur_auto', total_trades: 141, win_rate_pct: 50.4, profit_factor: 1.57, out_of_sample_pf: 2.15, avg_hold_hours: 15.3, max_drawdown_pct: 10.7 },
+            { strategy: 'london_ny_reversion', total_trades: 93, win_rate_pct: 40.9, profit_factor: 1.26, out_of_sample_pf: 2.25, avg_hold_hours: 17.6, max_drawdown_pct: 11.2 },
+            { strategy: 'ema_impulse', total_trades: 36, win_rate_pct: 52.8, profit_factor: 1.48, out_of_sample_pf: 3.53, avg_hold_hours: 20.9, max_drawdown_pct: 6.8 },
+          ],
+          risk_comparison: [
+            { risk_pct: 0.75, net_return_pct: 23.2, max_drawdown_pct: 7.8, max_consecutive_losses: 8, final_balance: 1232 },
+            { risk_pct: 1.0, net_return_pct: 32.5, max_drawdown_pct: 10.7, max_consecutive_losses: 8, final_balance: 1325 },
+            { risk_pct: 1.25, net_return_pct: 41.8, max_drawdown_pct: 13.0, max_consecutive_losses: 8, final_balance: 1418 },
+            { risk_pct: 1.5, net_return_pct: 49.5, max_drawdown_pct: 16.1, max_consecutive_losses: 8, final_balance: 1495 },
+          ],
+          monte_carlo: { runs: 500, median_return_pct: 40.2, p95_max_dd_pct: 15.5, prob_dd_over_30_pct: 0.0 },
+          rolling_walk_forward: { profitable_folds: 4, total_folds: 4, consistency_pct: 100.0 },
+          portfolio: { net_return_pct: 76.4, max_drawdown_pct: 33.6, sharpe_ratio: 1.05, daily_pnl_correlation: -0.088 },
+          equity_curve: [
+            { time: '2026-01', balance: 1000, segment: 'IS' },
+            { time: '2026-04', balance: 1110, segment: 'IS' },
+            { time: '2026-07', balance: 1155, segment: 'IS' },
+            { time: '2026-10', balance: 1245, segment: 'OOS' },
+            { time: '2026-12', balance: 1418, segment: 'OOS' },
+          ],
+        },
       },
     };
 
@@ -179,6 +256,8 @@ const ALL_CATEGORIES = [
       filteredTxCache: [],
       botTickerTimer: null,
       botAutoRefreshTimer: null,
+      botDecSymbolFilter: 'ALL',
+      btSelectedSymbol: '',
       swWaitingWorker: null,
       isLoading: false,
     };
@@ -1153,7 +1232,82 @@ const ALL_CATEGORIES = [
       hbText.textContent = `อัปเดต: ${bot.updated_at || '-'} (${ageTxt || 'ไม่ทราบ'}) | สรุป LINE 06:11 น. (Morning Carousel)`;
     }
 
-    function renderAutobotSection(bot, decisions, bt) {
+    function getBacktestReportsMap() {
+      const map = {};
+      const bySym = state.data && state.data.backtestReports;
+      if (bySym && typeof bySym === 'object') {
+        Object.keys(bySym).forEach((k) => {
+          if (bySym[k] && typeof bySym[k] === 'object') map[k] = bySym[k];
+        });
+      }
+      const single = state.data && state.data.backtestReport;
+      if (single && typeof single === 'object') {
+        const key = String(single.symbol || 'XAUUSDc').split(' ')[0];
+        if (!map[key]) map[key] = single;
+      }
+      return map;
+    }
+
+    function getActiveBacktestReport() {
+      const map = getBacktestReportsMap();
+      const keys = Object.keys(map);
+      if (!keys.length) return (state.data && state.data.backtestReport) || null;
+      if (state.btSelectedSymbol && map[state.btSelectedSymbol]) return map[state.btSelectedSymbol];
+      // Default to latest synced report symbol or first key
+      const latestSym = state.data && state.data.backtestReport && String(state.data.backtestReport.symbol || '').split(' ')[0];
+      if (latestSym && map[latestSym]) {
+        state.btSelectedSymbol = latestSym;
+        return map[latestSym];
+      }
+      state.btSelectedSymbol = keys[0];
+      return map[keys[0]];
+    }
+
+    function renderBotDecisionsTable(decisions) {
+      const decBody = document.getElementById('botDecisionsBody');
+      const filt = state.botDecSymbolFilter || 'ALL';
+      const list = Array.isArray(decisions) ? decisions : [];
+      const filtered = filt === 'ALL'
+        ? list
+        : list.filter((d) => String(d.symbol || 'XAUUSD').toUpperCase().includes(filt));
+      document.getElementById('botDecCount').textContent = `${filtered.length} รายการ`;
+
+      const btnWrap = document.getElementById('botDecFilterBtns');
+      if (btnWrap) {
+        btnWrap.querySelectorAll('button[data-dec-sym]').forEach((btn) => {
+          const active = btn.getAttribute('data-dec-sym') === filt;
+          btn.className = 'rounded-lg px-2.5 py-1 font-semibold transition ' + (active ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-white');
+        });
+      }
+
+      if (decBody) {
+        decBody.innerHTML = !filtered.length
+          ? '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">ยังไม่มีบันทึกการวิเคราะห์ในคู่เงินที่เลือก</td></tr>'
+          : filtered.map((d) => {
+              const act = String(d.action || 'WAIT');
+              const sym = String(d.symbol || 'XAUUSDc');
+              const isEur = sym.toUpperCase().includes('EUR');
+              const pxNum = Number(d.price || 0);
+              const pxDigits = (isEur || (pxNum > 0 && pxNum < 20)) ? 5 : 2;
+              let actCls = 'bg-slate-800 text-slate-300';
+              if (act.includes('OPEN') || act.includes('DRY_RUN')) actCls = 'bg-emerald-500/20 text-emerald-300';
+              else if (act.includes('BLOCKED') || act.includes('ERROR') || act.includes('FAIL')) actCls = 'bg-rose-500/20 text-rose-300';
+              else if (act.includes('BE') || act.includes('TRAIL') || act.includes('PARTIAL') || act.includes('TIME_STOP')) actCls = 'bg-sky-500/20 text-sky-300';
+              const symBadgeCls = isEur ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300';
+              return `<tr class="hover:bg-slate-900/60">
+                <td class="whitespace-nowrap px-3 py-2 text-slate-400">${escapeHtml(d.timestamp || '-')}</td>
+                <td class="whitespace-nowrap px-2 py-2"><span class="rounded px-1.5 py-0.5 text-[10px] font-bold ${symBadgeCls}">${escapeHtml(sym)}</span></td>
+                <td class="whitespace-nowrap px-2 py-2 text-right font-mono text-slate-200">${pxNum.toFixed(pxDigits)}</td>
+                <td class="whitespace-nowrap px-2 py-2 text-slate-300">${escapeHtml(d.strategy || '-')}</td>
+                <td class="px-2 py-2 text-center font-semibold text-sky-300">${Number(d.score || 0)}</td>
+                <td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${actCls}">${escapeHtml(act)}</span></td>
+                <td class="px-3 py-2 text-slate-300">${escapeHtml(d.reason || '-')}</td>
+              </tr>`;
+            }).join('');
+      }
+    }
+
+    function renderAutobotSection(bot, decisions, btFallback) {
       const badge = document.getElementById('botLiveBadge');
       const modeBadge = document.getElementById('botModeBadge');
       const rcCard = document.getElementById('botRemoteControlCard');
@@ -1216,6 +1370,69 @@ const ALL_CATEGORIES = [
         algoEl.textContent = bot.algo_enabled === false ? 'MT5 Algo: ปิดอยู่!' : 'MT5 Algo: พร้อมทำงาน';
         algoEl.className = bot.algo_enabled === false ? 'font-semibold text-rose-400' : 'text-emerald-400';
 
+        // Multi-Pair Live Cards (XAUUSDc + EURUSDc)
+        const symWrap = document.getElementById('botSymbolCards');
+        if (symWrap) {
+          const snaps = Array.isArray(bot.symbol_snapshots) && bot.symbol_snapshots.length
+            ? bot.symbol_snapshots
+            : [{
+                symbol: bot.symbol || 'XAUUSDc',
+                digits: 2,
+                price: Number(bot.price || 0),
+                spread_label: `$${Number(bot.spread_usd || 0).toFixed(2)}`,
+                strategy: bot.strategy_name || 'auto',
+                regime: bot.regime || 'Range',
+                h4_trend: bot.h4_trend || '-',
+                h1_trend: bot.h1_trend || '-',
+                signal: bot.m15_signal || 'WAIT',
+                score: Number(bot.confluence_score || 0),
+                open_count: Number(bot.open_positions_count || 0),
+                max_open: Number(bot.max_open_positions || 4),
+                risk_pct: Number(bot.risk_per_trade_pct || 2.0),
+                max_hold_hours: 0,
+                news_status: bot.news_status || 'CLEAR',
+                news_currencies: ['USD'],
+                reason: bot.last_message || '-',
+              }];
+          symWrap.innerHTML = snaps.map((s) => {
+            const isEur = String(s.symbol || '').toUpperCase().includes('EUR');
+            const digits = Number(s.digits) || (isEur ? 5 : 2);
+            const accentBorder = isEur ? 'border-sky-500/25' : 'border-amber-500/25';
+            const titleColor = isEur ? 'text-sky-300' : 'text-amber-300';
+            const badgeBg = isEur ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300';
+            const sig = String(s.signal || 'WAIT');
+            const sigCls = sig === 'Buy' ? 'bg-emerald-500/20 text-emerald-300' : (sig === 'Sell' ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-300');
+            const newsStat = String(s.news_status || 'CLEAR');
+            const newsCls = newsStat === 'BLACKOUT_ACTIVE' ? 'bg-rose-500/20 text-rose-300' : (newsStat === 'CLEAR' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/20 text-amber-300');
+            const ccyTxt = Array.isArray(s.news_currencies) && s.news_currencies.length ? s.news_currencies.join('+') : (isEur ? 'USD+EUR' : 'USD');
+            return `<div class="glass-card rounded-2xl border ${accentBorder} p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="rounded-lg px-2 py-0.5 text-xs font-bold ${badgeBg}">${escapeHtml(s.symbol)}</span>
+                  <span class="font-mono text-base font-bold ${titleColor}">${Number(s.price || 0).toFixed(digits)}</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-[10px]">
+                  <span class="rounded-full px-2 py-0.5 font-semibold ${sigCls}">${escapeHtml(sig)} (${Number(s.score || 0)})</span>
+                  <span class="rounded-full px-2 py-0.5 font-semibold ${newsCls}">${escapeHtml(ccyTxt)} ${escapeHtml(newsStat)}</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
+                <span>ถือ <strong class="text-white">${Number(s.open_count || 0)}/${Number(s.max_open || 2)}</strong> ไม้</span>
+                <span>Risk <strong class="text-white">${Number(s.risk_pct || 0).toFixed(2)}%</strong></span>
+                <span>Spread <strong class="text-slate-200">${escapeHtml(s.spread_label || '-')}</strong></span>
+                <span>Strategy <strong class="text-slate-200">${escapeHtml(s.strategy || '-')}</strong></span>
+                ${Number(s.max_hold_hours) > 0 ? `<span class="rounded bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-300">Time-Stop ≤${Number(s.max_hold_hours).toFixed(0)}h</span>` : ''}
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+                <div class="rounded-lg border border-slate-800 bg-slate-900/80 py-1"><span class="text-slate-400">H4:</span> <strong class="text-slate-100">${escapeHtml(s.h4_trend || '-')}</strong></div>
+                <div class="rounded-lg border border-slate-800 bg-slate-900/80 py-1"><span class="text-slate-400">H1:</span> <strong class="text-slate-100">${escapeHtml(s.h1_trend || '-')}</strong></div>
+                <div class="rounded-lg border border-slate-800 bg-slate-900/80 py-1"><span class="text-slate-400">Regime:</span> <strong class="text-indigo-300">${escapeHtml(s.regime || '-')}</strong></div>
+              </div>
+              <p class="truncate text-[11px] text-slate-400" title="${escapeHtml(s.reason || '')}">${escapeHtml(s.reason || '-')}</p>
+            </div>`;
+          }).join('');
+        }
+
         // Open Positions
         const ops = Array.isArray(bot.open_positions) ? bot.open_positions : [];
         document.getElementById('botOpenPosCount').textContent = ops.length + ' ไม้';
@@ -1224,11 +1441,14 @@ const ALL_CATEGORIES = [
           : ops.map((p) => {
               const isBuy = String(p.side || '').toLowerCase() === 'buy';
               const fp = Number(p.floating_pnl || 0);
+              const symTag = p.symbol ? String(p.symbol) : '';
+              const pxDigits = (Number(p.entry || 0) > 0 && Number(p.entry || 0) < 20) ? 5 : 2;
               return `<div class="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-1 last:pb-1">
                 <div>
                   <span class="font-bold text-white">#${escapeHtml(p.ticket || '-')}</span>
+                  ${symTag ? `<span class="ml-1 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200">${escapeHtml(symTag)}</span>` : ''}
                   <span class="ml-1.5 rounded px-1.5 py-0.5 text-[10px] font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(p.side)} ${escapeHtml(p.lot)}</span>
-                  <div class="mt-0.5 text-[11px] text-slate-400">เข้า ${Number(p.entry || 0).toFixed(2)} • SL ${Number(p.sl || 0).toFixed(2)} • TP ${Number(p.tp || 0).toFixed(2)}</div>
+                  <div class="mt-0.5 text-[11px] text-slate-400">เข้า ${Number(p.entry || 0).toFixed(pxDigits)} • SL ${Number(p.sl || 0).toFixed(pxDigits)} • TP ${Number(p.tp || 0).toFixed(pxDigits)}</div>
                 </div>
                 <div class="text-right">
                   <span class="font-semibold ${fp >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fp >= 0 ? '+' : ''}${fp.toFixed(2)} ${escapeHtml(cur)}</span>
@@ -1254,12 +1474,14 @@ const ALL_CATEGORIES = [
         );
         const events = bot.next_news || [];
         document.getElementById('botNewsList').innerHTML = !events.length
-          ? '<div class="py-4 text-center text-slate-500">ไม่มีข่าว USD High/Medium ใกล้ๆ</div>'
+          ? '<div class="py-4 text-center text-slate-500">ไม่มีข่าว USD/EUR High/Medium ใกล้ๆ</div>'
           : events.map((ev) => {
               const isHigh = ev.impact === 'High';
+              const evCcy = String(ev.currency || 'USD').toUpperCase();
+              const ccyCls = evCcy === 'EUR' ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-800 text-slate-300';
               const eta = ev.minutes_until != null ? (Number(ev.minutes_until) >= 0 ? `อีก ${Number(ev.minutes_until)} น.` : `${Math.abs(Number(ev.minutes_until))} น.ก่อน`) : '';
               return `<div class="flex items-center justify-between gap-2 py-2">
-                <div class="min-w-0"><span class="mr-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold ${isHigh ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(ev.impact || '')}</span><span class="font-medium text-slate-200">${escapeHtml(ev.title || '')}</span></div>
+                <div class="min-w-0"><span class="mr-1 rounded px-1.5 py-0.5 text-[10px] font-bold ${ccyCls}">${escapeHtml(evCcy)}</span><span class="mr-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold ${isHigh ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(ev.impact || '')}</span><span class="font-medium text-slate-200">${escapeHtml(ev.title || '')}</span></div>
                 <div class="shrink-0 text-right text-slate-400"><span class="font-semibold text-slate-200">${escapeHtml(ev.hhmm || '')} น.</span>${eta ? `<div class="text-[10px]">${escapeHtml(eta)}</div>` : ''}</div>
               </div>`;
             }).join('');
@@ -1302,36 +1524,32 @@ const ALL_CATEGORIES = [
         }
       }
 
-      // Decisions Table
-      const decBody = document.getElementById('botDecisionsBody');
-      document.getElementById('botDecCount').textContent = decisions.length + ' รายการ';
-      if (decBody) {
-        decBody.innerHTML = !decisions.length
-          ? '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">ยังไม่มีบันทึกการวิเคราะห์</td></tr>'
-          : decisions.map((d) => {
-              const act = String(d.action || 'WAIT');
-              let actCls = 'bg-slate-800 text-slate-300';
-              if (act.includes('OPEN') || act.includes('DRY_RUN')) actCls = 'bg-emerald-500/20 text-emerald-300';
-              else if (act.includes('BLOCKED') || act.includes('ERROR')) actCls = 'bg-rose-500/20 text-rose-300';
-              else if (act.includes('BE') || act.includes('TRAIL')) actCls = 'bg-sky-500/20 text-sky-300';
-              return `<tr class="hover:bg-slate-900/60">
-                <td class="whitespace-nowrap px-3 py-2 text-slate-400">${escapeHtml(d.timestamp || '-')}</td>
-                <td class="whitespace-nowrap px-2 py-2 text-right font-mono text-slate-200">${Number(d.price || 0).toFixed(2)}</td>
-                <td class="whitespace-nowrap px-2 py-2 text-slate-300">${escapeHtml(d.strategy || '-')}</td>
-                <td class="px-2 py-2 text-center font-semibold text-sky-300">${Number(d.score || 0)}</td>
-                <td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${actCls}">${escapeHtml(act)}</span></td>
-                <td class="px-3 py-2 text-slate-300">${escapeHtml(d.reason || '-')}</td>
-              </tr>`;
-            }).join('');
+      // Decisions Table (with symbol filter)
+      renderBotDecisionsTable(decisions);
+
+      // Backtest Section (Multi-Symbol Pair Switcher + Holding Hours + Combined Portfolio)
+      const btMap = getBacktestReportsMap();
+      const btKeys = Object.keys(btMap);
+      const btTabsEl = document.getElementById('btSymbolTabs');
+      const bt = getActiveBacktestReport() || btFallback;
+      if (btTabsEl) {
+        btTabsEl.classList.toggle('hidden', btKeys.length <= 1);
+        btTabsEl.innerHTML = btKeys.map((symKey) => {
+          const active = symKey === state.btSelectedSymbol;
+          const isEur = symKey.toUpperCase().includes('EUR');
+          const activeCls = isEur ? 'bg-sky-500/25 text-sky-300' : 'bg-amber-500/25 text-amber-300';
+          return `<button type="button" data-bt-sym="${escapeHtml(symKey)}" class="rounded-lg px-2.5 py-1 font-semibold transition ${active ? activeCls : 'text-slate-400 hover:text-white'}">${escapeHtml(symKey)}</button>`;
+        }).join('');
       }
 
-      // Backtest Section (respects USC vs USD currency!)
       if (!bt) {
         document.getElementById('btMetaText').textContent = 'ยังไม่มีรายงาน Backtest';
         document.getElementById('btBestStratBadge').textContent = 'Best: -';
         document.getElementById('btRiskNote').textContent = '';
-        document.getElementById('btStratBody').innerHTML = '<tr><td colspan="6" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
+        document.getElementById('btStratBody').innerHTML = '<tr><td colspan="7" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
         document.getElementById('btRiskBody').innerHTML = '<tr><td colspan="5" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
+        const pStrip = document.getElementById('btPortfolioStrip');
+        if (pStrip) pStrip.classList.add('hidden');
         destroyChart('botBacktestChart');
       } else {
         const btCur = bt.currency || (/c$/i.test(String(bt.symbol || '').split(' ')[0]) ? 'USC' : 'USD');
@@ -1348,20 +1566,43 @@ const ALL_CATEGORIES = [
               <td class="px-2 py-2 text-right text-sky-300">${Number(s.win_rate_pct || 0).toFixed(1)}%</td>
               <td class="px-2 py-2 text-right font-semibold ${Number(s.profit_factor) >= 1.2 ? 'text-emerald-400' : 'text-amber-300'}">${Number(s.profit_factor || 0).toFixed(2)}</td>
               <td class="px-2 py-2 text-right ${Number(s.out_of_sample_pf) >= 1.1 ? 'text-emerald-400' : 'text-rose-400'}">${Number(s.out_of_sample_pf || 0).toFixed(2)}</td>
+              <td class="px-2 py-2 text-right text-slate-300">${s.avg_hold_hours != null ? Number(s.avg_hold_hours).toFixed(1) + 'h' : '-'}</td>
               <td class="px-3 py-2 text-right text-rose-300">-${Number(s.max_drawdown_pct || 0).toFixed(1)}%</td>
             </tr>`).join('')
-          : '<tr><td colspan="6" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
+          : '<tr><td colspan="7" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
 
         const risks = bt.risk_comparison || [];
+        const isEurBt = String(bt.symbol || '').toUpperCase().includes('EUR');
         document.getElementById('btRiskBody').innerHTML = risks.length
-          ? risks.map((r) => `<tr class="${Number(r.risk_pct) === 3 ? 'bg-violet-500/15' : (Number(r.risk_pct) === 5 ? 'bg-rose-500/5' : '')}">
-              <td class="px-3 py-2 font-bold text-white">${Number(r.risk_pct || 0).toFixed(1)}%</td>
+          ? risks.map((r) => {
+              const rp = Number(r.risk_pct || 0);
+              const isRec = isEurBt ? (Math.abs(rp - 1.25) < 0.05) : (Math.abs(rp - 2.0) < 0.05);
+              return `<tr class="${isRec ? 'bg-emerald-500/10' : ''}">
+              <td class="px-3 py-2 font-bold text-white">${rp.toFixed(rp % 1 === 0 ? 1 : 2)}%${isRec ? ' <span class="ml-1 rounded bg-emerald-500/20 px-1 text-[9px] text-emerald-300">แนะนำ</span>' : ''}</td>
               <td class="px-2 py-2 text-right font-semibold ${Number(r.net_return_pct) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${Number(r.net_return_pct) >= 0 ? '+' : ''}${Number(r.net_return_pct || 0).toFixed(1)}%</td>
               <td class="px-2 py-2 text-right font-semibold ${Number(r.max_drawdown_pct) > 25 ? 'text-rose-400' : 'text-amber-300'}">-${Number(r.max_drawdown_pct || 0).toFixed(1)}%</td>
               <td class="px-2 py-2 text-right text-slate-300">${Number(r.max_consecutive_losses || 0)} ไม้</td>
               <td class="px-3 py-2 text-right font-mono text-slate-200">${Number(r.final_balance || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })} ${escapeHtml(btCur)}</td>
-            </tr>`).join('')
+            </tr>`;
+            }).join('')
           : '<tr><td colspan="5" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
+
+        // Combined Portfolio Summary Strip (XAUUSDc + EURUSDc)
+        const pStrip = document.getElementById('btPortfolioStrip');
+        if (pStrip) {
+          const port = bt.portfolio;
+          if (port && typeof port === 'object' && port.net_return_pct != null) {
+            pStrip.classList.remove('hidden');
+            pStrip.innerHTML = `
+              <div><p class="text-[10px] text-sky-300/80">พอร์ตรวม XAU+EUR Return</p><p class="mt-0.5 font-bold ${Number(port.net_return_pct) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${Number(port.net_return_pct) >= 0 ? '+' : ''}${Number(port.net_return_pct).toFixed(1)}%</p></div>
+              <div><p class="text-[10px] text-sky-300/80">พอร์ตรวม Max Drawdown</p><p class="mt-0.5 font-bold text-amber-300">-${Number(port.max_drawdown_pct || 0).toFixed(1)}%</p></div>
+              <div><p class="text-[10px] text-sky-300/80">Portfolio Sharpe Ratio</p><p class="mt-0.5 font-bold text-sky-300">${Number(port.sharpe_ratio || 0).toFixed(2)}</p></div>
+              <div><p class="text-[10px] text-sky-300/80">สหสัมพันธ์ XAU ↔ EUR</p><p class="mt-0.5 font-bold text-emerald-300">${Number(port.daily_pnl_correlation || 0) >= 0 ? '+' : ''}${Number(port.daily_pnl_correlation || 0).toFixed(3)}</p></div>
+            `;
+          } else {
+            pStrip.classList.add('hidden');
+          }
+        }
 
         // Monte Carlo & Rolling Walk-Forward Stress Strip
         const qStrip = document.getElementById('btQuantStrip');
@@ -1483,23 +1724,26 @@ const ALL_CATEGORIES = [
       }
 
       if (state.activeTab === 'autobot') {
-        const bt = state.data.backtestReport;
+        const bt = getActiveBacktestReport();
         const eq = bt && Array.isArray(bt.equity_curve) ? bt.equity_curve : [];
         destroyChart('botBacktestChart');
         const canvas = document.getElementById('botBacktestChart');
         if (canvas && eq.length) {
           const btCur = bt.currency || (/c$/i.test(String(bt.symbol || '').split(' ')[0]) ? 'USC' : 'USD');
+          const isEurChart = String(bt.symbol || '').toUpperCase().includes('EUR');
+          const isColor = isEurChart ? '#38bdf8' : '#f59e0b';
+          const bgColor = isEurChart ? 'rgba(56, 189, 248, 0.14)' : 'rgba(245, 158, 11, 0.14)';
           state.charts.botBacktestChart = new Chart(canvas, {
             type: 'line',
             data: {
               labels: eq.map((p) => p.time),
               datasets: [{
-                label: `Backtest Equity (${btCur})`,
+                label: `${bt.symbol || 'Backtest'} Equity (${btCur})`,
                 data: eq.map((p) => p.balance),
-                borderColor: '#f59e0b',
-                backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                borderColor: isColor,
+                backgroundColor: bgColor,
                 fill: true, tension: 0.25, pointRadius: 2,
-                segment: { borderColor: (ctx) => (eq[ctx.p1DataIndex] && eq[ctx.p1DataIndex].segment === 'OOS') ? '#10b981' : '#f59e0b' },
+                segment: { borderColor: (ctx) => (eq[ctx.p1DataIndex] && eq[ctx.p1DataIndex].segment === 'OOS') ? '#10b981' : isColor },
               }],
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } }, scales: { x: { ticks: { color: tickColor, maxTicksLimit: 8 }, grid: { display: false } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } },
@@ -1862,6 +2106,27 @@ const ALL_CATEGORIES = [
 
       // Header controls
       document.getElementById('periodSelect').addEventListener('change', (e) => { state.period = e.target.value; renderAll(); });
+
+      // Multi-pair Auto-Bot Backtest switcher & Audit Log symbol filter
+      const btTabsEl = document.getElementById('btSymbolTabs');
+      if (btTabsEl) {
+        btTabsEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-bt-sym]');
+          if (!btn) return;
+          state.btSelectedSymbol = btn.getAttribute('data-bt-sym') || '';
+          renderAutobotSection(state.data.botStatus || null, state.data.botDecisions || [], state.data.backtestReport || null);
+          renderActiveTabCharts();
+        });
+      }
+      const decFilterEl = document.getElementById('botDecFilterBtns');
+      if (decFilterEl) {
+        decFilterEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-dec-sym]');
+          if (!btn) return;
+          state.botDecSymbolFilter = btn.getAttribute('data-dec-sym') || 'ALL';
+          renderBotDecisionsTable(state.data.botDecisions || []);
+        });
+      }
       document.getElementById('refreshBtn').addEventListener('click', () => {
         if (state.apiUrl && state.secret && state.mode !== 'demo') fetchLiveData();
         else if (state.apiUrl && state.secret && safeGetStorage('flower_force_demo') !== '1') fetchLiveData();

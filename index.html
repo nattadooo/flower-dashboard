@@ -107,7 +107,7 @@
         </button>
         <button data-tab="autobot" type="button" class="tab-btn flex items-center gap-1.5 rounded-xl bg-slate-900/90 px-4 py-2 text-sm font-semibold text-slate-300 transition hover:bg-slate-800">
           <i data-lucide="bot" class="h-4 w-4"></i>
-          <span>XAU Auto-Bot</span>
+          <span>Auto-Bot</span>
         </button>
       </nav>
     </div>
@@ -539,7 +539,7 @@
       </div>
     </section>
 
-    <!-- TAB 5: XAU AUTO-BOT -->
+    <!-- TAB 5: MULTI-PAIR AUTO-BOT (XAUUSDc + EURUSDc) -->
     <section id="tab-autobot" class="hidden space-y-4 sm:space-y-5">
       <div class="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border-amber-500/25 bg-gradient-to-r from-slate-900 via-slate-900/95 to-amber-950/30 p-4">
         <div class="flex items-center gap-3">
@@ -548,7 +548,7 @@
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-sm font-bold text-white sm:text-base">XAUUSD Auto-Trader (Exness MT5)</h2>
+              <h2 class="text-sm font-bold text-white sm:text-base">Multi-Pair Auto-Trader (XAUUSDc + EURUSDc)</h2>
               <span id="botLiveBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-300">OFFLINE</span>
               <span id="botModeBadge" class="rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-300">DEMO</span>
             </div>
@@ -600,9 +600,9 @@
           </div>
         </div>
         <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">ราคา XAUUSD / Spread</p>
+          <p class="text-xs text-slate-400">ราคาหลัก / ออเดอร์รวม</p>
           <p id="botPrice" class="mt-1.5 text-lg font-bold text-amber-300 sm:text-xl">--</p>
-          <p id="botPosSpreadSub" class="mt-1 text-xs text-slate-400">ถือ 0/2 ไม้ • Spread --</p>
+          <p id="botPosSpreadSub" class="mt-1 text-xs text-slate-400">ถือ 0/6 ไม้ • Spread --</p>
         </div>
         <div class="glass-card rounded-2xl p-4">
           <p class="text-xs text-slate-400">กลยุทธ์ &amp; Confluence Score</p>
@@ -610,6 +610,9 @@
           <p id="botStratSub" class="mt-1 text-xs text-slate-400">Strategy: --</p>
         </div>
       </div>
+
+      <!-- Multi-Pair Live Monitor (XAUUSDc + EURUSDc) -->
+      <div id="botSymbolCards" class="grid grid-cols-1 gap-3 md:grid-cols-2"></div>
 
       <!-- Bot Open Positions -->
       <div id="botOpenPositionsCard" class="glass-card overflow-hidden rounded-2xl">
@@ -657,7 +660,7 @@
 
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-white">Economic News Radar (USD / Gold)</h3>
+            <h3 class="text-sm font-semibold text-white">Economic News Radar (USD &amp; EUR)</h3>
             <span id="botNewsBadge" class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">CLEAR</span>
           </div>
           <div id="botNewsList" class="divide-y divide-slate-800/70 text-xs"></div>
@@ -683,7 +686,10 @@
             <h3 class="text-sm font-semibold text-white">ผล Backtest &amp; Walk-Forward (ข้อมูลจริง Exness MT5)</h3>
             <p id="btMetaText" class="text-xs text-slate-400">ยังไม่มีรายงาน Backtest</p>
           </div>
-          <span id="btBestStratBadge" class="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-300">Best: --</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="btSymbolTabs" class="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/70 p-0.5 text-xs"></div>
+            <span id="btBestStratBadge" class="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-300">Best: --</span>
+          </div>
         </div>
 
         <div class="relative h-64">
@@ -692,7 +698,7 @@
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div class="overflow-x-auto rounded-xl border border-slate-800">
-            <div class="bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">เปรียบเทียบกลยุทธ์ (Baseline Risk 2%)</div>
+            <div id="btStratTitle" class="bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">เปรียบเทียบกลยุทธ์</div>
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-950/60 text-[11px] uppercase text-slate-400">
                 <tr>
@@ -701,6 +707,7 @@
                   <th class="px-2 py-2 text-right">WR%</th>
                   <th class="px-2 py-2 text-right">PF</th>
                   <th class="px-2 py-2 text-right">OOS PF</th>
+                  <th class="px-2 py-2 text-right">ถือเฉลี่ย</th>
                   <th class="px-3 py-2 text-right">MaxDD</th>
                 </tr>
               </thead>
@@ -709,7 +716,7 @@
           </div>
 
           <div class="overflow-x-auto rounded-xl border border-slate-800">
-            <div class="bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">เทียบความเสี่ยง Risk 1% / 1.5% / 2% / 3%</div>
+            <div id="btRiskTitle" class="bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">เทียบความเสี่ยงต่อไม้ (RiskPerTrade)</div>
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-950/60 text-[11px] uppercase text-slate-400">
                 <tr>
@@ -725,20 +732,29 @@
           </div>
         </div>
         <div id="btQuantStrip" class="hidden grid grid-cols-2 gap-2.5 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs sm:grid-cols-4"></div>
+        <div id="btPortfolioStrip" class="hidden grid grid-cols-2 gap-2.5 rounded-xl border border-sky-500/25 bg-sky-950/20 p-3 text-xs sm:grid-cols-4"></div>
         <p id="btRiskNote" class="text-xs text-amber-300/90"></p>
       </div>
 
       <!-- Recent Bot Decisions -->
       <div class="glass-card overflow-hidden rounded-2xl">
-        <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-          <h3 class="text-sm font-semibold text-white">Audit Log การวิเคราะห์และตัดสินใจล่าสุด</h3>
-          <span id="botDecCount" class="text-xs text-slate-400">0 รายการ</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-semibold text-white">Audit Log การวิเคราะห์และตัดสินใจล่าสุด</h3>
+            <span id="botDecCount" class="text-xs text-slate-400">0 รายการ</span>
+          </div>
+          <div id="botDecFilterBtns" class="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/70 p-0.5 text-[11px]">
+            <button type="button" data-dec-sym="ALL" class="rounded-lg bg-sky-500/20 px-2.5 py-1 font-semibold text-sky-300">ทั้งหมด</button>
+            <button type="button" data-dec-sym="XAU" class="rounded-lg px-2.5 py-1 font-semibold text-slate-400 hover:text-white">XAUUSDc</button>
+            <button type="button" data-dec-sym="EUR" class="rounded-lg px-2.5 py-1 font-semibold text-slate-400 hover:text-white">EURUSDc</button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-900/90 text-[11px] uppercase text-slate-400">
               <tr>
                 <th class="px-3 py-2.5">เวลา</th>
+                <th class="px-2 py-2.5">คู่เงิน</th>
                 <th class="px-2 py-2.5 text-right">ราคา</th>
                 <th class="px-2 py-2.5">กลยุทธ์</th>
                 <th class="px-2 py-2.5 text-center">Score</th>
