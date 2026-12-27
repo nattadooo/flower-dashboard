@@ -63,6 +63,7 @@
   // Particles + click sparks
   let particles = [];
   const sparks = [];
+  let lastCanvasWidth = 0;
 
   /* ------------------------------------------------------------------------
      Theme Management
@@ -107,6 +108,7 @@
   }
 
   function ensureCursorElements() {
+    if (!isFinePointer()) return;
     if (document.getElementById('cyber-cursor-dot')) {
       dotEl = document.getElementById('cyber-cursor-dot');
       ringEl = document.getElementById('cyber-cursor-ring');
@@ -281,7 +283,8 @@
   function seedParticles() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const count = w < 768 ? 18 : 38;
+    lastCanvasWidth = w;
+    const count = w < 768 ? 14 : 38;
     particles = [];
     for (let i = 0; i < count; i++) {
       particles.push({
@@ -485,15 +488,17 @@
       releaseMagnetic();
     });
 
-    // Resize handler (debounced)
+    // Resize handler (debounced; ignore iOS Safari toolbar height-only resizes so particles never jump on scroll)
     let resizeTimer = null;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
+        const widthChanged = Math.abs(window.innerWidth - lastCanvasWidth) > 20;
         resizeCanvas();
-        seedParticles();
+        if (widthChanged) seedParticles();
+        if (isFinePointer()) ensureCursorElements();
         applyCursorEnabledState();
-      }, 150);
+      }, 180);
     }, { passive: true });
 
     // Trigger staggered entrance animation when user switches tabs
