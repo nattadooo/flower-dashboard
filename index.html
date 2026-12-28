@@ -159,32 +159,28 @@
       </div>
     </section>
 
-    <!-- TAB 1: OVERVIEW (TODAY COMMAND HUB) -->
-    <section id="tab-overview" class="space-y-4 sm:space-y-5">
-      <!-- Inline Ask Flower Command Bar -->
-      <div class="glass-card rounded-2xl border-indigo-500/30 bg-gradient-to-r from-slate-900/95 via-indigo-950/35 to-sky-950/40 p-3.5 sm:p-4">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <div class="flex items-center gap-2">
-            <i data-lucide="message-square-sparkles" class="h-4 w-4 text-sky-300"></i>
-            <span class="text-xs font-semibold text-white sm:text-sm">สั่งงาน Flower (0 LINE Push)</span>
-          </div>
-          <span class="text-[10px] text-slate-400">ตอบทันทีบนเว็บ • ไม่เปลืองโควตา LINE</span>
-        </div>
+    <!-- TAB 1: OVERVIEW (CONCISE ALL-TOPIC COMMAND HUB) -->
+    <section id="tab-overview" class="space-y-3.5 sm:space-y-4">
+      <!-- Compact Ask Flower Command Bar -->
+      <div class="glass-card rounded-2xl border-indigo-500/30 bg-gradient-to-r from-slate-900/95 via-indigo-950/35 to-sky-950/40 p-3 sm:p-3.5">
         <form id="askFlowerForm" class="flex gap-2">
-          <input id="askFlowerInput" type="text" placeholder="เช่น &quot;กาแฟ 65 บาท&quot;, &quot;พรุ่งนี้ประชุม 10 โมง&quot;, &quot;สรุปงานค้าง&quot;..." class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950/90 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:text-sm" />
+          <div class="relative min-w-0 flex-1">
+            <i data-lucide="message-square-sparkles" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-sky-300"></i>
+            <input id="askFlowerInput" type="text" placeholder="สั่งงาน Flower (0 LINE Push) เช่น &quot;กาแฟ 65 บาท&quot;, &quot;พรุ่งนี้ประชุม 10 โมง&quot;..." class="w-full rounded-xl border border-slate-700 bg-slate-950/90 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:text-sm" />
+          </div>
           <button id="askFlowerBtn" type="submit" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-3.5 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50 sm:px-4 sm:text-sm">
             <i id="askFlowerIcon" data-lucide="send" class="h-3.5 w-3.5 sm:h-4 sm:w-4"></i>
             <span>ส่ง</span>
           </button>
         </form>
-        <div class="mt-2 flex flex-wrap gap-1.5">
-          <button type="button" data-ask-chip="สรุปภาพรวมวันนี้" class="rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-sky-500/50 hover:text-white">✨ สรุปวันนี้</button>
-          <button type="button" data-ask-chip="วันนี้มีนัดอะไรบ้าง" class="rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-sky-500/50 hover:text-white">📅 คิววันนี้</button>
-          <button type="button" data-ask-chip="สรุปงานค้างทั้งหมด" class="rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-sky-500/50 hover:text-white">✅ งานค้าง</button>
-          <button type="button" data-ask-chip="สรุปรายจ่ายเดือนนี้" class="rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-sky-500/50 hover:text-white">💸 รายจ่ายเดือนนี้</button>
+        <div class="mt-2 flex flex-wrap items-center gap-1.5">
+          <button type="button" data-ask-chip="สรุปภาพรวมวันนี้" class="rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 py-0.5 text-[11px] text-slate-300 transition hover:border-sky-500/50 hover:text-white">✨ สรุปวันนี้</button>
+          <button type="button" data-ask-chip="วันนี้มีนัดอะไรบ้าง" class="rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 py-0.5 text-[11px] text-slate-300 transition hover:border-sky-500/50 hover:text-white">📅 คิววันนี้</button>
+          <button type="button" data-ask-chip="สรุปรายจ่ายเดือนนี้" class="rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 py-0.5 text-[11px] text-slate-300 transition hover:border-sky-500/50 hover:text-white">💸 รายจ่ายเดือนนี้</button>
+          <button type="button" data-ask-chip="สถานะบอททองตอนนี้" class="rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 py-0.5 text-[11px] text-slate-300 transition hover:border-sky-500/50 hover:text-white">🤖 สถานะบอท</button>
         </div>
-        <div id="askFlowerReplyBox" class="mt-3 hidden rounded-xl border border-sky-500/25 bg-slate-950/75 p-3 text-xs leading-relaxed text-slate-200">
-          <div class="flex items-center justify-between gap-2 mb-1">
+        <div id="askFlowerReplyBox" class="mt-2.5 hidden rounded-xl border border-sky-500/25 bg-slate-950/75 p-3 text-xs leading-relaxed text-slate-200">
+          <div class="mb-1 flex items-center justify-between gap-2">
             <span class="font-semibold text-sky-300">Flower ตอบกลับ</span>
             <button id="askFlowerCloseBtn" type="button" class="text-[11px] text-slate-400 hover:text-white">ปิด</button>
           </div>
@@ -192,104 +188,172 @@
         </div>
       </div>
 
-      <!-- Sync Health Strip -->
-      <div id="syncHealthStrip" class="grid grid-cols-2 gap-2"></div>
+      <!-- Sync Health Strip (4 Active Services in 1 Row) -->
+      <div id="syncHealthStrip" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
 
-      <!-- KPI Strip (Grouped clearly with time-window tags) -->
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div class="glass-card rounded-2xl p-3.5 sm:p-4">
-          <div class="flex items-center justify-between text-[11px] text-slate-400 sm:text-xs">
-            <span>การนอนเฉลี่ย <span id="kpiPeriodTag1" class="text-slate-500"></span></span>
-            <i data-lucide="moon" class="h-4 w-4 text-indigo-400"></i>
-          </div>
-          <p id="kpiSleep" class="mt-1.5 text-xl font-bold text-white sm:mt-2 sm:text-2xl">--</p>
-          <p id="kpiSleepSub" class="mt-1 text-[11px] text-slate-400 sm:text-xs">จาก Garmin LifeLog</p>
-        </div>
-
-        <div class="glass-card rounded-2xl p-3.5 sm:p-4">
-          <div class="flex items-center justify-between text-[11px] text-slate-400 sm:text-xs">
-            <span>ชีพจร / Body Battery</span>
-            <i data-lucide="activity" class="h-4 w-4 text-teal-400"></i>
-          </div>
-          <p id="kpiHrBb" class="mt-1.5 text-xl font-bold text-white sm:mt-2 sm:text-2xl">--</p>
-          <p id="kpiHrBbSub" class="mt-1 text-[11px] text-slate-400 sm:text-xs">เฉลี่ยช่วงที่เลือก</p>
-        </div>
-
-        <div class="glass-card rounded-2xl p-3.5 sm:p-4">
-          <div class="flex items-center justify-between text-[11px] text-slate-400 sm:text-xs">
-            <span id="kpiExpenseLabel">รายจ่ายเดือนนี้</span>
-            <i data-lucide="arrow-up-right" class="h-4 w-4 text-rose-400"></i>
-          </div>
-          <p id="kpiExpense" class="mt-1.5 text-xl font-bold text-rose-400 sm:mt-2 sm:text-2xl">--</p>
-          <p id="kpiExpenseSub" class="mt-1 text-[11px] text-slate-400 sm:text-xs">0 รายการ</p>
-        </div>
-
-        <div class="glass-card rounded-2xl p-3.5 sm:p-4">
-          <div class="flex items-center justify-between text-[11px] text-slate-400 sm:text-xs">
-            <span id="kpiNetLabel">คงเหลือ TTB (ทั้งหมด)</span>
-            <i data-lucide="piggy-bank" class="h-4 w-4 text-emerald-400"></i>
-          </div>
-          <p id="kpiNet" class="mt-1.5 text-xl font-bold text-emerald-400 sm:mt-2 sm:text-2xl">--</p>
-          <p id="kpiIncomeSub" class="mt-1 text-[11px] text-slate-400 sm:text-xs">รายรับเดือนนี้ --</p>
-        </div>
-      </div>
-
-      <!-- Today Hub: Calendar + Open Tasks -->
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div class="glass-card overflow-hidden rounded-2xl">
-          <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-            <div class="flex items-center gap-2">
-              <i data-lucide="calendar-days" class="h-4 w-4 text-sky-400"></i>
-              <h2 class="text-sm font-semibold text-white">คิววันนี้ / พรุ่งนี้</h2>
+      <!-- 4-Pillar Concise Executive Overview (All Active Topics) -->
+      <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+        <!-- Pillar 1: Garmin Health -->
+        <div class="glass-card flex flex-col justify-between rounded-2xl border-teal-500/20 p-3.5 sm:p-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-500/15 text-teal-300"><i data-lucide="heart-pulse" class="h-4 w-4"></i></span>
+                <div>
+                  <h2 class="text-sm font-bold text-white">สุขภาพ Garmin</h2>
+                  <p class="text-[10px] text-slate-400">ช่วง <span id="kpiPeriodTag1">(30 วัน)</span></p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="ovReadinessPill" class="rounded-full bg-teal-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-teal-300">Readiness --</span>
+                <button type="button" data-jump-tab="health" class="rounded-lg bg-slate-800/90 px-2 py-1 text-[11px] font-medium text-slate-300 hover:bg-slate-700 hover:text-white">ดูเพิ่ม</button>
+              </div>
             </div>
-            <button type="button" data-open-quick="event" class="inline-flex items-center gap-1 rounded-lg bg-slate-800/90 px-2.5 py-1 text-[11px] font-medium text-sky-300 hover:bg-slate-700 hover:text-white">
-              <i data-lucide="plus" class="h-3 w-3"></i>เพิ่มนัด
-            </button>
-          </div>
-          <div id="ovCalendarList" class="divide-y divide-slate-800/70 p-3 text-xs sm:text-sm"></div>
-        </div>
-
-        <div class="glass-card overflow-hidden rounded-2xl">
-          <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-            <div class="flex items-center gap-2">
-              <i data-lucide="check-square" class="h-4 w-4 text-emerald-400"></i>
-              <h2 class="text-sm font-semibold text-white">งานที่ต้องทำ (Tasks)</h2>
-              <span id="ovTasksCount" class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">0</span>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl border border-slate-800/90 bg-slate-950/60 px-2 py-2">
+                <p class="text-[10px] text-slate-400">นอนเฉลี่ย</p>
+                <p id="kpiSleep" class="mt-0.5 text-sm font-bold text-indigo-300 sm:text-base">--</p>
+                <p id="kpiSleepSub" class="truncate text-[10px] text-slate-500">--</p>
+              </div>
+              <div class="rounded-xl border border-slate-800/90 bg-slate-950/60 px-2 py-2">
+                <p class="text-[10px] text-slate-400">RHR / HRV</p>
+                <p id="kpiHrBb" class="mt-0.5 text-sm font-bold text-rose-300 sm:text-base">--</p>
+                <p id="ovHrvSub" class="truncate text-[10px] text-slate-500">HRV --</p>
+              </div>
+              <div class="rounded-xl border border-slate-800/90 bg-slate-950/60 px-2 py-2">
+                <p class="text-[10px] text-slate-400">Body Battery</p>
+                <p id="ovBbVal" class="mt-0.5 text-sm font-bold text-teal-300 sm:text-base">--</p>
+                <p id="ovStepsSub" class="truncate text-[10px] text-slate-500">-- ก้าว/วัน</p>
+              </div>
             </div>
           </div>
-          <form id="inlineTaskForm" class="flex gap-2 border-b border-slate-800/70 px-3 py-2.5">
-            <input id="inlineTaskInput" type="text" placeholder="เพิ่มงานใหม่แบบด่วน..." class="min-w-0 flex-1 rounded-lg border border-slate-700/80 bg-slate-950 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none" />
-            <button type="submit" class="shrink-0 rounded-lg bg-emerald-500/90 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400">เพิ่ม</button>
-          </form>
-          <div id="ovTasksList" class="divide-y divide-slate-800/70 p-3 text-xs sm:text-sm max-h-72 overflow-y-auto"></div>
+          <div class="mt-3 border-t border-slate-800/80 pt-2.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-400">WHO Fitness (7 วัน)</span>
+              <span id="ovWhoText" class="font-semibold text-teal-300">0 / 150 น.</span>
+            </div>
+            <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="ovWhoBar" class="h-full rounded-full bg-gradient-to-r from-teal-400 to-emerald-400 transition-all" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pillar 2: Finance TTB + Recurring/Budgets -->
+        <div class="glass-card flex flex-col justify-between rounded-2xl border-sky-500/20 p-3.5 sm:p-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 text-sky-300"><i data-lucide="wallet" class="h-4 w-4"></i></span>
+                <div>
+                  <h2 class="text-sm font-bold text-white">การเงิน TTB</h2>
+                  <p id="kpiExpenseLabel" class="text-[10px] text-slate-400">รายจ่ายเดือนนี้</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="ovFinNetBadge" class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">สุทธิ --</span>
+                <button id="ovGoFinanceBtn" type="button" data-jump-tab="finance" class="rounded-lg bg-slate-800/90 px-2 py-1 text-[11px] font-medium text-slate-300 hover:bg-slate-700 hover:text-white">ดูเพิ่ม</button>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 rounded-xl border border-slate-800/90 bg-slate-950/60 px-3 py-2">
+              <div>
+                <p id="kpiNetLabel" class="text-[10px] text-slate-400">คงเหลือ TTB ล่าสุด</p>
+                <p id="kpiNet" class="text-lg font-bold text-emerald-400 sm:text-xl">--</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] text-slate-400">รายจ่ายเดือนนี้</p>
+                <p id="kpiExpense" class="text-base font-bold text-rose-400 sm:text-lg">--</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="rounded-lg bg-slate-900/70 px-2.5 py-1.5">
+                <span class="text-slate-400">รายรับ: </span>
+                <strong id="kpiIncomeSub" class="text-emerald-300">--</strong>
+              </div>
+              <div class="rounded-lg bg-slate-900/70 px-2.5 py-1.5 truncate">
+                <span class="text-slate-400">สูงสุด: </span>
+                <strong id="kpiExpenseSub" class="text-amber-300">--</strong>
+              </div>
+            </div>
+          </div>
+          <div id="ovBudgetsBox" class="mt-3 border-t border-slate-800/80 pt-2.5 text-[11px]"></div>
+        </div>
+
+        <!-- Pillar 3: Auto-Bot (XAUUSDc + EURUSDc) -->
+        <div class="glass-card flex flex-col justify-between rounded-2xl border-amber-500/20 p-3.5 sm:p-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300"><i data-lucide="bot" class="h-4 w-4"></i></span>
+                <div>
+                  <h2 class="text-sm font-bold text-white">Auto-Bot (XAU + EUR)</h2>
+                  <p id="ovBotSub" class="text-[10px] text-slate-400">รอซิงก์จาก Exness MT5</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="ovBotBadge" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-slate-300">OFFLINE</span>
+                <button type="button" data-jump-tab="autobot" class="rounded-lg bg-slate-800/90 px-2 py-1 text-[11px] font-medium text-slate-300 hover:bg-slate-700 hover:text-white">ดูเพิ่ม</button>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 rounded-xl border border-slate-800/90 bg-slate-950/60 px-3 py-2">
+              <div>
+                <p class="text-[10px] text-slate-400">Balance / Equity</p>
+                <p id="ovBotBalance" class="text-lg font-bold text-white sm:text-xl">--</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] text-slate-400">Daily PnL</p>
+                <p id="ovBotDaily" class="text-base font-bold text-emerald-400 sm:text-lg">--</p>
+              </div>
+            </div>
+            <div id="ovBotPairs" class="grid grid-cols-2 gap-2 text-[11px]"></div>
+          </div>
+          <div id="ovBotFooter" class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2.5 text-[11px] text-slate-400"></div>
+        </div>
+
+        <!-- Pillar 4: Calendar + Tasks + Active Schedules -->
+        <div class="glass-card flex flex-col justify-between overflow-hidden rounded-2xl border-indigo-500/20">
+          <div class="grid flex-1 grid-cols-1 divide-y divide-slate-800/80 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+            <!-- Today/Tomorrow Calendar -->
+            <div class="flex flex-col">
+              <div class="flex items-center justify-between border-b border-slate-800/80 px-3.5 py-2.5">
+                <div class="flex items-center gap-1.5">
+                  <i data-lucide="calendar-days" class="h-3.5 w-3.5 text-sky-400"></i>
+                  <h2 class="text-xs font-bold text-white">คิววันนี้ / พรุ่งนี้</h2>
+                </div>
+                <button type="button" data-open-quick="event" class="inline-flex items-center gap-0.5 rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-medium text-sky-300 hover:bg-slate-700 hover:text-white">
+                  <i data-lucide="plus" class="h-3 w-3"></i>นัด
+                </button>
+              </div>
+              <div id="ovCalendarList" class="divide-y divide-slate-800/60 p-2.5 text-xs max-h-48 overflow-y-auto"></div>
+            </div>
+
+            <!-- Tasks -->
+            <div class="flex flex-col">
+              <div class="flex items-center justify-between border-b border-slate-800/80 px-3.5 py-2.5">
+                <div class="flex items-center gap-1.5">
+                  <i data-lucide="check-square" class="h-3.5 w-3.5 text-emerald-400"></i>
+                  <h2 class="text-xs font-bold text-white">งานที่ต้องทำ</h2>
+                  <span id="ovTasksCount" class="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">0</span>
+                </div>
+              </div>
+              <form id="inlineTaskForm" class="flex gap-1.5 border-b border-slate-800/60 px-2.5 py-2">
+                <input id="inlineTaskInput" type="text" placeholder="เพิ่มงานด่วน..." class="min-w-0 flex-1 rounded-lg border border-slate-700/80 bg-slate-950 px-2 py-1 text-[11px] text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none" />
+                <button type="submit" class="shrink-0 rounded-lg bg-emerald-500/90 px-2.5 py-1 text-[11px] font-semibold text-slate-950 hover:bg-emerald-400">เพิ่ม</button>
+              </form>
+              <div id="ovTasksList" class="divide-y divide-slate-800/60 p-2.5 text-xs max-h-40 overflow-y-auto"></div>
+            </div>
+          </div>
+          <div id="ovSchedulesStrip" class="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-800/80 bg-slate-950/50 px-3.5 py-2 text-[11px] text-slate-400"></div>
         </div>
       </div>
 
-      <!-- Budget Snapshot Card -->
-      <div class="glass-card rounded-2xl p-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <i data-lucide="gauge" class="h-4 w-4 text-amber-400"></i>
-            <h2 class="text-sm font-semibold text-white">งบประมาณเดือนนี้ (Budgets)</h2>
-          </div>
-          <button id="ovGoFinanceBtn" type="button" class="inline-flex items-center gap-1 rounded-lg bg-slate-800/90 px-2.5 py-1 text-[11px] font-medium text-sky-300 hover:bg-slate-700 hover:text-white">
-            <span>จัดการงบ</span>
-            <i data-lucide="arrow-right" class="h-3 w-3"></i>
-          </button>
+      <!-- Compact Health Trend Chart -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-4">
+        <div class="mb-2 flex items-center justify-between">
+          <h2 class="text-xs font-semibold text-white sm:text-sm">แนวโน้มการนอน &amp; Body Battery</h2>
+          <span class="text-[11px] text-slate-400">ชม. / คะแนน</span>
         </div>
-        <div id="ovBudgetsBox" class="space-y-2.5 text-xs"></div>
-      </div>
-
-      <!-- Overview Chart (Full-Width Health Trend) -->
-      <div class="grid grid-cols-1 gap-4">
-        <div class="glass-card rounded-2xl p-4">
-          <div class="mb-3 flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-white">แนวโน้มการนอน &amp; Body Battery</h2>
-            <span class="text-xs text-slate-400">ชม. / คะแนน</span>
-          </div>
-          <div class="relative h-64 sm:h-72">
-            <canvas id="overviewHealthChart"></canvas>
-          </div>
+        <div class="relative h-48 sm:h-56">
+          <canvas id="overviewHealthChart"></canvas>
         </div>
       </div>
     </section>
@@ -550,7 +614,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="text-sm font-bold text-white sm:text-base">Multi-Pair Auto-Trader (XAUUSDc + EURUSDc)</h2>
               <span id="botLiveBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-300">OFFLINE</span>
-              <span id="botModeBadge" class="rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-300">DEMO</span>
+              <span id="botModeBadge" class="rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-300">-</span>
             </div>
             <p id="botHeartbeatText" class="mt-1 text-xs text-slate-400">รอบทำงาน: 16:00–02:30 เปิดไม้ | 02:30–05:30 ดูแลไม้ | 06:11 สรุปผ่าน Morning Carousel</p>
           </div>
@@ -734,6 +798,32 @@
         <div id="btQuantStrip" class="hidden grid grid-cols-2 gap-2.5 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs sm:grid-cols-4"></div>
         <div id="btPortfolioStrip" class="hidden grid grid-cols-2 gap-2.5 rounded-xl border border-sky-500/25 bg-sky-950/20 p-3 text-xs sm:grid-cols-4"></div>
         <p id="btRiskNote" class="text-xs text-amber-300/90"></p>
+      </div>
+
+      <!-- Auto-Bot Closed Trade History (TradeJournal) -->
+      <div class="glass-card overflow-hidden rounded-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-semibold text-white">ประวัติปิดออเดอร์ Auto-Bot (TradeJournal)</h3>
+            <span id="botClosedCount" class="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300">0 ไม้</span>
+          </div>
+          <span id="botClosedSummary" class="text-xs font-semibold text-slate-300">สุทธิ $0.00</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/90 text-[11px] uppercase text-slate-400">
+              <tr>
+                <th class="px-3 py-2.5">วันที่</th>
+                <th class="px-2 py-2.5">คู่เงิน</th>
+                <th class="px-2 py-2.5 text-center">ฝั่ง / Lot</th>
+                <th class="px-2 py-2.5 text-right">กำไร/ขาดทุน</th>
+                <th class="px-2 py-2.5 text-center">ผล</th>
+                <th class="px-3 py-2.5">รายละเอียด</th>
+              </tr>
+            </thead>
+            <tbody id="botClosedTradesBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Recent Bot Decisions -->

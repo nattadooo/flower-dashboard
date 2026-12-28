@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flower-dashboard-v10';
+const CACHE_NAME = 'flower-dashboard-v11';
 const SHELL_ASSETS = [
   './',
   './index.html',

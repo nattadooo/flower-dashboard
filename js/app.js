@@ -24,35 +24,35 @@ const ALL_CATEGORIES = [
     };
 
     const DEMO_DATA = {
-      updatedAt: '2026-12-25 14:00 (ตัวอย่าง)',
-      linePushQuota: { used: 38, limit: 200 },
+      updatedAt: '2026-12-28 17:00 (ตัวอย่าง)',
+      linePushQuota: { used: 7, limit: 200 },
       syncHealth: {
-        garmin_last_sync: '2026-12-25 06:02:00',
-        bot_last_heartbeat: '2026-12-25 13:58:00',
-        premarket_last_run: '2026-12-24 13:31:00',
-        monitor_last_run: '2026-12-25 13:47:00',
+        garmin_last_sync: '2026-12-28 06:02:00',
+        bot_last_heartbeat: '2026-12-28 16:58:00',
+        last_backup_at: '2026-12-27 19:35:00',
+        gemini_last_model: 'gemini-3.5-flash-lite',
       },
       calendarToday: [
-        { id: 'ev1', title: '🚨 [สำคัญมาก] ประชุมสรุปงบประจำไตรมาส', start: '2026-12-25T10:00:00+07:00', end: '2026-12-25T11:30:00+07:00', allDay: false, category: 'work', color: 'BLUE', priority: 'high' },
-        { id: 'ev2', title: 'ตีกอล์ฟเย็นกับเพื่อน', start: '2026-12-25T17:00:00+07:00', end: '2026-12-25T19:00:00+07:00', allDay: false, category: 'personal', color: 'MAUVE', priority: 'normal' },
-        { id: 'ev2', title: 'ออกกำลังกาย / เดินเร็ว 30 นาที', start: '2026-12-25T18:00:00+07:00', end: '2026-12-25T18:45:00+07:00', allDay: false, category: 'personal', color: 'GREEN' },
-        { id: 'ev3', title: 'ตีกอล์ฟช่วงเช้า', start: '2026-12-26T07:30:00+07:00', end: '2026-12-26T10:30:00+07:00', allDay: false, category: 'personal', color: 'GREEN' },
+        { id: 'ev1', title: '🚨 [สำคัญมาก] ประชุมสรุปงบประจำไตรมาส', start: '2026-12-28T10:00:00+07:00', end: '2026-12-28T11:30:00+07:00', allDay: false, category: 'work', color: 'BLUE', priority: 'high' },
+        { id: 'ev2', title: 'ตีกอล์ฟเย็นกับเพื่อน', start: '2026-12-28T17:00:00+07:00', end: '2026-12-28T19:00:00+07:00', allDay: false, category: 'personal', color: 'MAUVE', priority: 'normal' },
       ],
       tasks: [
-        { task_id: 'TK001', title: 'ตรวจสลิปบัตรเครดิตเดือนนี้', due_date: '2026-12-25', due_time: '20:00', priority: 'High', category: 'finance', status: 'Open', notes: '' },
-        { task_id: 'TK002', title: 'รีวิว Trade Journal สัปดาห์ที่ผ่านมา', due_date: '2026-12-26', due_time: '19:00', priority: 'Medium', category: 'trade', status: 'Open', notes: '' },
-        { task_id: 'TK003', title: 'ซื้อกาแฟดริปเข้าบ้าน', due_date: '2026-12-27', due_time: '', priority: 'Low', category: 'personal', status: 'Open', notes: '' },
+        { task_id: 'TK001', title: 'ตรวจสลิปบัตรเครดิตเดือนนี้', due_date: '2026-12-29', due_time: '20:00', priority: 'High', category: 'finance', status: 'Open', notes: '' },
+        { task_id: 'TK002', title: 'รีวิวผล Auto-Bot รายสัปดาห์', due_date: '2026-12-30', due_time: '19:00', priority: 'Medium', category: 'trade', status: 'Open', notes: '' },
+      ],
+      schedules: [
+        { schedule_id: 'SCH_MORNING', name: 'Morning Brief รวม', frequency: 'daily', day: '*', time_hhmm: '06:11', enabled: true },
+        { schedule_id: 'SCH_WEEKLY_HEALTH', name: 'Weekly Chief-of-Staff Review', frequency: 'weekly', day: 'SUN', time_hhmm: '19:30', enabled: true },
+      ],
+      recurringBills: [
+        { bill_id: 'BILL_1', name: 'ค่าอินเทอร์เน็ตบ้าน', category: 'ที่พัก', amount: 699, due_day: 25, payment_method: 'โอนเงิน', enabled: true },
+        { bill_id: 'BILL_2', name: 'ให้ครอบครัว', category: 'ครอบครัว', amount: 2000, due_day: 30, payment_method: 'โอนเงิน', enabled: true },
       ],
       budgets: {
         month: '2026-12',
-        total_limit: 12000,
+        total_limit: 0,
         total_spent: 2990,
-        items: [
-          { category: 'อาหาร', monthly_limit: 5000, spent: 650, pct: 13 },
-          { category: 'เดินทาง', monthly_limit: 2500, spent: 500, pct: 20 },
-          { category: 'ของใช้', monthly_limit: 2000, spent: 640, pct: 32 },
-          { category: 'อื่นๆ', monthly_limit: 1500, spent: 1200, pct: 80 },
-        ],
+        items: [],
       },
       lifeLogs: [
         { date: '2026-12-15', sleep_hours: 5.5, resting_hr: 61, body_battery: 52, sleep_score: 61, steps: 6100, exercise: '', mood: 'เหนื่อยล้า', notes: 'เข้าเวรดึก', hrv_ms: 46, hrv_status: 'UNBALANCED', stress_avg: 48, deep_min: 45, rem_min: 64, bb_lowest: 14, intensity_min: 0 },
@@ -79,26 +79,16 @@ const ALL_CATEGORIES = [
         { row_number: 10, date: '2026-12-19', type: 'รายจ่าย', category: 'เดินทาง', item: 'เติมน้ำมัน', amount: 500, payment: 'บัตรเครดิต', note: '' },
       ],
       trades: [
-        { row_number: 2, date: '2026-12-15', pair: 'XAUUSDc', side: 'Sell', lot: 0.01, pnl_usd: -0.22, outcome: 'Loss', setup: 'สวนเทรนด์ก่อนข่าว USD', notes: 'นอนน้อย', is_cent: true, currency: 'USC' },
-        { row_number: 3, date: '2026-12-16', pair: 'EURUSDc', side: 'Buy', lot: 0.02, pnl_usd: 0.64, outcome: 'Win', setup: 'เบรกแนวต้านกรอบลอนดอน', notes: '', is_cent: true, currency: 'USC' },
-        { row_number: 4, date: '2026-12-17', pair: 'USDJPY', side: 'Sell', lot: 0.05, pnl_usd: 28.00, outcome: 'Win', setup: 'RSI Overbought ชนแนวต้าน D1', notes: '', is_cent: false, currency: 'USD' },
-        { row_number: 5, date: '2026-12-18', pair: 'XAUUSD', side: 'Buy', lot: 0.05, pnl_usd: -18.00, outcome: 'Loss', setup: 'เข้าไวก่อนแท่งคอนเฟิร์มปิด', notes: '', is_cent: false, currency: 'USD' },
-        { row_number: 6, date: '2026-12-19', pair: 'XAUUSD', side: 'Buy', lot: 0.05, pnl_usd: 54.00, outcome: 'Win', setup: 'ตามเทรนด์ขาขึ้น H1', notes: '', is_cent: false, currency: 'USD' },
+        { row_number: 2, date: '2026-12-25', pair: 'XAUUSD', side: 'Buy', lot: 0.01, pnl_usd: -0.19, outcome: 'Loss', setup: '[AutoBot] trend_pullback | score=77 | Cent (USC)', notes: 'TradeID: #182336540', is_cent: true, currency: 'USC' },
       ],
-      entryZones: [
-        { zone_id: 'Z1225_1', date: '2026-12-25', pair: 'XAUUSD (Gold)', recommended_side: 'Buy', grade: 'A', confidence_pct: 76, entry_style: 'Pullback', entry_zone: 2642.50, entry_low: 2640.00, entry_high: 2645.00, entry_range: '2640.00-2645.00', sl: 2634.50, tp1: 2662.50, tp2: 2675.00, invalidation_price: 2635.50, status: 'Waiting' },
-        { zone_id: 'Z1225_2', date: '2026-12-25', pair: 'EURUSD', recommended_side: 'Sell', grade: 'B', confidence_pct: 68, entry_style: 'Break & Retest', entry_zone: 1.08450, entry_low: 1.08400, entry_high: 1.08500, entry_range: '1.08400-1.08500', sl: 1.08980, tp1: 1.07390, tp2: 1.06966, invalidation_price: 1.08900, status: 'Triggered' },
-      ],
-      openTrades: [
-        { row_number: 2, trade_id: 'T12251015', opened_at: '2026-12-25 10:15', held_hours: 3.5, pair: 'XAUUSDc', side: 'Buy', lot: 0.01, entry_price: 2643.20, sl: 2635.00, tp: 2663.20, expected_hold: 'Intraday 2-5 ชม.', last_alert: '', notes: 'เด้งกรอบเอเชีย', is_cent: true, currency: 'USC' },
-      ],
+      openTrades: [],
       botRemoteControlEnabled: false,
       botPendingCommands: [],
       botStatus: {
-        updated_at: '2026-12-25 13:58:00',
+        updated_at: '2026-12-28 16:58:00',
         state: 'ENTRY_OPEN',
-        mode: 'DEMO_LIVE',
-        account_type: 'DEMO',
+        mode: 'REAL_LIVE',
+        account_type: 'REAL',
         currency: 'USC',
         balance: 1024.50,
         equity: 1031.80,
@@ -785,29 +775,27 @@ const ALL_CATEGORIES = [
       const sh = state.data.syncHealth || {
         garmin_last_sync: (state.data.lifeLogs && state.data.lifeLogs.length) ? state.data.lifeLogs[state.data.lifeLogs.length - 1].date : null,
         bot_last_heartbeat: state.data.botStatus && state.data.botStatus.updated_at,
-        premarket_last_run: (state.data.entryZones && state.data.entryZones.length) ? state.data.entryZones[0].date : null,
-        monitor_last_run: null,
+        last_backup_at: null,
+        gemini_last_model: null,
       };
       const items = [
-        { label: 'Garmin', raw: sh.garmin_last_sync, icon: 'watch', warnMin: 1800 },
-        { label: 'XAU Auto-Bot', raw: sh.bot_last_heartbeat, icon: 'bot', warnMin: 15 },
-        { label: 'Drive Backup', raw: sh.last_backup_at, icon: 'hard-drive', warnMin: 11520 },
+        { label: 'Garmin', raw: sh.garmin_last_sync, warnMin: 1800 },
+        { label: 'Auto-Bot', raw: sh.bot_last_heartbeat, warnMin: 15 },
+        { label: 'Drive Backup', raw: sh.last_backup_at, warnMin: 11520 },
       ];
-      const modelChip = sh.gemini_last_model
-        ? `<div class="glass-card flex items-center gap-2 rounded-xl px-3 py-2 text-[11px]">
-            <span class="h-2 w-2 shrink-0 rounded-full bg-sky-400"></span>
-            <div class="min-w-0">
-              <p class="truncate font-semibold text-slate-200">Gemini AI</p>
-              <p class="truncate text-[10px] text-slate-400">${escapeHtml(sh.gemini_last_model)}</p>
-            </div>
-          </div>`
-        : '';
+      const modelChip = `<div class="glass-card flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[11px]">
+        <span class="h-2 w-2 shrink-0 rounded-full bg-sky-400"></span>
+        <div class="min-w-0">
+          <p class="truncate font-semibold text-slate-200">Gemini AI</p>
+          <p class="truncate text-[10px] text-slate-400">${escapeHtml(sh.gemini_last_model || 'ready')}</p>
+        </div>
+      </div>`;
       el.innerHTML = items.map((it) => {
         const dt = parseIsoOrThDate(it.raw);
         const ageMin = dt ? Math.floor((Date.now() - dt.getTime()) / 60000) : null;
         const ok = ageMin !== null && ageMin < it.warnMin;
         const dotCls = !dt ? 'bg-slate-600' : (ok ? 'bg-emerald-400' : 'bg-amber-400');
-        return `<div class="glass-card flex items-center gap-2 rounded-xl px-3 py-2 text-[11px]">
+        return `<div class="glass-card flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[11px]">
           <span class="h-2 w-2 shrink-0 rounded-full ${dotCls}"></span>
           <div class="min-w-0">
             <p class="truncate font-semibold text-slate-200">${escapeHtml(it.label)}</p>
@@ -815,6 +803,91 @@ const ALL_CATEGORIES = [
           </div>
         </div>`;
       }).join('') + modelChip;
+    }
+
+    function renderOverviewBotAndSchedules() {
+      // Auto-Bot Compact Overview Pillar
+      const bot = state.data && state.data.botStatus;
+      const badgeEl = document.getElementById('ovBotBadge');
+      const subEl = document.getElementById('ovBotSub');
+      const balEl = document.getElementById('ovBotBalance');
+      const dailyEl = document.getElementById('ovBotDaily');
+      const pairsEl = document.getElementById('ovBotPairs');
+      const footEl = document.getElementById('ovBotFooter');
+      const autoTrades = (Array.isArray(state.data.trades) ? state.data.trades : [])
+        .filter((t) => /\[AUTOBOT\]/i.test((t.setup || '') + ' ' + (t.notes || '')));
+      const closedPnl = autoTrades.reduce((s, t) => s + (Number(t.pnl_usd) || 0), 0);
+
+      if (!bot) {
+        if (badgeEl) { badgeEl.className = 'rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-slate-400'; badgeEl.textContent = 'OFFLINE'; }
+        if (subEl) subEl.textContent = 'ยังไม่มีข้อมูลจากบอท';
+        if (balEl) balEl.textContent = '--';
+        if (dailyEl) dailyEl.textContent = '--';
+        if (pairsEl) pairsEl.innerHTML = '<div class="col-span-2 py-2 text-center text-slate-500">รอซิงก์ข้อมูลคู่เงิน</div>';
+        if (footEl) footEl.innerHTML = `<span>ประวัติปิดไม้: ${autoTrades.length} ไม้</span>`;
+      } else {
+        const dt = parseIsoOrThDate(bot.updated_at);
+        const ageMin = dt ? Math.floor((Date.now() - dt.getTime()) / 60000) : null;
+        const isFresh = ageMin !== null && ageMin < 15;
+        if (badgeEl) {
+          badgeEl.className = 'rounded-full px-2.5 py-0.5 text-[11px] font-semibold ' + (isFresh ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300');
+          badgeEl.textContent = isFresh ? (bot.state || 'ONLINE') : 'STALE';
+        }
+        if (subEl) subEl.textContent = `${bot.account_type || 'REAL'} • ${bot.mode || 'REAL_LIVE'} • ${dt ? formatRelativeTh(bot.updated_at) : '-'}`;
+        const cur = bot.currency || 'USC';
+        if (balEl) balEl.textContent = `${Number(bot.balance || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}`;
+        const dPct = Number(bot.daily_pnl_pct || 0);
+        if (dailyEl) {
+          dailyEl.textContent = `${dPct >= 0 ? '+' : ''}${dPct.toFixed(2)}%`;
+          dailyEl.className = 'text-base font-bold sm:text-lg ' + (dPct >= 0 ? 'text-emerald-400' : 'text-rose-400');
+        }
+        const snaps = Array.isArray(bot.symbol_snapshots) && bot.symbol_snapshots.length
+          ? bot.symbol_snapshots.slice(0, 2)
+          : [{ symbol: bot.symbol || 'XAUUSDc', digits: 2, price: Number(bot.price || 0), signal: bot.m15_signal || 'WAIT', score: Number(bot.confluence_score || 0), open_count: Number(bot.open_positions_count || 0), max_open: Number(bot.max_open_positions || 4) }];
+        if (pairsEl) {
+          pairsEl.innerHTML = snaps.map((s) => {
+            const isEur = String(s.symbol || '').toUpperCase().includes('EUR');
+            const digits = Number(s.digits) || (isEur ? 5 : 2);
+            const sig = String(s.signal || 'WAIT');
+            const sigCls = sig === 'Buy' ? 'text-emerald-300' : (sig === 'Sell' ? 'text-rose-300' : 'text-slate-400');
+            return `<div class="rounded-xl border border-slate-800/90 bg-slate-950/60 px-2.5 py-2">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold ${isEur ? 'text-sky-300' : 'text-amber-300'}">${escapeHtml(s.symbol)}</span>
+                <span class="font-mono text-white">${Number(s.price || 0).toFixed(digits)}</span>
+              </div>
+              <div class="mt-0.5 flex items-center justify-between text-[10px] text-slate-400">
+                <span class="${sigCls} font-semibold">${escapeHtml(sig)} (${Number(s.score || 0)})</span>
+                <span>ถือ ${Number(s.open_count || 0)}/${Number(s.max_open || 2)}</span>
+              </div>
+            </div>`;
+          }).join('');
+        }
+        if (footEl) {
+          const opsCnt = Number(bot.open_positions_count || 0);
+          const maxOps = Number(bot.max_open_positions || 6);
+          const newsStat = String(bot.news_status || 'CLEAR');
+          const newsCls = newsStat === 'BLACKOUT_ACTIVE' ? 'text-rose-300' : (newsStat === 'CLEAR' ? 'text-emerald-300' : 'text-amber-300');
+          footEl.innerHTML = `
+            <span>เปิดอยู่ <strong class="text-white">${opsCnt}/${maxOps}</strong> ไม้ • ปิดแล้ว <strong class="${closedPnl >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${autoTrades.length} ไม้ (${closedPnl >= 0 ? '+' : ''}$${closedPnl.toFixed(2)})</strong></span>
+            <span>ข่าว: <strong class="${newsCls}">${escapeHtml(newsStat)}</strong></span>`;
+        }
+      }
+
+      // Active ReportSchedules Compact Footer Strip
+      const schedEl = document.getElementById('ovSchedulesStrip');
+      if (schedEl) {
+        const activeScheds = (Array.isArray(state.data.schedules) ? state.data.schedules : []).filter((s) => s.enabled !== false);
+        if (!activeScheds.length) {
+          schedEl.innerHTML = '<span>⏰ ไม่มีตารางรายงานอัตโนมัติ</span>';
+        } else {
+          const tags = activeScheds.map((s) => {
+            const tm = s.time_hhmm || s.time || '-';
+            const dayTag = s.frequency === 'weekly' && s.day && s.day !== '*' ? `${s.day} ` : '';
+            return `<span class="rounded bg-slate-800/90 px-2 py-0.5 text-[10px] text-slate-200">${escapeHtml(s.name)} <strong class="text-sky-300">${escapeHtml(dayTag + tm)}</strong></span>`;
+          }).join('');
+          schedEl.innerHTML = `<span class="font-medium text-slate-400">⏰ รายงานอัตโนมัติ:</span><div class="flex flex-wrap gap-1">${tags}</div>`;
+        }
+      }
     }
 
     function renderOverviewCalendarAndTasks() {
@@ -994,7 +1067,20 @@ const ALL_CATEGORIES = [
           </div>`;
         }).join('');
       };
-      if (ovBox) ovBox.innerHTML = makeHtml(view.items.slice(0, 4));
+      if (ovBox) {
+        if (view.items.length) {
+          ovBox.innerHTML = '<div class="space-y-2">' + makeHtml(view.items.slice(0, 2)) + '</div>';
+        } else {
+          const bills = (Array.isArray(state.data.recurringBills) ? state.data.recurringBills : []).filter((b) => b.enabled !== false);
+          const billSum = bills.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+          const fc = state.data && state.data.financeForecast;
+          const upCnt = fc && Array.isArray(fc.upcoming_bills_7d) ? fc.upcoming_bills_7d.length : 0;
+          ovBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1.5 text-slate-400">
+            <span>คาดการณ์สิ้นเดือน: <strong class="text-amber-300">~${formatBaht(view.projected)}</strong></span>
+            <span>บิลประจำ: <strong class="text-slate-200">${bills.length} บิล (${formatBaht(billSum)}/ด.)</strong>${upCnt ? ` • ใกล้ครบ ${upCnt}` : ''}</span>
+          </div>`;
+        }
+      }
       if (finBox) finBox.innerHTML = makeHtml(view.items);
       renderRecurringBillsWidget();
     }
@@ -1548,6 +1634,40 @@ const ALL_CATEGORIES = [
         }
       }
 
+      // Auto-Bot Closed Trade History (TradeJournal)
+      const closedBody = document.getElementById('botClosedTradesBody');
+      const closedCntEl = document.getElementById('botClosedCount');
+      const closedSumEl = document.getElementById('botClosedSummary');
+      const autoClosed = (Array.isArray(state.data.trades) ? state.data.trades : [])
+        .filter((t) => /\[AUTOBOT\]/i.test((t.setup || '') + ' ' + (t.notes || '')))
+        .slice()
+        .reverse();
+      const totalClosedPnl = autoClosed.reduce((s, t) => s + (Number(t.pnl_usd) || 0), 0);
+      if (closedCntEl) closedCntEl.textContent = `${autoClosed.length} ไม้`;
+      if (closedSumEl) {
+        closedSumEl.textContent = `สุทธิ ${totalClosedPnl >= 0 ? '+' : ''}$${totalClosedPnl.toFixed(2)} USD`;
+        closedSumEl.className = 'text-xs font-semibold ' + (totalClosedPnl >= 0 ? 'text-emerald-400' : 'text-rose-400');
+      }
+      if (closedBody) {
+        closedBody.innerHTML = !autoClosed.length
+          ? '<tr><td colspan="6" class="px-4 py-5 text-center text-slate-500">ยังไม่มีประวัติปิดออเดอร์จาก Auto-Bot</td></tr>'
+          : autoClosed.slice(0, 20).map((t) => {
+              const pnl = Number(t.pnl_usd || 0);
+              const isWin = String(t.outcome || '').toLowerCase() === 'win' || pnl > 0;
+              const isLoss = String(t.outcome || '').toLowerCase() === 'loss' || pnl < 0;
+              const outCls = isWin ? 'bg-emerald-500/15 text-emerald-300' : (isLoss ? 'bg-rose-500/15 text-rose-300' : 'bg-slate-800 text-slate-300');
+              const isBuy = String(t.side || '').toLowerCase() === 'buy';
+              return `<tr class="hover:bg-slate-900/60">
+                <td class="whitespace-nowrap px-3 py-2 text-slate-400">${escapeHtml(shortDate(t.date))}</td>
+                <td class="whitespace-nowrap px-2 py-2 font-semibold text-amber-300">${escapeHtml(t.pair || 'XAUUSD')}${t.is_cent ? 'c' : ''}</td>
+                <td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded px-1.5 py-0.5 text-[10px] font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(t.side || '-')} ${t.lot != null ? Number(t.lot).toFixed(2) : ''}</span></td>
+                <td class="whitespace-nowrap px-2 py-2 text-right font-mono font-semibold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</td>
+                <td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${outCls}">${escapeHtml(t.outcome || '-')}</span></td>
+                <td class="px-3 py-2 text-slate-300">${escapeHtml(String(t.notes || '') + (t.setup ? ' • ' + String(t.setup).replace(/\[AutoBot\]\s*/gi, '') : ''))}</td>
+              </tr>`;
+            }).join('');
+      }
+
       // Decisions Table (with symbol filter)
       renderBotDecisionsTable(decisions);
 
@@ -1828,22 +1948,48 @@ const ALL_CATEGORIES = [
 
       document.getElementById('kpiSleep').textContent = avgSleep;
       document.getElementById('kpiSleepSub').textContent = `บันทึก ${sleeps.length} วัน`;
-      document.getElementById('kpiHrBb').textContent = `${avgRhr} / ${avgBb}`;
-      document.getElementById('kpiExpenseLabel').textContent = state.financeMonth === 'all' ? 'รายจ่ายทั้งหมด' : `รายจ่าย (${monthLabel})`;
-      document.getElementById('kpiExpense').textContent = formatBahtExact(expense);
-      document.getElementById('kpiExpenseSub').textContent = `${expenseItems.length} รายการ${topCatStat ? ' • สูงสุด: ' + topCatStat.category : ''}`;
-      document.getElementById('kpiNet').textContent = formatBahtExact(bankBalance);
-      document.getElementById('kpiNet').className = 'mt-1.5 text-xl font-bold sm:mt-2 sm:text-2xl ' + (bankBalance >= 0 ? 'text-emerald-400' : 'text-rose-400');
-      document.getElementById('kpiIncomeSub').textContent = `${state.financeMonth === 'all' ? 'ทั้งหมด' : monthLabel}: รับ ${formatBaht(income)} • สุทธิ ${net >= 0 ? '+' : ''}${formatBaht(net)}`;
+      const ovHrvs = logs.map((l) => Number(l.hrv_ms)).filter((n) => n > 0);
+      const ovAvgHrv = ovHrvs.length ? `${Math.round(ovHrvs.reduce((a, b) => a + b, 0) / ovHrvs.length)} ms` : '-';
+      document.getElementById('kpiHrBb').textContent = avgRhr;
+      const ovHrvSubEl = document.getElementById('ovHrvSub');
+      if (ovHrvSubEl) ovHrvSubEl.textContent = `HRV ${ovAvgHrv}`;
+      const ovBbEl = document.getElementById('ovBbVal');
+      if (ovBbEl) ovBbEl.textContent = avgBb === '-' ? '-' : `${avgBb}/100`;
+      const ovStepsEl = document.getElementById('ovStepsSub');
+      if (ovStepsEl) ovStepsEl.textContent = `${avgSteps} ก้าว/วัน`;
 
-      // Sync Health, Calendar, Tasks, Budgets
+      document.getElementById('kpiExpenseLabel').textContent = state.financeMonth === 'all' ? 'สรุปรวมทุกเดือน' : `ประจำเดือน ${monthLabel}`;
+      document.getElementById('kpiExpense').textContent = formatBahtExact(expense);
+      document.getElementById('kpiExpenseSub').textContent = topCatStat ? `${topCatStat.category} (${formatBaht(topCatStat.amount)})` : 'ยังไม่มีรายจ่าย';
+      document.getElementById('kpiNet').textContent = formatBahtExact(bankBalance);
+      document.getElementById('kpiNet').className = 'text-lg font-bold sm:text-xl ' + (bankBalance >= 0 ? 'text-emerald-400' : 'text-rose-400');
+      document.getElementById('kpiIncomeSub').textContent = formatBaht(income);
+      const ovNetBadge = document.getElementById('ovFinNetBadge');
+      if (ovNetBadge) {
+        ovNetBadge.textContent = `สุทธิ ${net >= 0 ? '+' : ''}${formatBaht(net)}`;
+        ovNetBadge.className = 'rounded-full px-2.5 py-0.5 text-[11px] font-semibold ' + (net >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300');
+      }
+
+      // Sync Health, Calendar, Tasks, Budgets, Auto-Bot Overview & Schedules
       renderSyncHealthStrip();
       renderOverviewCalendarAndTasks();
       renderBudgetsWidgets(txs);
+      renderOverviewBotAndSchedules();
 
-      // Health tab metrics
+      // Health tab metrics + Overview Readiness/WHO mirror
       const hs = getActiveHealthSummary();
       const rd = hs.readiness || { score: null, grade: 'Unknown', label: 'รอซิงก์ Garmin' };
+      const ovRdPill = document.getElementById('ovReadinessPill');
+      if (ovRdPill) {
+        const isRdAlert = hs.anomalyLevel === 'ALERT';
+        ovRdPill.textContent = rd.score != null ? `Readiness ${rd.score}/100` : 'รอซิงก์ Garmin';
+        ovRdPill.className = 'rounded-full px-2.5 py-0.5 text-[11px] font-semibold ' + (isRdAlert || rd.grade === 'Recovery' ? 'bg-rose-500/20 text-rose-300' : (rd.grade === 'Moderate' ? 'bg-amber-500/20 text-amber-300' : 'bg-teal-500/15 text-teal-300'));
+      }
+      const ovFit = hs.weeklyFitness || { intensityMin: 0, whoTargetMin: 150, progressPct: 0 };
+      const ovWhoTxt = document.getElementById('ovWhoText');
+      const ovWhoBar = document.getElementById('ovWhoBar');
+      if (ovWhoTxt) ovWhoTxt.textContent = `${ovFit.intensityMin} / ${ovFit.whoTargetMin || 150} น. (${ovFit.progressPct}%)`;
+      if (ovWhoBar) ovWhoBar.style.width = Math.min(100, Number(ovFit.progressPct || 0)) + '%';
       document.getElementById('hReadinessScore').textContent = rd.score != null ? String(rd.score) : '--';
       const badgeEl = document.getElementById('hReadinessBadge');
       const ringEl = document.getElementById('hReadinessRing');
@@ -2122,11 +2268,13 @@ const ALL_CATEGORIES = [
       state.secret = safeGetStorage('flower_secret');
       const forceDemo = safeGetStorage('flower_force_demo') === '1';
 
-      // Navigation tabs (desktop + mobile bottom nav)
+      // Navigation tabs (desktop + mobile bottom nav + overview pillar jump buttons)
       document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach((btn) => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
-      document.getElementById('ovGoFinanceBtn').addEventListener('click', () => switchTab('finance'));
+      document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-jump-tab')));
+      });
 
       // Header controls
       document.getElementById('periodSelect').addEventListener('change', (e) => { state.period = e.target.value; renderAll(); });
