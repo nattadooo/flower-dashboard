@@ -903,8 +903,15 @@
           <input id="qEvTitle" type="text" required placeholder="เช่น ประชุมทีม / ตีกอล์ฟ" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-ev-cat="work" class="ev-cat-btn rounded-xl border border-rose-500/50 bg-rose-500/20 py-2 text-[11px] font-semibold text-rose-200">งาน (แดง • เตือน 1 วัน)</button>
-          <button type="button" data-ev-cat="personal" class="ev-cat-btn rounded-xl border border-slate-700 bg-slate-900 py-2 text-[11px] font-semibold text-slate-300">ส่วนตัว (เขียว • เตือน 1 ชม.)</button>
+          <button type="button" data-ev-cat="work" class="ev-cat-btn rounded-xl border border-blue-500/50 bg-blue-500/20 py-2 text-[11px] font-semibold text-blue-200">งาน (น้ำเงิน • เตือน 1 วัน)</button>
+          <button type="button" data-ev-cat="personal" class="ev-cat-btn rounded-xl border border-slate-700 bg-slate-900 py-2 text-[11px] font-semibold text-slate-300">ส่วนตัว (ม่วง • เตือน 1 ชม.)</button>
+        </div>
+        <div>
+          <label class="mb-1 block text-[11px] text-slate-400">ระดับความสำคัญ (Google Calendar • 0 LINE Push)</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-ev-pri="normal" class="ev-pri-btn rounded-xl border border-slate-500/60 bg-slate-800/90 py-2 text-[11px] font-semibold text-white">ธรรมดา</button>
+            <button type="button" data-ev-pri="high" class="ev-pri-btn rounded-xl border border-slate-700 bg-slate-900 py-2 text-[11px] font-semibold text-slate-300">🚨 สำคัญมาก (เตือนย้ำ 3 รอบ)</button>
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>

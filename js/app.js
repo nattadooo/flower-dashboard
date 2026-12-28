@@ -33,7 +33,8 @@ const ALL_CATEGORIES = [
         monitor_last_run: '2026-12-25 13:47:00',
       },
       calendarToday: [
-        { id: 'ev1', title: 'ประชุมสรุปงานประจำสัปดาห์', start: '2026-12-25T15:00:00+07:00', end: '2026-12-25T16:00:00+07:00', allDay: false, category: 'work', color: 'RED' },
+        { id: 'ev1', title: '🚨 [สำคัญมาก] ประชุมสรุปงบประจำไตรมาส', start: '2026-12-25T10:00:00+07:00', end: '2026-12-25T11:30:00+07:00', allDay: false, category: 'work', color: 'BLUE', priority: 'high' },
+        { id: 'ev2', title: 'ตีกอล์ฟเย็นกับเพื่อน', start: '2026-12-25T17:00:00+07:00', end: '2026-12-25T19:00:00+07:00', allDay: false, category: 'personal', color: 'MAUVE', priority: 'normal' },
         { id: 'ev2', title: 'ออกกำลังกาย / เดินเร็ว 30 นาที', start: '2026-12-25T18:00:00+07:00', end: '2026-12-25T18:45:00+07:00', allDay: false, category: 'personal', color: 'GREEN' },
         { id: 'ev3', title: 'ตีกอล์ฟช่วงเช้า', start: '2026-12-26T07:30:00+07:00', end: '2026-12-26T10:30:00+07:00', allDay: false, category: 'personal', color: 'GREEN' },
       ],
@@ -251,6 +252,7 @@ const ALL_CATEGORIES = [
       searchQuery: '',
       quickTxType: 'รายจ่าย',
       quickEvCat: 'work',
+      quickEvPriority: 'normal',
       data: cloneJson(DEMO_DATA),
       charts: {},
       filteredTxCache: [],
@@ -590,7 +592,9 @@ const ALL_CATEGORIES = [
       if (action === 'event_add') {
         const id = 'ev' + Date.now().toString().slice(-4);
         d.calendarToday = d.calendarToday || [];
-        d.calendarToday.push({ id, title: payload.title, start: payload.start_time, end: payload.end_time || payload.start_time, allDay: false, category: payload.category || 'personal', color: payload.category === 'work' ? 'RED' : 'GREEN' });
+        const isUrg = String(payload.priority || '').toLowerCase() === 'high';
+        const cleanT = String(payload.title || '').replace(/^\s*🚨\s*\[สำคัญมาก\]\s*/g, '').trim();
+        d.calendarToday.push({ id, title: isUrg ? '🚨 [สำคัญมาก] ' + cleanT : cleanT, start: payload.start_time, end: payload.end_time || payload.start_time, allDay: false, category: payload.category || 'personal', color: payload.category === 'work' ? 'BLUE' : 'MAUVE', priority: isUrg ? 'high' : 'normal' });
         return { status: 'ok', demo: true, id };
       }
       if (action === 'event_delete') {
@@ -821,15 +825,35 @@ const ALL_CATEGORIES = [
           calEl.innerHTML = '<div class="py-5 text-center text-xs text-slate-500">ไม่มีนัดหมายวันนี้/พรุ่งนี้ (กด "+ เพิ่มนัด" ได้เลย)</div>';
         } else {
           calEl.innerHTML = events.map((ev) => {
-            const isWork = String(ev.category || '').toLowerCase() === 'work' || String(ev.color || '').toUpperCase() === 'RED';
-            const borderCls = isWork ? 'border-l-rose-500' : 'border-l-emerald-500';
-            const tagCls = isWork ? 'bg-rose-500/15 text-rose-300' : 'bg-emerald-500/15 text-emerald-300';
+            const isWork = String(ev.category || '').toLowerCase() === 'work' || ['BLUE', 'RED'].includes(String(ev.color || '').toUpperCase());
+            const isUrgent = String(ev.priority || '').toLowerCase() === 'high' || /🚨|\[สำคัญมาก\]/i.test(ev.title || '');
+            const cleanTitle = String(ev.title || '-').replace(/^\s*🚨\s*\[สำคัญมาก\]\s*/g, '').replace(/^\s*\[สำคัญมาก\]\s*/g, '').trim() || '-';
+            const borderCls = isWork ? 'border-l-blue-500' : 'border-l-purple-500';
+            const tagCls = isWork ? 'bg-blue-500/15 text-blue-300' : 'bg-purple-500/15 text-purple-300';
             const dt = parseIsoOrThDate(ev.start);
             const dateStr = dt ? shortDate(dt.toISOString()) : '';
             const timeStr = ev.allDay ? 'ทั้งวัน' : (dt ? dt.toTimeString().slice(0, 5) + ' น.' : '-');
+            if (isUrgent) {
+              return `<div class="cal-item-urgent my-1.5 flex items-center justify-between gap-2 ${borderCls} px-3 py-2.5">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="cal-urgent-beacon" aria-hidden="true"></span>
+                    <p class="truncate font-bold text-amber-100">${escapeHtml(cleanTitle)}</p>
+                  </div>
+                  <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-amber-200/80">
+                    <span>${escapeHtml(dateStr)} ${escapeHtml(timeStr)}</span>
+                    <span class="cal-urgent-badge rounded-full px-2 py-0.5 text-[10px] font-bold">🔥 สำคัญมาก</span>
+                    <span class="rounded px-1.5 py-0.5 text-[10px] font-medium ${tagCls}">${isWork ? 'งาน' : 'ส่วนตัว'}</span>
+                  </div>
+                </div>
+                <button type="button" data-del-ev="${escapeHtml(ev.id || '')}" title="ลบนัด" class="relative z-10 shrink-0 rounded-lg p-1.5 text-amber-200/70 hover:bg-rose-500/20 hover:text-rose-200">
+                  <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                </button>
+              </div>`;
+            }
             return `<div class="flex items-center justify-between gap-2 border-l-2 ${borderCls} pl-3 py-2.5 first:pt-1 last:pb-1">
               <div class="min-w-0">
-                <p class="truncate font-semibold text-white">${escapeHtml(ev.title || '-')}</p>
+                <p class="truncate font-semibold text-white">${escapeHtml(cleanTitle)}</p>
                 <div class="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
                   <span>${escapeHtml(dateStr)} ${escapeHtml(timeStr)}</span>
                   <span class="rounded px-1.5 py-0.5 text-[10px] font-medium ${tagCls}">${isWork ? 'งาน' : 'ส่วนตัว'}</span>
@@ -2227,8 +2251,20 @@ const ALL_CATEGORIES = [
           state.quickEvCat = b.dataset.evCat;
           document.querySelectorAll('.ev-cat-btn').forEach((x) => {
             const act = x.dataset.evCat === state.quickEvCat;
-            x.className = 'ev-cat-btn rounded-xl border py-2 text-[11px] font-semibold ' + (act ? (state.quickEvCat === 'work' ? 'border-rose-500/50 bg-rose-500/20 text-rose-200' : 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200') : 'border-slate-700 bg-slate-900 text-slate-300');
+            x.className = 'ev-cat-btn rounded-xl border py-2 text-[11px] font-semibold ' + (act ? (state.quickEvCat === 'work' ? 'border-blue-500/50 bg-blue-500/20 text-blue-200' : 'border-purple-500/50 bg-purple-500/20 text-purple-200') : 'border-slate-700 bg-slate-900 text-slate-300');
           });
+        });
+      });
+      const updateQuickEvPriorityUi = () => {
+        document.querySelectorAll('.ev-pri-btn').forEach((x) => {
+          const act = x.dataset.evPri === state.quickEvPriority;
+          x.className = 'ev-pri-btn rounded-xl border py-2 text-[11px] font-semibold ' + (act ? (state.quickEvPriority === 'high' ? 'border-amber-400/70 bg-gradient-to-r from-amber-500/25 to-rose-500/25 text-amber-200 shadow-lg shadow-amber-500/20' : 'border-slate-500/60 bg-slate-800/90 text-white') : 'border-slate-700 bg-slate-900 text-slate-300');
+        });
+      };
+      document.querySelectorAll('.ev-pri-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.quickEvPriority = b.dataset.evPri;
+          updateQuickEvPriorityUi();
         });
       });
       document.getElementById('quickTxForm').addEventListener('submit', async (e) => {
@@ -2275,12 +2311,15 @@ const ALL_CATEGORIES = [
           start_time: startRaw ? startRaw + ':00+07:00' : '',
           end_time: endRaw ? endRaw + ':00+07:00' : '',
           category: state.quickEvCat,
+          priority: state.quickEvPriority,
           description: document.getElementById('qEvDesc').value.trim(),
         };
         const r = await sendDashboardAction('event_add', payload);
         if (r.status === 'ok') {
           closeModal('quickModal'); e.target.reset();
-          showToast(r.queued ? `เก็บนัดหมายเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'สร้างนัดหมาย Calendar แล้ว 📅');
+          state.quickEvPriority = 'normal';
+          updateQuickEvPriorityUi();
+          showToast(r.queued ? `เก็บนัดหมายเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : (payload.priority === 'high' ? 'สร้างนัดสำคัญมากลง Calendar แล้ว 🚨' : 'สร้างนัดหมาย Calendar แล้ว 📅'));
           if (!r.demo && !r.queued) fetchLiveData(true); else renderAll();
         } else showToast('สร้างนัดไม่สำเร็จ: ' + (r.error || r.status));
       });
