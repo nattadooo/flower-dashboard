@@ -1280,6 +1280,25 @@ const ALL_CATEGORIES = [
       hbText.textContent = `อัปเดต: ${bot.updated_at || '-'} (${ageTxt || 'ไม่ทราบ'}) | สรุป LINE 06:11 น. (Morning Carousel)`;
     }
 
+    function inferTradingSessionDate(updatedAtStr) {
+      const m = String(updatedAtStr || '').trim().match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+      if (!m) return new Date().toISOString().slice(0, 10);
+      const d = m[1];
+      const hr = m[2] !== undefined ? Number(m[2]) : 16;
+      if (!isNaN(hr) && hr < 16) {
+        const dt = new Date(d + 'T12:00:00Z');
+        dt.setUTCDate(dt.getUTCDate() - 1);
+        return dt.toISOString().slice(0, 10);
+      }
+      return d;
+    }
+
+    function addDaysIso(dateStr, days) {
+      const dt = new Date(String(dateStr).slice(0, 10) + 'T12:00:00Z');
+      dt.setUTCDate(dt.getUTCDate() + days);
+      return dt.toISOString().slice(0, 10);
+    }
+
     function buildAccountEquityAnalytics(bot, trades, rawHistory) {
       const hist = Array.isArray(rawHistory) ? rawHistory.filter((h) => h && h.date && (Number(h.equity) > 0 || Number(h.balance) > 0)) : [];
       const cur = String((bot && bot.currency) || (hist.length && hist[hist.length - 1].currency) || 'USC').toUpperCase();
@@ -1313,106 +1332,184 @@ const ALL_CATEGORIES = [
       });
 
       const byDate = {};
-      hist.forEach((h) => {
-        const d = String(h.date || '').trim().slice(0, 10);
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
-        const td = tradesByDate[d];
-        const eqVal = Number(h.equity) || Number(h.balance) || 0;
-        const balVal = Number(h.balance) || eqVal;
-        const dPnl = Number(h.daily_pnl) || 0;
-        const startEq = Number(h.start_equity) > 0 ? Number(h.start_equity) : Number((eqVal - dPnl).toFixed(2));
-        byDate[d] = {
-          date: d,
-          start_equity: startEq,
-          balance: balVal,
-          equity: eqVal,
-          floating_pnl: Number(h.floating_pnl) || Number((eqVal - balVal).toFixed(2)),
-          daily_pnl: dPnl,
-          daily_pnl_pct: Number(h.daily_pnl_pct) || (startEq > 0 ? Number(((dPnl / startEq) * 100).toFixed(2)) : 0),
-          trades_count: Math.max(Number(h.trades_count) || 0, td ? td.trades_count : 0),
-          wins: (Number(h.wins) || 0) > 0 ? Number(h.wins) : (td ? td.wins : 0),
-          losses: (Number(h.losses) || 0) > 0 ? Number(h.losses) : (td ? td.losses : 0),
-          realized_pnl: (Number(h.realized_pnl) || 0) !== 0 ? Number(h.realized_pnl) : (td ? td.realized_pnl : Number((dPnl - (Number(h.floating_pnl) || 0)).toFixed(2))),
-          source: 'snapshot',
-        };
-      });
+      const hasSnapshots = hist.length > 0;
 
-      // Merge today's live BotStatus so latest Equity/Balance/Trades are always up-to-date
-      if (bot && (Number(bot.equity) > 0 || Number(bot.balance) > 0)) {
-        const liveDate = (bot.session_date && /^\d{4}-\d{2}-\d{2}$/.test(String(bot.session_date)))
-          ? String(bot.session_date)
-          : ((bot.updated_at && /^\d{4}-\d{2}-\d{2}/.test(String(bot.updated_at)))
-              ? String(bot.updated_at).slice(0, 10)
-              : new Date().toISOString().slice(0, 10));
-        const prev = byDate[liveDate];
-        const td = tradesByDate[liveDate];
-        const eqVal = Number(bot.equity) || Number(bot.balance) || 0;
-        const balVal = Number(bot.balance) || eqVal;
-        const dPnl = Number(bot.daily_pnl) || 0;
-        const flt = Number(bot.floating_pnl) || Number((eqVal - balVal).toFixed(2));
-        const startEq = Number(bot.session_start_equity) > 0
-          ? Number(bot.session_start_equity)
-          : (prev && prev.start_equity > 0 ? prev.start_equity : Number((eqVal - dPnl).toFixed(2)));
-        const dPct = Number(bot.daily_pnl_pct) || (startEq > 0 ? Number(((dPnl / startEq) * 100).toFixed(2)) : 0);
-        const liveTrades = Math.max(
-          Number(bot.trades_today) || 0,
-          prev ? prev.trades_count : 0,
-          td ? td.trades_count : 0
-        );
-        const liveWins = (Number(bot.wins_today) || 0) > 0
-          ? Number(bot.wins_today)
-          : Math.max(prev ? prev.wins : 0, td ? td.wins : 0);
-        const liveLosses = (Number(bot.losses_today) || 0) > 0
-          ? Number(bot.losses_today)
-          : Math.max(prev ? prev.losses : 0, td ? td.losses : 0);
-        const liveRealized = bot.realized_pnl_today != null && bot.realized_pnl_today !== ''
-          ? Number(bot.realized_pnl_today)
-          : (td ? td.realized_pnl : Number((dPnl - flt).toFixed(2)));
-        byDate[liveDate] = {
-          date: liveDate,
-          start_equity: startEq,
-          balance: balVal,
-          equity: eqVal,
-          floating_pnl: flt,
-          daily_pnl: dPnl,
-          daily_pnl_pct: dPct,
-          trades_count: liveTrades,
-          wins: liveWins,
-          losses: liveLosses,
-          realized_pnl: liveRealized,
-          source: 'live',
-        };
-      }
-
-      // Backward-reconstruct earlier days from TradeJournal if trade dates precede our earliest snapshot
-      const existingDates = Object.keys(byDate).sort();
-      const earliestKnownDate = existingDates.length ? existingDates[0] : '9999-12-31';
-      const earlierTradeDates = Object.keys(tradesByDate).filter((d) => d < earliestKnownDate).sort().reverse();
-      if (earlierTradeDates.length) {
-        let runningBal = existingDates.length
-          ? (byDate[earliestKnownDate].start_equity > 0 ? byDate[earliestKnownDate].start_equity : byDate[earliestKnownDate].balance)
-          : (bot && Number(bot.balance) > 0 ? Number(bot.balance) : 1000);
-        earlierTradeDates.forEach((d) => {
+      if (hasSnapshots) {
+        // Primary mode: real MT5 daily session snapshots from BotEquityHistory
+        hist.forEach((h) => {
+          const d = String(h.date || '').trim().slice(0, 10);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
           const td = tradesByDate[d];
-          const endBal = Number(runningBal.toFixed(2));
-          const startBal = Number((endBal - td.realized_pnl).toFixed(2));
-          const pct = startBal > 0 ? Number(((td.realized_pnl / startBal) * 100).toFixed(2)) : 0;
+          const eqVal = Number(h.equity) || Number(h.balance) || 0;
+          const balVal = Number(h.balance) || eqVal;
+          const dPnl = Number(h.daily_pnl) || 0;
+          const startEq = Number(h.start_equity) > 0 ? Number(h.start_equity) : Number((eqVal - dPnl).toFixed(2));
           byDate[d] = {
             date: d,
-            start_equity: startBal,
-            balance: endBal,
-            equity: endBal,
-            floating_pnl: 0,
-            daily_pnl: td.realized_pnl,
-            daily_pnl_pct: pct,
-            trades_count: td.trades_count,
-            wins: td.wins,
-            losses: td.losses,
-            realized_pnl: td.realized_pnl,
-            source: 'reconstructed',
+            start_equity: startEq,
+            balance: balVal,
+            equity: eqVal,
+            floating_pnl: Number(h.floating_pnl) || Number((eqVal - balVal).toFixed(2)),
+            daily_pnl: dPnl,
+            daily_pnl_pct: Number(h.daily_pnl_pct) || (startEq > 0 ? Number(((dPnl / startEq) * 100).toFixed(2)) : 0),
+            trades_count: Math.max(Number(h.trades_count) || 0, td ? td.trades_count : 0),
+            wins: (Number(h.wins) || 0) > 0 ? Number(h.wins) : (td ? td.wins : 0),
+            losses: (Number(h.losses) || 0) > 0 ? Number(h.losses) : (td ? td.losses : 0),
+            realized_pnl: (Number(h.realized_pnl) || 0) !== 0 ? Number(h.realized_pnl) : (td ? td.realized_pnl : Number((dPnl - (Number(h.floating_pnl) || 0)).toFixed(2))),
+            source: 'snapshot',
           };
-          runningBal = startBal;
         });
+
+        // Merge today's live BotStatus onto its exact trading session date (16:00-15:59 TH)
+        if (bot && (Number(bot.equity) > 0 || Number(bot.balance) > 0)) {
+          const liveDate = (bot.session_date && /^\d{4}-\d{2}-\d{2}$/.test(String(bot.session_date)))
+            ? String(bot.session_date)
+            : inferTradingSessionDate(bot.updated_at);
+          const prev = byDate[liveDate];
+          const td = tradesByDate[liveDate];
+          const eqVal = Number(bot.equity) || Number(bot.balance) || 0;
+          const balVal = Number(bot.balance) || eqVal;
+          const dPnl = Number(bot.daily_pnl) || 0;
+          const flt = Number(bot.floating_pnl) || Number((eqVal - balVal).toFixed(2));
+          const startEq = Number(bot.session_start_equity) > 0
+            ? Number(bot.session_start_equity)
+            : (prev && prev.start_equity > 0 ? prev.start_equity : Number((eqVal - dPnl).toFixed(2)));
+          const dPct = Number(bot.daily_pnl_pct) || (startEq > 0 ? Number(((dPnl / startEq) * 100).toFixed(2)) : 0);
+          const liveTrades = Math.max(
+            Number(bot.trades_today) || 0,
+            prev ? prev.trades_count : 0,
+            td ? td.trades_count : 0
+          );
+          const liveWins = (Number(bot.wins_today) || 0) > 0
+            ? Number(bot.wins_today)
+            : Math.max(prev ? prev.wins : 0, td ? td.wins : 0);
+          const liveLosses = (Number(bot.losses_today) || 0) > 0
+            ? Number(bot.losses_today)
+            : Math.max(prev ? prev.losses : 0, td ? td.losses : 0);
+          const liveRealized = bot.realized_pnl_today != null && bot.realized_pnl_today !== ''
+            ? Number(bot.realized_pnl_today)
+            : (td ? td.realized_pnl : Number((dPnl - flt).toFixed(2)));
+          byDate[liveDate] = {
+            date: liveDate,
+            start_equity: startEq,
+            balance: balVal,
+            equity: eqVal,
+            floating_pnl: flt,
+            daily_pnl: dPnl,
+            daily_pnl_pct: dPct,
+            trades_count: liveTrades,
+            wins: liveWins,
+            losses: liveLosses,
+            realized_pnl: liveRealized,
+            source: 'live',
+          };
+        }
+
+        // Backward-reconstruct only trades strictly BEFORE the earliest snapshot date
+        const existingDates = Object.keys(byDate).sort();
+        const earliestKnownDate = existingDates.length ? existingDates[0] : '9999-12-31';
+        const earlierTradeDates = Object.keys(tradesByDate).filter((d) => d < earliestKnownDate).sort().reverse();
+        if (earlierTradeDates.length) {
+          let runningBal = byDate[earliestKnownDate].start_equity > 0
+            ? byDate[earliestKnownDate].start_equity
+            : byDate[earliestKnownDate].balance;
+          earlierTradeDates.forEach((d) => {
+            const td = tradesByDate[d];
+            const endBal = Number(runningBal.toFixed(2));
+            const startBal = Number((endBal - td.realized_pnl).toFixed(2));
+            const pct = startBal > 0 ? Number(((td.realized_pnl / startBal) * 100).toFixed(2)) : 0;
+            byDate[d] = {
+              date: d,
+              start_equity: startBal,
+              balance: endBal,
+              equity: endBal,
+              floating_pnl: 0,
+              daily_pnl: td.realized_pnl,
+              daily_pnl_pct: pct,
+              trades_count: td.trades_count,
+              wins: td.wins,
+              losses: td.losses,
+              realized_pnl: td.realized_pnl,
+              source: 'reconstructed',
+            };
+            runningBal = startBal;
+          });
+        }
+      } else {
+        // Fallback mode (before BotEquityHistory accumulates): pure calendar-date reconstruction
+        // anchored to live MT5 balance & equity -> zero session/calendar double counting!
+        const tradeDatesDesc = Object.keys(tradesByDate).sort().reverse();
+        const liveCalDate = (bot && bot.updated_at && /^\d{4}-\d{2}-\d{2}/.test(String(bot.updated_at)))
+          ? String(bot.updated_at).slice(0, 10)
+          : new Date().toISOString().slice(0, 10);
+        const liveBal = bot && Number(bot.balance) > 0 ? Number(bot.balance) : 0;
+        const liveEq = bot && Number(bot.equity) > 0 ? Number(bot.equity) : liveBal;
+        const liveFlt = bot ? (Number(bot.floating_pnl) || Number((liveEq - liveBal).toFixed(2))) : 0;
+
+        if (tradeDatesDesc.length) {
+          let runningBal = liveBal > 0 ? liveBal : 1000;
+          tradeDatesDesc.forEach((d, idx) => {
+            const td = tradesByDate[d];
+            const isLatestToday = idx === 0 && d === liveCalDate && liveBal > 0;
+            const endBal = Number(runningBal.toFixed(2));
+            const startBal = Number((endBal - td.realized_pnl).toFixed(2));
+            const eqVal = isLatestToday ? Number(liveEq.toFixed(2)) : endBal;
+            const fltVal = isLatestToday ? Number(liveFlt.toFixed(2)) : 0;
+            const dPnl = Number((td.realized_pnl + fltVal).toFixed(2));
+            const pct = startBal > 0 ? Number(((dPnl / startBal) * 100).toFixed(2)) : 0;
+            byDate[d] = {
+              date: d,
+              start_equity: startBal,
+              balance: endBal,
+              equity: eqVal,
+              floating_pnl: fltVal,
+              daily_pnl: dPnl,
+              daily_pnl_pct: pct,
+              trades_count: td.trades_count + (isLatestToday ? Number(bot.open_positions_count || 0) : 0),
+              wins: td.wins,
+              losses: td.losses,
+              realized_pnl: td.realized_pnl,
+              source: isLatestToday ? 'live' : 'reconstructed',
+            };
+            runningBal = startBal;
+          });
+          // If live today has open positions / floating PnL after the latest closed trade date, add today
+          if (liveBal > 0 && !byDate[liveCalDate] && (Math.abs(liveFlt) > 0.001 || Number(bot.open_positions_count || 0) > 0)) {
+            const pct = liveBal > 0 ? Number(((liveFlt / liveBal) * 100).toFixed(2)) : 0;
+            byDate[liveCalDate] = {
+              date: liveCalDate,
+              start_equity: liveBal,
+              balance: liveBal,
+              equity: liveEq,
+              floating_pnl: liveFlt,
+              daily_pnl: liveFlt,
+              daily_pnl_pct: pct,
+              trades_count: Number(bot.open_positions_count || 0),
+              wins: 0,
+              losses: 0,
+              realized_pnl: 0,
+              source: 'live',
+            };
+          }
+        } else if (bot && (liveBal > 0 || liveEq > 0)) {
+          const dPnl = Number(bot.daily_pnl) || 0;
+          const startEq = Number(bot.session_start_equity) > 0 ? Number(bot.session_start_equity) : Number((liveEq - dPnl).toFixed(2));
+          const dPct = Number(bot.daily_pnl_pct) || (startEq > 0 ? Number(((dPnl / startEq) * 100).toFixed(2)) : 0);
+          byDate[liveCalDate] = {
+            date: liveCalDate,
+            start_equity: startEq,
+            balance: liveBal,
+            equity: liveEq,
+            floating_pnl: liveFlt,
+            daily_pnl: dPnl,
+            daily_pnl_pct: dPct,
+            trades_count: Number(bot.trades_today) || Number(bot.open_positions_count) || 0,
+            wins: Number(bot.wins_today) || 0,
+            losses: Number(bot.losses_today) || 0,
+            realized_pnl: Number((dPnl - liveFlt).toFixed(2)),
+            source: 'live',
+          };
+        }
       }
 
       const fullSeries = Object.keys(byDate).sort().map((d) => byDate[d]);
@@ -1427,7 +1524,7 @@ const ALL_CATEGORIES = [
         if (!series.length) series = fullSeries.slice(-daysNum);
       }
 
-      // Compute running peak & drawdown across selected range
+      // Compute running peak & drawdown across selected range (starting from initial start_equity)
       let peakEq = series.length ? Math.max(series[0].start_equity || 0, series[0].equity || 0) : 0;
       let maxDdPct = 0;
       series = series.map((p) => {
@@ -1439,7 +1536,9 @@ const ALL_CATEGORIES = [
 
       const minDate = series.length ? series[0].date : '';
       const maxDate = series.length ? series[series.length - 1].date : '';
-      const rangeTrades = autoTrades.filter((t) => (!minDate || t.date >= minDate) && (!maxDate || t.date <= maxDate));
+      // Allow +1 calendar day on upper bound when using session snapshots (overnight 00:00-05:30 closes)
+      const maxTradeDate = maxDate ? (hasSnapshots ? addDaysIso(maxDate, 1) : maxDate) : '';
+      const rangeTrades = autoTrades.filter((t) => (!minDate || t.date >= minDate) && (!maxTradeDate || t.date <= maxTradeDate));
 
       const startEq = series.length
         ? (series[0].start_equity > 0 ? series[0].start_equity : Number((series[0].equity - series[0].daily_pnl).toFixed(2)))
@@ -1519,7 +1618,6 @@ const ALL_CATEGORIES = [
         })
         .sort((a, b) => b.net - a.net);
 
-      const hasSnapshots = hist.length > 0;
       const hasReconstructed = series.some((p) => p.source === 'reconstructed');
       const sourceLabel = hasSnapshots
         ? (hasReconstructed ? 'MT5 Snapshots + TradeJournal' : 'ข้อมูลจริง MT5 Snapshots')
@@ -2147,35 +2245,34 @@ const ALL_CATEGORIES = [
         if (canvas && series.length) {
           const cur = analytics.cur || 'USC';
           const barMode = state.eqBarMode || 'pnl';
-          const plotPoints = series.length === 1 && series[0].start_equity > 0
-            ? [
-                {
-                  date: 'เริ่มวัน',
-                  label: 'เริ่มวัน',
-                  equity: series[0].start_equity,
-                  balance: series[0].start_equity,
-                  daily_pnl: 0,
-                  daily_pnl_pct: 0,
-                  trades_count: 0,
-                  wins: 0,
-                  losses: 0,
-                  dd_pct: 0,
-                },
-                Object.assign({}, series[0], { label: shortDate(series[0].date) }),
-              ]
-            : series.map((p) => Object.assign({}, p, { label: shortDate(p.date) }));
+          const initEq = analytics.startEq > 0 ? analytics.startEq : series[0].equity;
+          const startAnchor = initEq > 0
+            ? [{
+                date: 'เริ่มต้น',
+                label: 'เริ่มต้น',
+                equity: initEq,
+                balance: initEq,
+                daily_pnl: 0,
+                daily_pnl_pct: 0,
+                trades_count: 0,
+                wins: 0,
+                losses: 0,
+                dd_pct: 0,
+              }]
+            : [];
+          const plotPoints = startAnchor.concat(series.map((p) => Object.assign({}, p, { label: shortDate(p.date) })));
 
           const eqPositive = analytics.netPnl >= 0;
           const lineColor = eqPositive ? '#38bdf8' : '#fb7185';
-          const fillColor = eqPositive ? 'rgba(56, 189, 248, 0.14)' : 'rgba(251, 113, 133, 0.14)';
+          const fillColor = eqPositive ? 'rgba(56, 189, 248, 0.13)' : 'rgba(251, 113, 133, 0.13)';
 
           const barDataset = barMode === 'trades'
             ? {
                 type: 'bar',
                 label: 'จำนวนไม้เข้า (ไม้/วัน)',
-                data: plotPoints.map((p) => Number(p.trades_count || 0)),
-                backgroundColor: 'rgba(245, 158, 11, 0.42)',
-                borderColor: 'rgba(245, 158, 11, 0.8)',
+                data: plotPoints.map((p) => (p.date === 'เริ่มต้น' ? null : Number(p.trades_count || 0))),
+                backgroundColor: 'rgba(245, 158, 11, 0.36)',
+                borderColor: 'rgba(245, 158, 11, 0.78)',
                 borderWidth: 1,
                 borderRadius: 4,
                 maxBarThickness: 22,
@@ -2185,13 +2282,15 @@ const ALL_CATEGORIES = [
             : {
                 type: 'bar',
                 label: `กำไร/ขาดทุนรายวัน (${cur})`,
-                data: plotPoints.map((p) => Number(p.daily_pnl || 0)),
-                backgroundColor: plotPoints.map((p) =>
-                  Number(p.daily_pnl || 0) >= 0 ? 'rgba(16, 185, 129, 0.38)' : 'rgba(244, 63, 94, 0.42)'
-                ),
-                borderColor: plotPoints.map((p) =>
-                  Number(p.daily_pnl || 0) >= 0 ? 'rgba(16, 185, 129, 0.85)' : 'rgba(244, 63, 94, 0.85)'
-                ),
+                data: plotPoints.map((p) => (p.date === 'เริ่มต้น' ? null : Number(p.daily_pnl || 0))),
+                backgroundColor: (ctx) => {
+                  const v = ctx && ctx.raw != null ? Number(ctx.raw) : 0;
+                  return v >= 0 ? 'rgba(16, 185, 129, 0.32)' : 'rgba(244, 63, 94, 0.36)';
+                },
+                borderColor: (ctx) => {
+                  const v = ctx && ctx.raw != null ? Number(ctx.raw) : 0;
+                  return v >= 0 ? 'rgba(16, 185, 129, 0.8)' : 'rgba(244, 63, 94, 0.82)';
+                },
                 borderWidth: 1,
                 borderRadius: 4,
                 maxBarThickness: 22,
@@ -2202,7 +2301,7 @@ const ALL_CATEGORIES = [
           const eqNums = plotPoints.flatMap((p) => [Number(p.equity || 0), Number(p.balance || 0)]).filter((v) => v > 0);
           const minEq = eqNums.length ? Math.min(...eqNums) : 0;
           const maxEq = eqNums.length ? Math.max(...eqNums) : 100;
-          const eqPad = Math.max((maxEq - minEq) * 0.18, maxEq * 0.01 || 5);
+          const eqSpread = Math.max(maxEq - minEq, maxEq * 0.015 || 5);
 
           const barMax = Math.max(
             ...plotPoints.map((p) => Math.abs(barMode === 'trades' ? Number(p.trades_count || 0) : Number(p.daily_pnl || 0))),
@@ -2222,9 +2321,9 @@ const ALL_CATEGORIES = [
                   backgroundColor: fillColor,
                   borderWidth: 2.5,
                   fill: true,
-                  tension: 0.28,
-                  pointRadius: 3,
-                  pointHoverRadius: 5,
+                  tension: 0.12,
+                  pointRadius: 3.5,
+                  pointHoverRadius: 5.5,
                   pointBackgroundColor: lineColor,
                   yAxisID: 'y',
                   order: 1,
@@ -2237,7 +2336,7 @@ const ALL_CATEGORIES = [
                   borderDash: [5, 4],
                   borderWidth: 1.5,
                   fill: false,
-                  tension: 0.28,
+                  tension: 0.12,
                   pointRadius: 0,
                   pointHoverRadius: 4,
                   yAxisID: 'y',
@@ -2263,12 +2362,12 @@ const ALL_CATEGORIES = [
                     title: (items) => {
                       const idx = items && items[0] ? items[0].dataIndex : 0;
                       const pt = plotPoints[idx];
-                      return pt ? `วันที่ ${pt.date}` : '';
+                      return pt ? (pt.date === 'เริ่มต้น' ? 'ทุนเริ่มต้นช่วงนี้' : `วันที่ ${pt.date}`) : '';
                     },
                     afterBody: (items) => {
                       const idx = items && items[0] ? items[0].dataIndex : 0;
                       const pt = plotPoints[idx];
-                      if (!pt || pt.date === 'เริ่มวัน') return [];
+                      if (!pt || pt.date === 'เริ่มต้น') return [];
                       const pnlSign = pt.daily_pnl >= 0 ? '+' : '';
                       const pctSign = pt.daily_pnl_pct >= 0 ? '+' : '';
                       const lines = [
@@ -2285,8 +2384,8 @@ const ALL_CATEGORIES = [
                 x: { ticks: { color: tickColor, maxTicksLimit: 10 }, grid: { display: false } },
                 y: {
                   position: 'left',
-                  suggestedMin: Math.max(0, Number((minEq - eqPad).toFixed(2))),
-                  suggestedMax: Number((maxEq + eqPad * 0.7).toFixed(2)),
+                  suggestedMin: Math.max(0, Number((minEq - eqSpread * 0.32).toFixed(2))),
+                  suggestedMax: Number((maxEq + eqSpread * 0.16).toFixed(2)),
                   ticks: { color: tickColor },
                   grid: { color: gridColor },
                 },
@@ -2294,16 +2393,19 @@ const ALL_CATEGORIES = [
                   ? {
                       position: 'right',
                       beginAtZero: true,
-                      suggestedMax: Math.ceil(barMax * 2.4),
+                      suggestedMax: Math.ceil(barMax * 3.0),
                       ticks: { color: '#fbbf24', stepSize: 1, precision: 0 },
                       grid: { drawOnChartArea: false },
                     }
                   : {
                       position: 'right',
-                      suggestedMin: -Number((barMax * 2.2).toFixed(2)),
-                      suggestedMax: Number((barMax * 2.2).toFixed(2)),
-                      ticks: { color: '#34d399', maxTicksLimit: 5 },
-                      grid: { drawOnChartArea: false },
+                      suggestedMin: -Number((barMax * 1.4).toFixed(2)),
+                      suggestedMax: Number((barMax * 4.2).toFixed(2)),
+                      ticks: { color: '#94a3b8', maxTicksLimit: 5 },
+                      grid: {
+                        drawOnChartArea: true,
+                        color: (ctx) => (ctx && ctx.tick && ctx.tick.value === 0 ? 'rgba(148, 163, 184, 0.28)' : 'transparent'),
+                      },
                     },
               },
             },
