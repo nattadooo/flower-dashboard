@@ -28,7 +28,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="./css/app.css?v=15" />
+  <link rel="stylesheet" href="./css/app.css?v=16" />
 </head>
 <body class="min-h-screen antialiased">
   <!-- Living Obsidian Ambient Background -->
@@ -86,12 +86,6 @@
         <button id="openCmdPaletteBtn" type="button" title="Command Palette (⌘K หรือ /)" aria-label="เปิด Command Palette" class="header-icon-btn px-2 py-1.5 text-xs font-medium sm:px-2.5 sm:py-2">
           <i data-lucide="search" class="accent-text h-3.5 w-3.5"></i>
           <span class="hidden text-[11px] font-semibold text-slate-300 md:inline">⌘K</span>
-        </button>
-
-        <!-- Ask Flower Concierge Drawer Button -->
-        <button id="openFlowerDrawerBtn" type="button" title="ผู้ช่วย Flower Concierge" aria-label="เปิดแชต Flower Concierge" class="header-icon-btn p-2 sm:px-2.5 sm:py-2">
-          <i data-lucide="sparkles" class="accent-text h-4 w-4"></i>
-          <span class="hidden text-xs font-semibold text-slate-200 xl:inline">Flower</span>
         </button>
 
         <!-- 1-Tap Privacy / Stealth Mode Toggle -->
@@ -181,64 +175,8 @@
       </div>
     </div>
 
-    <!-- Gentle Insight Banner -->
-    <section id="insightBanner" class="glass-card flex items-start gap-3 rounded-2xl p-3.5 sm:p-4">
-      <div class="accent-icon-badge mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-9 sm:w-9">
-        <i data-lucide="lightbulb" class="h-4 w-4 sm:h-5 sm:w-5"></i>
-      </div>
-      <div class="min-w-0 flex-1">
-        <p class="accent-text text-[11.5px] font-semibold uppercase tracking-wider sm:text-xs">สรุปอัจฉริยะประจำวัน</p>
-        <p id="insightText" class="mt-0.5 text-xs leading-relaxed text-slate-200 sm:mt-1 sm:text-sm">กำลังโหลดข้อมูล...</p>
-      </div>
-    </section>
-
     <!-- TAB 1: OVERVIEW (CONCISE ALL-TOPIC COMMAND HUB) -->
     <section id="tab-overview" role="tabpanel" class="space-y-3.5 sm:space-y-4">
-      <!-- Contextual Executive Greeting Strip -->
-      <div id="execGreetingCard" class="glass-card exec-greeting-strip flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3">
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 id="execGreetingTitle" class="text-sm font-bold text-white sm:text-base">สวัสดีครับ</h2>
-            <span id="execGreetingDate" class="accent-text rounded-full border border-slate-700/80 bg-slate-950/60 px-2.5 py-0.5 text-[11.5px] font-medium">--</span>
-          </div>
-          <p id="execGreetingHighlight" class="mt-0.5 text-xs leading-relaxed text-slate-300">กำลังเตรียมภาพรวมประจำวันของคุณ...</p>
-        </div>
-        <button type="button" id="execAskConciergeBtn" class="btn-theme-soft inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold">
-          <i data-lucide="message-square-sparkles" class="h-3.5 w-3.5"></i>
-          <span>เปิด Flower Concierge</span>
-        </button>
-      </div>
-
-      <!-- Compact Ask Flower Command Bar -->
-      <div class="glass-card accent-border rounded-2xl p-3 sm:p-3.5">
-        <form id="askFlowerForm" class="flex gap-2">
-          <div class="relative min-w-0 flex-1">
-            <i data-lucide="message-square-sparkles" class="accent-text pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"></i>
-            <input id="askFlowerInput" type="text" placeholder="สั่งงาน Flower (0 LINE Push) เช่น &quot;กาแฟ 65 บาท&quot;, &quot;พรุ่งนี้ประชุม 10 โมง&quot;..." class="w-full rounded-xl border border-slate-700/80 bg-slate-950/90 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:outline-none sm:text-sm" />
-          </div>
-          <button id="askFlowerBtn" type="submit" class="btn-theme-primary inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition disabled:opacity-50 sm:px-4 sm:text-sm">
-            <i id="askFlowerIcon" data-lucide="send" class="h-3.5 w-3.5 sm:h-4 sm:w-4"></i>
-            <span>ส่ง</span>
-          </button>
-        </form>
-        <div class="mt-2 flex flex-wrap items-center gap-1.5">
-          <button type="button" data-ask-chip="สรุปภาพรวมวันนี้" class="accent-chip rounded-full px-2.5 py-1 text-[11.5px]">✨ สรุปวันนี้</button>
-          <button type="button" data-ask-chip="วันนี้มีนัดอะไรบ้าง" class="accent-chip rounded-full px-2.5 py-1 text-[11.5px]">📅 คิววันนี้</button>
-          <button type="button" data-ask-chip="สรุปรายจ่ายเดือนนี้" class="accent-chip rounded-full px-2.5 py-1 text-[11.5px]">💸 รายจ่ายเดือนนี้</button>
-          <button type="button" data-ask-chip="สถานะบอททองตอนนี้" class="accent-chip rounded-full px-2.5 py-1 text-[11.5px]">🤖 สถานะบอท</button>
-        </div>
-        <div id="askFlowerReplyBox" class="accent-border mt-2.5 hidden rounded-xl border bg-slate-950/80 p-3 text-xs leading-relaxed text-slate-200">
-          <div class="mb-1.5 flex items-center justify-between gap-2">
-            <span class="accent-text font-semibold">Flower ตอบกลับ</span>
-            <div class="flex items-center gap-2">
-              <button id="askFlowerExpandDrawerBtn" type="button" class="accent-text text-[11.5px] font-medium hover:underline">แชตต่อเต็มจอ</button>
-              <button id="askFlowerCloseBtn" type="button" class="text-[11.5px] text-slate-400 hover:text-white">ปิด</button>
-            </div>
-          </div>
-          <div id="askFlowerReplyText" class="flower-md"></div>
-        </div>
-      </div>
-
       <!-- Sync Health Strip (4 Active Services in 1 Row) -->
       <div id="syncHealthStrip" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
 
@@ -394,9 +332,6 @@
                   <i data-lucide="calendar-days" class="accent-text h-4 w-4"></i>
                   <h2 class="text-xs font-bold text-white">คิววันนี้ / พรุ่งนี้</h2>
                 </div>
-                <button type="button" data-open-quick="event" class="btn-theme-soft inline-flex items-center gap-0.5 rounded-md px-2 py-0.5 text-[11.5px] font-medium">
-                  <i data-lucide="plus" class="h-3 w-3"></i>นัด
-                </button>
               </div>
               <div id="ovCalendarList" class="divide-y divide-slate-800/60 p-2.5 text-xs max-h-60 overflow-y-auto"></div>
             </div>
@@ -587,7 +522,6 @@
             <input id="hideInternalToggle" type="checkbox" checked class="accent-amber-400" />
             <span>ซ่อนโอนภายใน</span>
           </label>
-          <button type="button" data-open-quick="tx" class="btn-theme-primary rounded-lg px-3 py-2 text-xs font-semibold">+ บันทึก</button>
         </div>
       </div>
 
@@ -986,9 +920,9 @@
     </section>
   </main>
 
-  <!-- Floating Quick Action Button (+) -->
-  <button id="fabQuickBtn" type="button" aria-label="เพิ่มรายการด่วน (N)" title="เพิ่มรายการด่วน (N)" class="fab-pos fixed z-40 flex items-center justify-center rounded-2xl shadow-xl transition hover:scale-105 active:scale-95" style="height: 3.25rem; width: 3.25rem;">
-    <i data-lucide="plus" class="h-6 w-6"></i>
+  <!-- Floating Flower Concierge Chat Button -->
+  <button id="fabFlowerBtn" type="button" aria-label="เปิดแชต Flower Concierge (F)" title="คุยกับ Flower (F)" class="fab-pos fixed z-40 flex items-center justify-center rounded-2xl shadow-xl transition hover:scale-105 active:scale-95" style="height: 3.25rem; width: 3.25rem;">
+    <i data-lucide="sparkles" class="h-6 w-6"></i>
   </button>
 
   <!-- Mobile Sticky Bottom Navigation Bar -->
@@ -1012,175 +946,6 @@
       </button>
     </div>
   </nav>
-
-  <!-- Quick Action Sheet Modal -->
-  <div id="quickModal" role="dialog" aria-modal="true" aria-labelledby="quickModalTitle" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/80 backdrop-blur-sm sm:items-center sm:p-4">
-    <div id="quickSheetCard" class="glass-card sheet-pb w-full max-w-lg rounded-t-3xl border-slate-700 p-5 sm:rounded-2xl max-h-[92vh] overflow-y-auto">
-      <div id="quickSheetDragZone" class="sm:hidden">
-        <div class="sheet-drag-handle" aria-hidden="true"></div>
-      </div>
-      <div class="mb-3 flex items-center justify-between">
-        <h3 id="quickModalTitle" class="text-base font-bold text-white">เพิ่มรายการด่วน (Quick Action)</h3>
-        <button id="closeQuickBtn" type="button" aria-label="ปิดหน้าต่าง" class="touch-target flex items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
-          <i data-lucide="x" class="h-5 w-5"></i>
-        </button>
-      </div>
-
-      <div class="mb-4 grid grid-cols-3 gap-1.5 rounded-xl bg-slate-950 p-1">
-        <button type="button" data-quick-tab="tx" class="qtab-btn btn-theme-primary rounded-lg px-2 py-2 text-xs font-semibold">เงิน</button>
-        <button type="button" data-quick-tab="task" class="qtab-btn rounded-lg px-2 py-2 text-xs font-semibold text-slate-300 hover:text-white">งาน</button>
-        <button type="button" data-quick-tab="event" class="qtab-btn rounded-lg px-2 py-2 text-xs font-semibold text-slate-300 hover:text-white">นัดหมาย</button>
-      </div>
-
-      <!-- Quick Tx Form -->
-      <form id="quickTxForm" class="space-y-3">
-        <!-- Smart Quick-Tx Frequent Presets -->
-        <div id="qTxSmartPresetsWrap" class="hidden space-y-1">
-          <p class="text-[11.5px] font-medium text-slate-400">รายการใช้บ่อย (1 แตะกรอกให้เลย)</p>
-          <div id="qTxSmartPresets" class="flex flex-wrap gap-1.5"></div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-tx-type="รายจ่าย" class="tx-type-btn rounded-xl border border-rose-500/50 bg-rose-500/20 py-2 text-xs font-semibold text-rose-200">รายจ่าย</button>
-          <button type="button" data-tx-type="รายรับ" class="tx-type-btn rounded-xl border border-slate-700 bg-slate-900 py-2 text-xs font-semibold text-slate-300">รายรับ</button>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="qTxAmount" class="mb-1 block text-[11.5px] text-slate-400">จำนวนเงิน (บาท) *</label>
-            <input id="qTxAmount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="num-display w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-semibold text-white focus:outline-none" />
-          </div>
-          <div>
-            <label for="qTxDate" class="mb-1 block text-[11.5px] text-slate-400">วันที่</label>
-            <input id="qTxDate" type="date" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none" />
-          </div>
-        </div>
-        <!-- Quick Amount Nudge Buttons -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] text-slate-400">เพิ่มเร็ว:</span>
-          <button type="button" data-amt-nudge="50" class="accent-chip num-display rounded-lg px-2.5 py-1 text-xs font-semibold">+50</button>
-          <button type="button" data-amt-nudge="100" class="accent-chip num-display rounded-lg px-2.5 py-1 text-xs font-semibold">+100</button>
-          <button type="button" data-amt-nudge="500" class="accent-chip num-display rounded-lg px-2.5 py-1 text-xs font-semibold">+500</button>
-        </div>
-        <div>
-          <div class="mb-1 flex items-center justify-between gap-2">
-            <label for="qTxItem" class="block text-[11.5px] text-slate-400">รายการ *</label>
-            <span id="qTxCatHint" class="accent-text hidden text-[11px] font-medium"></span>
-          </div>
-          <input id="qTxItem" type="text" required placeholder="เช่น ข้าวกลางวัน + กาแฟ" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none" />
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="qTxCategory" class="mb-1 block text-[11.5px] text-slate-400">หมวดหมู่</label>
-            <select id="qTxCategory" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none"></select>
-          </div>
-          <div>
-            <label for="qTxPayment" class="mb-1 block text-[11.5px] text-slate-400">ช่องทาง</label>
-            <select id="qTxPayment" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none">
-              <option value="โอนเงิน">โอนเงิน (TTB)</option>
-              <option value="พร้อมเพย์">พร้อมเพย์</option>
-              <option value="บัตรเครดิต">บัตรเครดิต</option>
-              <option value="เงินสด">เงินสด</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label for="qTxNote" class="mb-1 block text-[11.5px] text-slate-400">หมายเหตุ</label>
-          <input id="qTxNote" type="text" placeholder="(ไม่บังคับ)" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none" />
-        </div>
-        <button type="submit" class="btn-theme-primary w-full rounded-xl py-2.5 text-sm font-semibold">บันทึกรายการ</button>
-      </form>
-
-      <!-- Quick Task Form -->
-      <form id="quickTaskForm" class="hidden space-y-3">
-        <div>
-          <label for="qTaskTitle" class="mb-1 block text-[11.5px] text-slate-400">ชื่องาน / สิ่งที่ต้องทำ *</label>
-          <input id="qTaskTitle" type="text" required placeholder="เช่น ส่งเอกสารเบิกค่าเดินทาง" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none" />
-        </div>
-        <!-- Quick Task Date Chips -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] text-slate-400">กำหนดเร็ว:</span>
-          <button type="button" data-task-date-chip="today" class="accent-chip rounded-lg px-2.5 py-1 text-xs font-medium">วันนี้</button>
-          <button type="button" data-task-date-chip="tomorrow" class="accent-chip rounded-lg px-2.5 py-1 text-xs font-medium">พรุ่งนี้</button>
-          <button type="button" data-task-date-chip="+3d" class="accent-chip rounded-lg px-2.5 py-1 text-xs font-medium">+3 วัน</button>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="qTaskDate" class="mb-1 block text-[11.5px] text-slate-400">ครบกำหนดวันที่</label>
-            <input id="qTaskDate" type="date" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none" />
-          </div>
-          <div>
-            <label for="qTaskTime" class="mb-1 block text-[11.5px] text-slate-400">เวลาเตือน</label>
-            <input id="qTaskTime" type="time" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="qTaskPriority" class="mb-1 block text-[11.5px] text-slate-400">ความสำคัญ</label>
-            <select id="qTaskPriority" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none">
-              <option value="High">สูง (High)</option>
-              <option value="Medium" selected>ปกติ (Medium)</option>
-              <option value="Low">ต่ำ (Low)</option>
-            </select>
-          </div>
-          <div>
-            <label for="qTaskCategory" class="mb-1 block text-[11.5px] text-slate-400">หมวด</label>
-            <select id="qTaskCategory" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none">
-              <option value="personal">ส่วนตัว</option>
-              <option value="work">งาน</option>
-              <option value="finance">การเงิน</option>
-              <option value="trade">เทรด</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label for="qTaskNotes" class="mb-1 block text-[11.5px] text-slate-400">รายละเอียด</label>
-          <input id="qTaskNotes" type="text" placeholder="(ไม่บังคับ)" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none" />
-        </div>
-        <button type="submit" class="btn-theme-primary w-full rounded-xl py-2.5 text-sm font-semibold">เพิ่มงาน</button>
-      </form>
-
-      <!-- Quick Event Form -->
-      <form id="quickEventForm" class="hidden space-y-3">
-        <div>
-          <label for="qEvTitle" class="mb-1 block text-[11.5px] text-slate-400">ชื่อนัดหมาย *</label>
-          <input id="qEvTitle" type="text" required placeholder="เช่น ประชุมทีม / ตีกอล์ฟ" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none" />
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-ev-cat="work" class="ev-cat-btn rounded-xl border border-blue-500/50 bg-blue-500/20 py-2 text-[11.5px] font-semibold text-blue-200">งาน (น้ำเงิน • เตือน 1 วัน)</button>
-          <button type="button" data-ev-cat="personal" class="ev-cat-btn rounded-xl border border-slate-700 bg-slate-900 py-2 text-[11.5px] font-semibold text-slate-300">ส่วนตัว (ม่วง • เตือน 1 ชม.)</button>
-        </div>
-        <div>
-          <label class="mb-1 block text-[11.5px] text-slate-400">ระดับความสำคัญ (Google Calendar • 0 LINE Push)</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-ev-pri="normal" class="ev-pri-btn rounded-xl border border-slate-500/60 bg-slate-800/90 py-2 text-[11.5px] font-semibold text-white">ธรรมดา</button>
-            <button type="button" data-ev-pri="high" class="ev-pri-btn rounded-xl border border-slate-700 bg-slate-900 py-2 text-[11.5px] font-semibold text-slate-300">🚨 สำคัญมาก (เตือนย้ำ 3 รอบ)</button>
-          </div>
-        </div>
-        <!-- Quick Event Time Chips -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] text-slate-400">เวลาเร็ว:</span>
-          <button type="button" data-ev-time-chip="+1h" class="accent-chip rounded-lg px-2.5 py-1 text-xs font-medium">+1 ชม.</button>
-          <button type="button" data-ev-time-chip="today" class="accent-chip rounded-lg px-2.5 py-1 text-xs font-medium">วันนี้ 19:00</button>
-          <button type="button" data-ev-time-chip="tomorrow" class="accent-chip rounded-lg px-2.5 py-1 text-xs font-medium">พรุ่งนี้ 10:00</button>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="qEvStart" class="mb-1 block text-[11.5px] text-slate-400">เริ่ม *</label>
-            <input id="qEvStart" type="datetime-local" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white focus:outline-none" />
-          </div>
-          <div>
-            <label for="qEvEnd" class="mb-1 block text-[11.5px] text-slate-400">สิ้นสุด</label>
-            <input id="qEvEnd" type="datetime-local" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white focus:outline-none" />
-          </div>
-        </div>
-        <div>
-          <label for="qEvDesc" class="mb-1 block text-[11.5px] text-slate-400">รายละเอียด</label>
-          <input id="qEvDesc" type="text" placeholder="สถานที่ / หมายเหตุ" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none" />
-        </div>
-        <button type="submit" class="btn-theme-primary w-full rounded-xl py-2.5 text-sm font-semibold">สร้างนัดหมาย Google Calendar</button>
-      </form>
-    </div>
-  </div>
 
   <!-- Edit Transaction Modal -->
   <div id="editTxModal" role="dialog" aria-modal="true" aria-labelledby="editTxModalTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
@@ -1469,7 +1234,7 @@
       <div id="cmdPaletteList" class="max-h-80 overflow-y-auto py-1.5 text-xs"></div>
       <div class="flex items-center justify-between border-t border-slate-800/80 bg-slate-950/60 px-4 py-2 text-[11px] text-slate-400">
         <span>↑↓ เลือก • Enter ทำงาน • Esc ปิด</span>
-        <span>ปุ่มลัด: 1-4 แท็บ • N เพิ่ม • P ซ่อนเงิน • R รีเฟรช</span>
+        <span>ปุ่มลัด: 1-4 แท็บ • F แชต Flower • P ซ่อนเงิน • R รีเฟรช</span>
       </div>
     </div>
   </div>
@@ -1519,8 +1284,8 @@
     <button id="toastActionBtn" type="button" class="btn-theme-soft hidden shrink-0 rounded-lg px-2.5 py-1 text-[11.5px] font-semibold"></button>
   </div>
 
-  <script defer src="./js/offline-queue.js?v=15"></script>
-  <script defer src="./js/app.js?v=15"></script>
-  <script defer src="./js/fx-engine.js?v=15"></script>
+  <script defer src="./js/offline-queue.js?v=16"></script>
+  <script defer src="./js/app.js?v=16"></script>
+  <script defer src="./js/fx-engine.js?v=16"></script>
 </body>
 </html>

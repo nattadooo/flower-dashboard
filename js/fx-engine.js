@@ -223,7 +223,7 @@
     if (target.closest('select, input[type="checkbox"], input[type="radio"], label, .theme-swatch')) {
       return 'control';
     }
-    if (target.closest('button, a, [role="button"], .tab-btn, .bottom-nav-btn, [data-ask-chip], [data-bot-cmd], [data-open-quick], [data-jump-tab], .cmd-item')) {
+    if (target.closest('button, a, [role="button"], .tab-btn, .bottom-nav-btn, [data-bot-cmd], [data-jump-tab], .cmd-item')) {
       return 'button';
     }
     if (target.closest('main .glass-card')) {
@@ -236,7 +236,7 @@
      Magnetic Hover Effect for Key Buttons & Tabs
      ------------------------------------------------------------------------ */
   const MAGNETIC_SELECTOR =
-    '.tab-btn, #openSettingsBtn, #refreshBtn, #fabQuickBtn, #askFlowerBtn, [data-ask-chip], .cursor-toggle-btn, [data-bot-cmd], #openCmdPaletteBtn, #openFlowerDrawerBtn, #stealthToggleBtn';
+    '.tab-btn, #openSettingsBtn, #refreshBtn, #fabFlowerBtn, .cursor-toggle-btn, [data-bot-cmd], #openCmdPaletteBtn, #stealthToggleBtn';
   let activeMagneticEl = null;
 
   function releaseMagnetic() {
@@ -263,7 +263,7 @@
     const cy = rect.top + rect.height / 2;
     const dx = clientX - cx;
     const dy = clientY - cy;
-    const strength = el.id === 'fabQuickBtn' ? 0.22 : 0.13;
+    const strength = el.id === 'fabFlowerBtn' ? 0.22 : 0.13;
     const tx = Math.max(-6, Math.min(6, dx * strength));
     const ty = Math.max(-4.5, Math.min(4.5, dy * strength));
     el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;

@@ -702,20 +702,6 @@ main .glass-card > * {
   }
 }
 
-/* Executive Greeting Strip & Insight Banner */
-.exec-greeting-strip {
-  border-color: rgba(var(--accent-rgb), 0.26) !important;
-  background: linear-gradient(120deg, rgba(var(--accent-rgb), 0.10) 0%, rgba(15, 20, 34, 0.85) 55%, rgba(var(--accent-3-rgb), 0.06) 100%) !important;
-}
-
-#insightBanner {
-  border-color: rgba(var(--accent-rgb), 0.30) !important;
-  background: linear-gradient(95deg, rgba(var(--accent-rgb), 0.10) 0%, rgba(15, 20, 34, 0.86) 55%, rgba(var(--accent-2-rgb), 0.08) 100%) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 12px 32px -14px rgba(var(--accent-rgb), 0.22);
-}
-
 .fx-card-enter {
   animation: fx-card-rise 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--stagger, 0ms);
@@ -980,7 +966,7 @@ body.stealth-mode .sensitive-val {
   box-shadow: 0 0 16px -5px rgba(var(--accent-rgb), 0.42);
 }
 
-#fabQuickBtn {
+#fabFlowerBtn {
   overflow: hidden;
   background: var(--fab-grad) !important;
   color: var(--btn-ink, #070A12) !important;
@@ -994,7 +980,7 @@ body.stealth-mode .sensitive-val {
   -webkit-transform: translateZ(0);
 }
 
-#fabQuickBtn:hover {
+#fabFlowerBtn:hover {
   animation: none;
   box-shadow:
     0 16px 36px -6px var(--tab-glow),
@@ -1021,7 +1007,6 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* Modal Pop-in Feel (All Modals) */
-#quickModal.flex > .glass-card,
 #editTxModal.flex > .glass-card,
 #editTaskModal.flex > .glass-card,
 #budgetModal.flex > .glass-card,
@@ -1570,7 +1555,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 /* Accessibility: Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .fx-orb, .fx-scanline, .brand-logo-wrap::before, .cyber-header::after,
-  #statusBadge > span::after, #fabQuickBtn, .fx-card-enter,
+  #statusBadge > span::after, #fabFlowerBtn, .fx-card-enter,
   .cal-item-urgent, .cal-item-urgent::after, .cal-urgent-beacon::after,
   .pos-dot-live::after, .thinking-dots span {
     animation: none !important;

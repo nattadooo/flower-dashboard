@@ -1349,88 +1349,6 @@
       sel.classList.toggle('hidden', !show);
     }
 
-    function buildInsight(logs) {
-      const hs = getActiveHealthSummary();
-      const sleeps = logs.map((l) => Number(l.sleep_hours)).filter((n) => n > 0);
-      const avgSleep = sleeps.length ? sleeps.reduce((a, b) => a + b, 0) / sleeps.length : 0;
-      const tips = [];
-      if (hs.anomalyLevel === 'ALERT' && hs.anomalies && hs.anomalies.length) {
-        tips.push('⚠️ เตือนสุขภาพ: ' + hs.anomalies[0]);
-      } else if (hs.readiness && hs.readiness.score !== null) {
-        tips.push(`Readiness ${hs.readiness.score}/100 (${hs.readiness.grade})`);
-      }
-      if (avgSleep > 0) tips.push(`นอนเฉลี่ย ${avgSleep.toFixed(1)} ชม.`);
-      const openTasks = (state.data.tasks || []).filter((t) => String(t.status || 'Open').toLowerCase() !== 'done').length;
-      if (openTasks > 0) tips.push(`งานค้าง ${openTasks} งาน`);
-      const bot = state.data && state.data.botStatus;
-      if (bot && bot.state) {
-        const dPct = Number(bot.daily_pnl_pct || 0);
-        tips.push(`บอททอง ${bot.state} (${dPct >= 0 ? '+' : ''}${dPct.toFixed(2)}%)`);
-      }
-      return tips.length ? tips.join(' • ') : 'พร้อมใช้งานครับ — สั่งงาน Flower หรือกด + เพื่อเพิ่มข้อมูลได้ทันที';
-    }
-
-    function renderExecutiveGreeting(ctx) {
-      const titleEl = document.getElementById('execGreetingTitle');
-      const dateEl = document.getElementById('execGreetingDate');
-      const hlEl = document.getElementById('execGreetingHighlight');
-      if (!titleEl || !hlEl) return;
-
-      const hr = getBangkokHour();
-      let greet = 'สวัสดีตอนเช้าครับ';
-      if (hr >= 12 && hr < 17) greet = 'สวัสดีตอนบ่ายครับ';
-      else if (hr >= 17 && hr < 21) greet = 'สวัสดีตอนเย็นครับ';
-      else if (hr >= 21 || hr < 5) greet = 'สวัสดีตอนดึกครับ';
-      titleEl.textContent = greet;
-
-      if (dateEl) {
-        try {
-          dateEl.textContent = new Intl.DateTimeFormat('th-TH', {
-            timeZone: 'Asia/Bangkok',
-            weekday: 'short',
-            day: 'numeric',
-            month: 'short',
-          }).format(new Date());
-        } catch (e) {
-          dateEl.textContent = shortDate(getTodayIso());
-        }
-      }
-
-      // Dynamic 1-line top priority highlight
-      const events = Array.isArray(state.data.calendarToday) ? state.data.calendarToday : [];
-      const nowMs = Date.now();
-      const upcomingEv = events.find((ev) => {
-        const dt = parseIsoOrThDate(ev.start);
-        return dt && dt.getTime() >= nowMs - 1800000;
-      }) || events[0];
-      const hs = ctx ? ctx.hs : getActiveHealthSummary();
-      const todayIso = getTodayIso();
-      const overdueCount = (state.data.tasks || []).filter((t) =>
-        String(t.status || 'Open').toLowerCase() !== 'done' && t.due_date && String(t.due_date).slice(0, 10) < todayIso
-      ).length;
-      const bot = state.data && state.data.botStatus;
-
-      if (hs.anomalyLevel === 'ALERT' && hs.anomalies && hs.anomalies.length) {
-        hlEl.textContent = `โฟกัสวันนี้: ${hs.anomalies[0]} — ดูแลการพักผ่อนเป็นอันดับแรกนะครับ`;
-      } else if (upcomingEv) {
-        const clean = String(upcomingEv.title || '').replace(/^\s*🚨\s*\[สำคัญมาก\]\s*/g, '').trim();
-        const dt = parseIsoOrThDate(upcomingEv.start);
-        const tm = upcomingEv.allDay ? 'ทั้งวัน' : (dt ? formatBangkokHm(dt) + ' น.' : '');
-        const rdPart = hs.readiness && hs.readiness.score != null ? ` • Readiness ${hs.readiness.score}/100` : '';
-        hlEl.textContent = `คิวสำคัญถัดไป: ${clean}${tm ? ' (' + tm + ')' : ''}${rdPart}`;
-      } else if (overdueCount > 0) {
-        hlEl.textContent = `มีงานเกินกำหนด ${overdueCount} รายการที่รอเคลียร์วันนี้`;
-      } else if (hs.readiness && hs.readiness.score != null) {
-        const botPart = bot && bot.state ? ` • Auto-Bot ${bot.state} (${Number(bot.open_positions_count || 0)} ไม้)` : '';
-        hlEl.textContent = `Readiness วันนี้ ${hs.readiness.score}/100 (${hs.readiness.label})${botPart}`;
-      } else if (bot && bot.state) {
-        const dPct = Number(bot.daily_pnl_pct || 0);
-        hlEl.textContent = `Auto-Bot สถานะ ${bot.state} • ถือ ${bot.open_positions_count || 0} ไม้ • Daily ${dPct >= 0 ? '+' : ''}${dPct.toFixed(2)}%`;
-      } else {
-        hlEl.textContent = 'ทุกอย่างเรียบร้อยดี — กด ⌘K หรือเปิด Flower Concierge เพื่อสั่งงานได้ทันที';
-      }
-    }
-
     function renderSyncHealthStrip() {
       const el = document.getElementById('syncHealthStrip');
       if (!el) return;
@@ -1622,9 +1540,7 @@
           calEl.innerHTML = renderEmptyState({
             icon: 'calendar-plus',
             title: 'ไม่มีนัดหมายวันนี้ / พรุ่งนี้',
-            subtitle: 'เพิ่มนัดสำคัญลง Google Calendar ได้ทันที',
-            actionLabel: '+ เพิ่มนัดแรก',
-            actionAttr: 'data-open-quick="event"',
+            subtitle: 'สามารถพิมพ์สั่ง Flower สร้างนัดหมายได้ทันที',
           });
         } else {
           calEl.innerHTML = events.map((ev) => {
@@ -1726,9 +1642,7 @@
           taskEl.innerHTML = renderEmptyState({
             icon: 'check-circle-2',
             title: state.taskFilter === 'overdue' ? 'ไม่มีงานเกินกำหนด 🎉' : (state.taskFilter === 'done' ? 'ยังไม่มีงานที่ทำเสร็จ' : 'ไม่มีงานค้าง 🎉'),
-            subtitle: state.taskFilter === 'all' ? 'พิมพ์เพิ่มงานด่วนด้านบน หรือกดปุ่มด้านล่าง' : 'สลับตัวกรองเพื่อดูงานอื่น',
-            actionLabel: state.taskFilter === 'all' ? '+ เพิ่มงานใหม่' : '',
-            actionAttr: state.taskFilter === 'all' ? 'data-open-quick="task"' : '',
+            subtitle: state.taskFilter === 'all' ? 'พิมพ์เพิ่มงานด่วนด้านบนได้เลย' : 'สลับตัวกรองเพื่อดูงานอื่น',
           });
         } else {
           taskEl.innerHTML = filteredTasks.slice(0, 20).map((t) => {
@@ -2121,7 +2035,7 @@
       if (totalEl) totalEl.textContent = `${totalCount} รายการ • ${formatBahtExact(totalExpense)}`;
       if (!box) return;
       if (!catStats.length) {
-        box.innerHTML = renderEmptyState({ icon: 'bar-chart-3', title: 'ไม่มีรายจ่ายในเดือนที่เลือก', subtitle: 'เพิ่มรายการแรกเพื่อดูสถิติแยกตามหมวดหมู่', actionLabel: '+ เพิ่มรายการแรก', actionAttr: 'data-open-quick="tx"' });
+        box.innerHTML = renderEmptyState({ icon: 'bar-chart-3', title: 'ไม่มีรายจ่ายในเดือนที่เลือก', subtitle: 'สามารถพิมพ์บันทึกรายจ่ายผ่านแชต Flower ได้เลย' });
         refreshIcons(box);
         return;
       }
@@ -2196,9 +2110,7 @@
         tbody.innerHTML = `<tr class="empty-row"><td colspan="6" class="px-4 py-4">${renderEmptyState({
           icon: 'receipt',
           title: 'ไม่พบรายการที่ตรงกับตัวกรอง',
-          subtitle: 'ลองเปลี่ยนคำค้นหา หรือบันทึกรายการใหม่ได้เลย',
-          actionLabel: '+ เพิ่มรายการแรก',
-          actionAttr: 'data-open-quick="tx"',
+          subtitle: 'ลองเปลี่ยนคำค้นหา หรือพิมพ์บันทึกรายการใหม่ผ่านแชต Flower',
         })}</td></tr>`;
         refreshIcons(tbody);
         return;
@@ -3604,7 +3516,6 @@
     }
 
     function renderOverviewTab(ctx) {
-      renderExecutiveGreeting(ctx);
       const pTag = state.period === 'all' ? '(ทั้งหมด)' : `(${state.period} วัน)`;
       document.getElementById('kpiPeriodTag1').textContent = pTag;
 
@@ -3812,7 +3723,6 @@
       syncPeriodSelectVisibility();
       const ctx = computeRenderContext();
       state.renderCtx = ctx;
-      document.getElementById('insightText').textContent = buildInsight(ctx.logs);
       state.dirtyTabs = { overview: true, health: true, finance: true, autobot: true };
       renderTabIfDirty(state.activeTab, ctx);
       renderActiveTabCharts();
@@ -3859,9 +3769,7 @@
       const isInit = Boolean(loading);
       state.isInitialLoading = isInit;
       const skel = document.getElementById('loadingSkeleton');
-      const insight = document.getElementById('insightBanner');
       if (skel) skel.classList.toggle('hidden', !isInit);
-      if (insight) insight.classList.toggle('hidden', isInit);
       ['overview', 'health', 'finance', 'autobot'].forEach((t) => {
         const sec = document.getElementById('tab-' + t);
         if (sec) sec.classList.toggle('hidden', isInit || t !== state.activeTab);
@@ -3969,132 +3877,10 @@
 
     function populateCategorySelects() {
       const opts = ALL_CATEGORIES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      ['qTxCategory', 'eTxCategory', 'bCategory', 'rCategory'].forEach((id) => {
+      ['eTxCategory', 'bCategory', 'rCategory'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = opts;
       });
-    }
-
-    /* ------------------------------------------------------------------------
-       Smart Quick-Tx: Frequent Presets + Amount Nudges + Auto-Category Hint
-       ------------------------------------------------------------------------ */
-    const CATEGORY_KEYWORDS = [
-      { cat: 'อาหาร', re: /กาแฟ|ข้าว|อาหาร|ก๋วยเตี๋ยว|ชา|ขนม|มื้อ|เบียร์|น้ำดื่ม|บุฟเฟต์|ส้มตำ|cafe|coffee|food|lunch|dinner/i },
-      { cat: 'เดินทาง', re: /น้ำมัน|ทางด่วน|แกร็บ|grab|bolt|รถไฟฟ้า|bts|mrt|จอดรถ|ตั๋ว|เครื่องบิน|แท็กซี่|taxi/i },
-      { cat: 'กีฬา', re: /กอล์ฟ|บอล|ฟิตเนส|วิ่ง|ว่ายน้ำ|สนาม|gym|golf|sport/i },
-      { cat: 'ที่พัก', re: /ค่าไฟ|ค่าน้ำ|ค่าเช่า|เน็ต|อินเทอร์เน็ต|ส่วนกลาง|คอนโด|บ้าน|wifi/i },
-      { cat: 'แอป/สมัครสมาชิก', re: /netflix|spotify|youtube|icloud|chatgpt|gemini|apple|google one|subscription|แอป/i },
-      { cat: 'หนี้สิน/บัตรเครดิต', re: /บัตรเครดิต|ผ่อน|ค่างวด|สินเชื่อ|ดอกเบี้ย|credit/i },
-      { cat: 'ประกันรถ', re: /ประกัน|พ\.ร\.บ|ต่อภาษี|ซ่อมรถ|ยาง|ล้างรถ/i },
-      { cat: 'ครอบครัว', re: /ครอบครัว|แม่|พ่อ|ที่บ้าน|ลูก/i },
-      { cat: 'ของใช้', re: /ของใช้|สบู่|แชมพู|เซเว่น|7-11|โลตัส|บิ๊กซี|ซุปเปอร์|shopee|lazada/i },
-      { cat: 'เงินเดือน', re: /เงินเดือน|โบนัส|ค่าตอบแทน|รายได้|salary/i },
-      { cat: 'เทรด/ลงทุน', re: /เทรด|หุ้น|ทอง|คริปโต|กองทุน|exness|mt5|dca/i },
-    ];
-
-    function suggestCategoryForItem(text) {
-      const q = String(text || '').trim().toLowerCase();
-      if (q.length < 2) return null;
-      // 1. Check historical transactions first
-      const txs = Array.isArray(state.data.transactions) ? state.data.transactions : [];
-      for (let i = txs.length - 1; i >= 0; i--) {
-        const it = String((txs[i] && txs[i].item) || '').toLowerCase();
-        if (it && (it === q || it.includes(q) || q.includes(it)) && txs[i].category && ALL_CATEGORIES.includes(txs[i].category)) {
-          return txs[i].category;
-        }
-      }
-      // 2. Keyword match
-      for (let i = 0; i < CATEGORY_KEYWORDS.length; i++) {
-        if (CATEGORY_KEYWORDS[i].re.test(q)) return CATEGORY_KEYWORDS[i].cat;
-      }
-      return null;
-    }
-
-    function renderSmartQuickTxPresets() {
-      const wrap = document.getElementById('qTxSmartPresetsWrap');
-      const box = document.getElementById('qTxSmartPresets');
-      if (!wrap || !box) return;
-      const txs = (Array.isArray(state.data.transactions) ? state.data.transactions : []).filter((t) => t && t.item && !isInternalTx(t));
-      const freqMap = {};
-      txs.forEach((t) => {
-        const key = String(t.item).trim();
-        if (!key) return;
-        if (!freqMap[key]) {
-          freqMap[key] = { item: key, count: 0, amount: Number(t.amount || 0), category: t.category || 'อื่นๆ', payment: t.payment || 'โอนเงิน', type: t.type || 'รายจ่าย' };
-        }
-        freqMap[key].count += 1;
-        freqMap[key].amount = Number(t.amount || freqMap[key].amount);
-      });
-      const presets = Object.values(freqMap).sort((a, b) => b.count - a.count || a.amount - b.amount).slice(0, 5);
-      // Fill with recurring bills if fewer than 4
-      if (presets.length < 4) {
-        (state.data.recurringBills || []).forEach((b) => {
-          if (presets.length < 5 && !presets.some((p) => p.item === b.name)) {
-            presets.push({ item: b.name, amount: Number(b.amount || 0), category: b.category || 'อื่นๆ', payment: b.payment_method || 'โอนเงิน', type: 'รายจ่าย' });
-          }
-        });
-      }
-      if (!presets.length) {
-        wrap.classList.add('hidden');
-        return;
-      }
-      wrap.classList.remove('hidden');
-      box.innerHTML = presets.map((p, idx) => `<button type="button" data-tx-preset="${idx}" class="accent-chip rounded-full px-2.5 py-1 text-[11.5px] font-medium">⚡ ${escapeHtml(p.item)} <span class="num-display accent-text">${formatBaht(p.amount)}</span></button>`).join('');
-      box.querySelectorAll('[data-tx-preset]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const p = presets[Number(btn.getAttribute('data-tx-preset'))];
-          if (!p) return;
-          hapticTap(10);
-          setQuickTxTypeUI(p.type || 'รายจ่าย');
-          document.getElementById('qTxItem').value = p.item;
-          document.getElementById('qTxAmount').value = p.amount;
-          const catSel = document.getElementById('qTxCategory');
-          if (catSel && ALL_CATEGORIES.includes(p.category)) catSel.value = p.category;
-          const paySel = document.getElementById('qTxPayment');
-          if (paySel && Array.from(paySel.options).some((o) => o.value === p.payment)) paySel.value = p.payment;
-          state.quickTxCatManual = true;
-          const hint = document.getElementById('qTxCatHint');
-          if (hint) { hint.textContent = `เลือกหมวด "${p.category}" ให้แล้ว`; hint.classList.remove('hidden'); }
-        });
-      });
-    }
-
-    function setQuickTxTypeUI(type) {
-      state.quickTxType = type;
-      document.querySelectorAll('.tx-type-btn').forEach((x) => {
-        const act = x.dataset.txType === state.quickTxType;
-        x.className = 'tx-type-btn rounded-xl border py-2 text-xs font-semibold ' + (act ? (state.quickTxType === 'รายรับ' ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200' : 'border-rose-500/50 bg-rose-500/20 text-rose-200') : 'border-slate-700 bg-slate-900 text-slate-300');
-      });
-    }
-
-    function switchQuickTab(tab) {
-      document.querySelectorAll('.qtab-btn').forEach((b) => {
-        const act = b.dataset.quickTab === tab;
-        b.className = 'qtab-btn rounded-lg px-2 py-2 text-xs font-semibold ' + (act ? 'btn-theme-primary' : 'text-slate-300 hover:text-white');
-      });
-      ['tx', 'task', 'event'].forEach((k) => {
-        const f = document.getElementById('quick' + k.charAt(0).toUpperCase() + k.slice(1) + 'Form');
-        if (f) f.classList.toggle('hidden', k !== tab);
-      });
-    }
-
-    function openQuickModal(tab = 'tx') {
-      document.getElementById('qTxDate').value = getTodayIso();
-      document.getElementById('qTaskDate').value = getTodayIso();
-      state.quickTxCatManual = false;
-      const hint = document.getElementById('qTxCatHint');
-      if (hint) hint.classList.add('hidden');
-      renderSmartQuickTxPresets();
-
-      const nextHourMs = (Math.floor(Date.now() / 3600000) + 1) * 3600000;
-      const startDt = new Date(nextHourMs);
-      const endDt = new Date(nextHourMs + 3600000);
-      const bkkIso = (dt) => `${formatBangkokYmd(dt)}T${formatBangkokHm(dt)}`;
-      document.getElementById('qEvStart').value = bkkIso(startDt);
-      document.getElementById('qEvEnd').value = bkkIso(endDt);
-      switchQuickTab(tab);
-      openModal('quickModal');
-      hapticTap(10);
     }
 
     function openEditTxModal(tx) {
@@ -4239,22 +4025,12 @@
       state.chatHistory.push({ role: 'ai', text: '', thinking: true });
       renderFlowerDrawerMessages();
 
-      const ovBox = document.getElementById('askFlowerReplyBox');
-      const ovReply = document.getElementById('askFlowerReplyText');
-      if (opts.updateOverviewBox && ovBox && ovReply) {
-        ovBox.classList.remove('hidden');
-        ovReply.innerHTML = '<span class="inline-flex items-center gap-2 text-slate-300">Flower กำลังคิด<span class="thinking-dots"><span></span><span></span><span></span></span></span>';
-      }
-
       const sendBtn = document.getElementById('flowerDrawerSendBtn');
-      const ovBtn = document.getElementById('askFlowerBtn');
       if (sendBtn) sendBtn.disabled = true;
-      if (ovBtn) ovBtn.disabled = true;
 
       const res = await sendDashboardAction('ask_flower', { text }, { timeoutMs: 45000 });
 
       if (sendBtn) sendBtn.disabled = false;
-      if (ovBtn) ovBtn.disabled = false;
 
       // Replace thinking placeholder
       state.chatHistory = state.chatHistory.filter((m) => !m.thinking);
@@ -4269,9 +4045,6 @@
       }
       renderFlowerDrawerMessages();
 
-      if (opts.updateOverviewBox && ovBox && ovReply) {
-        ovReply.innerHTML = formatFlowerMarkdown(replyText);
-      }
       if (res.status === 'ok' && !res.demo) fetchLiveData(true);
       return res;
     }
@@ -4330,10 +4103,7 @@
         { id: 'tab-health', title: 'ไปที่แท็บ สุขภาพ Garmin', hint: '2', icon: 'heart-pulse', keywords: 'health garmin สุขภาพ นอน hrv readiness 2', run: () => switchTab('health') },
         { id: 'tab-finance', title: 'ไปที่แท็บ รายรับ-รายจ่าย (Finance)', hint: '3', icon: 'wallet', keywords: 'finance การเงิน รายรับ รายจ่าย งบ บิล ttb 3', run: () => switchTab('finance') },
         { id: 'tab-autobot', title: 'ไปที่แท็บ Auto-Bot (XAU + EUR)', hint: '4', icon: 'bot', keywords: 'autobot bot เทรด ทอง xau eur mt5 equity 4', run: () => switchTab('autobot') },
-        { id: 'ask-flower', title: 'เปิด Flower Concierge (ถาม AI)', hint: 'AI', icon: 'sparkles', keywords: 'ask flower ai chat แชต ถาม ผู้ช่วย', run: () => openFlowerDrawer() },
-        { id: 'quick-tx', title: '+ บันทึกรายรับ-รายจ่ายด่วน', hint: 'N', icon: 'plus-circle', keywords: 'quick add tx เงิน บันทึก รายจ่าย รายรับ', run: () => openQuickModal('tx') },
-        { id: 'quick-task', title: '+ เพิ่มงานที่ต้องทำ (Task)', hint: '', icon: 'check-square', keywords: 'task งาน เพิ่มงาน todo', run: () => openQuickModal('task') },
-        { id: 'quick-event', title: '+ สร้างนัดหมาย Google Calendar', hint: '', icon: 'calendar-plus', keywords: 'event calendar นัดหมาย ปฏิทิน', run: () => openQuickModal('event') },
+        { id: 'ask-flower', title: 'เปิด Flower Concierge (ถาม AI)', hint: 'F', icon: 'sparkles', keywords: 'ask flower ai chat แชต ถาม ผู้ช่วย', run: () => openFlowerDrawer() },
         { id: 'open-budget', title: 'ตั้งงบประมาณรายเดือน', hint: '', icon: 'pie-chart', keywords: 'budget งบ งบประมาณ', run: () => { switchTab('finance'); openModal('budgetModal'); } },
         { id: 'open-recurring', title: 'เพิ่มบิลประจำ / Subscription', hint: '', icon: 'repeat', keywords: 'recurring bill บิลประจำ subscription', run: () => { switchTab('finance'); openModal('recurringModal'); } },
         { id: 'toggle-stealth', title: state.stealthMode ? 'ปิดโหมดส่วนตัว (แสดงตัวเลขการเงิน)' : 'เปิดโหมดส่วนตัว (ซ่อนตัวเลขการเงิน)', hint: 'P', icon: state.stealthMode ? 'eye' : 'eye-off', keywords: 'stealth privacy hide ซ่อน เงิน ส่วนตัว p', run: () => applyStealthMode(!state.stealthMode, true) },
@@ -4418,59 +4188,6 @@
       renderCommandPaletteList('');
       openModal('cmdPaletteModal');
       setTimeout(() => { if (inp) inp.focus(); }, 30);
-    }
-
-    /* ------------------------------------------------------------------------
-       Bottom-Sheet Vertical Swipe-Down Gesture for #quickModal
-       ------------------------------------------------------------------------ */
-    function setupQuickSheetSwipeDown() {
-      const sheet = document.getElementById('quickSheetCard');
-      const dragZone = document.getElementById('quickSheetDragZone');
-      if (!sheet) return;
-      let startY = 0;
-      let deltaY = 0;
-      let dragging = false;
-
-      const onStart = (e) => {
-        if (window.innerWidth >= 640) return;
-        const touch = e.touches && e.touches[0];
-        if (!touch) return;
-        // Start swipe only when touching drag zone or scrolled to very top
-        if (sheet.scrollTop > 4 && (!dragZone || !dragZone.contains(e.target))) return;
-        startY = touch.clientY;
-        deltaY = 0;
-        dragging = true;
-        sheet.style.transition = 'none';
-      };
-      const onMove = (e) => {
-        if (!dragging) return;
-        const touch = e.touches && e.touches[0];
-        if (!touch) return;
-        deltaY = touch.clientY - startY;
-        if (deltaY > 0) {
-          sheet.style.transform = `translate3d(0, ${Math.min(deltaY, 260)}px, 0)`;
-        }
-      };
-      const onEnd = () => {
-        if (!dragging) return;
-        dragging = false;
-        sheet.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
-        if (deltaY > 90) {
-          sheet.style.transform = 'translate3d(0, 100%, 0)';
-          setTimeout(() => {
-            closeModal('quickModal');
-            sheet.style.transform = '';
-            sheet.style.transition = '';
-          }, 180);
-        } else {
-          sheet.style.transform = '';
-          setTimeout(() => { sheet.style.transition = ''; }, 220);
-        }
-      };
-
-      sheet.addEventListener('touchstart', onStart, { passive: true });
-      sheet.addEventListener('touchmove', onMove, { passive: true });
-      sheet.addEventListener('touchend', onEnd, { passive: true });
     }
 
     function isValidAppsScriptUrl(url) {
@@ -4572,10 +4289,7 @@
         switchTab(targetTab, { skipHistory: true, silentHaptic: true, noScroll: true });
       }
 
-      const quickParam = String(params.get('quick') || '').toLowerCase();
-      if (['tx', 'task', 'event'].includes(quickParam)) {
-        setTimeout(() => openQuickModal(quickParam), 120);
-      } else if (params.get('ask') === '1') {
+      if (params.get('ask') === '1') {
         setTimeout(() => openFlowerDrawer(), 120);
       }
     }
@@ -4616,13 +4330,8 @@
         btn.addEventListener('click', () => switchTab(btn.getAttribute('data-jump-tab')));
       });
 
-      // Delegated clicks for empty-state CTAs ([data-open-quick], [data-trigger-click])
+      // Delegated clicks for empty-state CTAs ([data-trigger-click])
       document.addEventListener('click', (e) => {
-        const quickTrigger = e.target.closest('[data-open-quick]');
-        if (quickTrigger) {
-          openQuickModal(quickTrigger.getAttribute('data-open-quick'));
-          return;
-        }
         const clickTrigger = e.target.closest('[data-trigger-click]');
         if (clickTrigger) {
           const targetBtn = document.getElementById(clickTrigger.getAttribute('data-trigger-click'));
@@ -4630,12 +4339,11 @@
         }
       });
 
-      // Header Controls: Stealth Mode, Command Palette, Flower Concierge Drawer
+      // Header Controls: Stealth Mode, Command Palette, Floating Flower Concierge Drawer
       document.getElementById('stealthToggleBtn').addEventListener('click', () => applyStealthMode(!state.stealthMode, true));
       document.getElementById('openCmdPaletteBtn').addEventListener('click', openCommandPalette);
       document.getElementById('closeCmdPaletteBtn').addEventListener('click', () => closeModal('cmdPaletteModal'));
-      document.getElementById('openFlowerDrawerBtn').addEventListener('click', openFlowerDrawer);
-      document.getElementById('execAskConciergeBtn').addEventListener('click', openFlowerDrawer);
+      document.getElementById('fabFlowerBtn').addEventListener('click', openFlowerDrawer);
       document.getElementById('closeFlowerDrawerBtn').addEventListener('click', closeFlowerDrawer);
       document.getElementById('flowerDrawerBackdrop').addEventListener('click', closeFlowerDrawer);
       document.getElementById('flowerClearChatBtn').addEventListener('click', () => {
@@ -4744,24 +4452,6 @@
         }
       });
 
-      // Ask Flower Overview Command Bar (wired to shared Concierge engine!)
-      document.querySelectorAll('[data-ask-chip]').forEach((chip) => {
-        chip.addEventListener('click', () => {
-          document.getElementById('askFlowerInput').value = chip.getAttribute('data-ask-chip');
-          document.getElementById('askFlowerForm').dispatchEvent(new Event('submit', { cancelable: true }));
-        });
-      });
-      document.getElementById('askFlowerCloseBtn').addEventListener('click', () => document.getElementById('askFlowerReplyBox').classList.add('hidden'));
-      document.getElementById('askFlowerExpandDrawerBtn').addEventListener('click', openFlowerDrawer);
-      document.getElementById('askFlowerForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const input = document.getElementById('askFlowerInput');
-        const text = input.value.trim();
-        if (!text) return;
-        input.value = '';
-        await sendFlowerConciergeMessage(text, { updateOverviewBox: true });
-      });
-
       // Inline quick task add (True Optimistic UI)
       document.getElementById('inlineTaskForm').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -4801,178 +4491,6 @@
         const rows = list.map((t) => [t.date, t.type, t.category, t.item, t.amount, t.payment, t.note || '']);
         downloadCsv(`flower_transactions_${state.financeMonth || 'all'}.csv`, ['วันที่', 'ประเภท', 'หมวดหมู่', 'รายการ', 'จำนวนเงิน', 'ช่องทาง', 'หมายเหตุ'], rows);
         showToast(`Export CSV รายรับ-รายจ่ายแล้ว (${rows.length} รายการ)`, { type: 'success' });
-      });
-
-      // Quick Action Sheet & Smart Controls
-      document.getElementById('fabQuickBtn').addEventListener('click', () => openQuickModal('tx'));
-      document.getElementById('closeQuickBtn').addEventListener('click', () => closeModal('quickModal'));
-      document.querySelectorAll('.qtab-btn').forEach((b) => b.addEventListener('click', () => switchQuickTab(b.dataset.quickTab)));
-      setupQuickSheetSwipeDown();
-
-      document.querySelectorAll('.tx-type-btn').forEach((b) => {
-        b.addEventListener('click', () => setQuickTxTypeUI(b.dataset.txType));
-      });
-
-      // Quick Amount Nudge Buttons (+50, +100, +500)
-      document.querySelectorAll('[data-amt-nudge]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const inp = document.getElementById('qTxAmount');
-          const cur = Number(inp.value || 0);
-          const add = Number(btn.getAttribute('data-amt-nudge') || 0);
-          inp.value = String(cur + add);
-          hapticTap(8);
-        });
-      });
-
-      // Live Category Auto-Suggestion while typing item name
-      const qTxItemEl = document.getElementById('qTxItem');
-      const qTxCatEl = document.getElementById('qTxCategory');
-      const qTxHintEl = document.getElementById('qTxCatHint');
-      if (qTxCatEl) {
-        qTxCatEl.addEventListener('change', () => { state.quickTxCatManual = true; });
-      }
-      if (qTxItemEl) {
-        qTxItemEl.addEventListener('input', debounce(() => {
-          const suggested = suggestCategoryForItem(qTxItemEl.value);
-          if (suggested && qTxCatEl && ALL_CATEGORIES.includes(suggested)) {
-            if (!state.quickTxCatManual) qTxCatEl.value = suggested;
-            if (qTxHintEl) {
-              qTxHintEl.textContent = `แนะนำหมวด: ${suggested}`;
-              qTxHintEl.classList.remove('hidden');
-            }
-          } else if (qTxHintEl) {
-            qTxHintEl.classList.add('hidden');
-          }
-        }, 160));
-      }
-
-      // Quick Task Date Chips
-      document.querySelectorAll('[data-task-date-chip]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const key = btn.getAttribute('data-task-date-chip');
-          const today = getTodayIso();
-          const target = key === 'today' ? today : (key === 'tomorrow' ? addDaysIso(today, 1) : addDaysIso(today, 3));
-          document.getElementById('qTaskDate').value = target;
-          hapticTap(8);
-        });
-      });
-
-      // Quick Event Time Chips
-      document.querySelectorAll('[data-ev-time-chip]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const key = btn.getAttribute('data-ev-time-chip');
-          const bkkIso = (dt) => `${formatBangkokYmd(dt)}T${formatBangkokHm(dt)}`;
-          if (key === '+1h') {
-            const startMs = Date.now() + 3600000;
-            document.getElementById('qEvStart').value = bkkIso(new Date(startMs));
-            document.getElementById('qEvEnd').value = bkkIso(new Date(startMs + 3600000));
-          } else if (key === 'today') {
-            const d = getTodayIso();
-            document.getElementById('qEvStart').value = `${d}T19:00`;
-            document.getElementById('qEvEnd').value = `${d}T20:00`;
-          } else if (key === 'tomorrow') {
-            const d = addDaysIso(getTodayIso(), 1);
-            document.getElementById('qEvStart').value = `${d}T10:00`;
-            document.getElementById('qEvEnd').value = `${d}T11:00`;
-          }
-          hapticTap(8);
-        });
-      });
-
-      document.querySelectorAll('.ev-cat-btn').forEach((b) => {
-        b.addEventListener('click', () => {
-          state.quickEvCat = b.dataset.evCat;
-          document.querySelectorAll('.ev-cat-btn').forEach((x) => {
-            const act = x.dataset.evCat === state.quickEvCat;
-            x.className = 'ev-cat-btn rounded-xl border py-2 text-[11.5px] font-semibold ' + (act ? (state.quickEvCat === 'work' ? 'border-blue-500/50 bg-blue-500/20 text-blue-200' : 'border-purple-500/50 bg-purple-500/20 text-purple-200') : 'border-slate-700 bg-slate-900 text-slate-300');
-          });
-        });
-      });
-      const updateQuickEvPriorityUi = () => {
-        document.querySelectorAll('.ev-pri-btn').forEach((x) => {
-          const act = x.dataset.evPri === state.quickEvPriority;
-          x.className = 'ev-pri-btn rounded-xl border py-2 text-[11.5px] font-semibold ' + (act ? (state.quickEvPriority === 'high' ? 'border-amber-400/70 bg-gradient-to-r from-amber-500/25 to-rose-500/25 text-amber-200 shadow-lg shadow-amber-500/20' : 'border-slate-500/60 bg-slate-800/90 text-white') : 'border-slate-700 bg-slate-900 text-slate-300');
-        });
-      };
-      document.querySelectorAll('.ev-pri-btn').forEach((b) => {
-        b.addEventListener('click', () => {
-          state.quickEvPriority = b.dataset.evPri;
-          updateQuickEvPriorityUi();
-        });
-      });
-
-      // Quick Tx Form Submit (Optimistic UI)
-      document.getElementById('quickTxForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const form = e.currentTarget;
-        await withSubmitLock(form, async () => {
-          const payload = {
-            date: document.getElementById('qTxDate').value || getTodayIso(),
-            type: state.quickTxType,
-            category: document.getElementById('qTxCategory').value,
-            item: document.getElementById('qTxItem').value.trim(),
-            amount: Number(document.getElementById('qTxAmount').value),
-            payment: document.getElementById('qTxPayment').value,
-            note: document.getElementById('qTxNote').value.trim(),
-          };
-          hapticTap(12);
-          closeModal('quickModal');
-          form.reset();
-          const r = await sendOptimisticAction('tx_add', payload);
-          if (r && r.status === 'ok') {
-            showToast(r.queued ? `เก็บรายการเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : ('บันทึกรายการเรียบร้อย ✅' + (r.budget_warning ? ' • ' + r.budget_warning : '')), { type: r.queued ? 'warn' : 'success' });
-          } else showToast('บันทึกไม่สำเร็จ: ' + ((r && (r.error || r.status)) || 'error'), { type: 'error' });
-        });
-      });
-
-      // Quick Task Form Submit (Optimistic UI)
-      document.getElementById('quickTaskForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const form = e.currentTarget;
-        await withSubmitLock(form, async () => {
-          const payload = {
-            title: document.getElementById('qTaskTitle').value.trim(),
-            due_date: document.getElementById('qTaskDate').value,
-            due_time: document.getElementById('qTaskTime').value,
-            priority: document.getElementById('qTaskPriority').value,
-            category: document.getElementById('qTaskCategory').value,
-            notes: document.getElementById('qTaskNotes').value.trim(),
-          };
-          hapticTap(12);
-          closeModal('quickModal');
-          form.reset();
-          const r = await sendOptimisticAction('task_add', payload);
-          if (r && r.status === 'ok') {
-            showToast(r.queued ? `เก็บงานเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'เพิ่มงานเรียบร้อย ✅', { type: r.queued ? 'warn' : 'success' });
-          } else showToast('เพิ่มงานไม่สำเร็จ: ' + ((r && (r.error || r.status)) || 'error'), { type: 'error' });
-        }, 'กำลังเพิ่ม...');
-      });
-
-      // Quick Event Form Submit
-      document.getElementById('quickEventForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const form = e.currentTarget;
-        await withSubmitLock(form, async () => {
-          const startRaw = document.getElementById('qEvStart').value;
-          const endRaw = document.getElementById('qEvEnd').value;
-          const payload = {
-            title: document.getElementById('qEvTitle').value.trim(),
-            start_time: startRaw ? startRaw + ':00+07:00' : '',
-            end_time: endRaw ? endRaw + ':00+07:00' : '',
-            category: state.quickEvCat,
-            priority: state.quickEvPriority,
-            description: document.getElementById('qEvDesc').value.trim(),
-          };
-          hapticTap(12);
-          const r = await sendDashboardAction('event_add', payload);
-          if (r.status === 'ok') {
-            closeModal('quickModal'); form.reset();
-            state.quickEvPriority = 'normal';
-            updateQuickEvPriorityUi();
-            showToast(r.queued ? `เก็บนัดหมายเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : (payload.priority === 'high' ? 'สร้างนัดสำคัญมากลง Calendar แล้ว 🚨' : 'สร้างนัดหมาย Calendar แล้ว 📅'), { type: r.queued ? 'warn' : 'success' });
-            if (!r.demo && !r.queued) fetchLiveData(true); else renderAll();
-          } else showToast('สร้างนัดไม่สำเร็จ: ' + (r.error || r.status), { type: 'error' });
-        }, 'กำลังสร้าง...');
       });
 
       // Edit Task Modal
@@ -5237,7 +4755,7 @@
       });
 
       // Backdrop click close for all modals
-      ['quickModal', 'editTxModal', 'editTaskModal', 'budgetModal', 'recurringModal', 'settingsModal', 'confirmModal', 'offlineQueueModal', 'cmdPaletteModal'].forEach((id) => {
+      ['editTxModal', 'editTaskModal', 'budgetModal', 'recurringModal', 'settingsModal', 'confirmModal', 'offlineQueueModal', 'cmdPaletteModal'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('click', (e) => { if (e.target.id === id) closeModal(id); });
       });
@@ -5270,9 +4788,9 @@
           switchTab('finance');
         } else if (e.key === '4') {
           switchTab('autobot');
-        } else if (e.key.toLowerCase() === 'n') {
+        } else if (e.key.toLowerCase() === 'f') {
           e.preventDefault();
-          openQuickModal('tx');
+          openFlowerDrawer();
         } else if (e.key.toLowerCase() === 'p') {
           e.preventDefault();
           applyStealthMode(!state.stealthMode, true);

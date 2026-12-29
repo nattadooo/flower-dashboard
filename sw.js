@@ -1,12 +1,12 @@
-const CACHE_NAME = 'flower-dashboard-v15';
+const CACHE_NAME = 'flower-dashboard-v16';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/app.css?v=15',
-  './js/offline-queue.js?v=15',
-  './js/app.js?v=15',
-  './js/fx-engine.js?v=15',
+  './css/app.css?v=16',
+  './js/offline-queue.js?v=16',
+  './js/app.js?v=16',
+  './js/fx-engine.js?v=16',
   './icon-192.png',
   './icon-512.png',
 ];
