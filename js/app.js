@@ -1,11 +1,11 @@
-const ALL_CATEGORIES = [
+    const ALL_CATEGORIES = [
       'อาหาร', 'เดินทาง', 'ของใช้', 'ที่พัก', 'กีฬา', 'ครอบครัว',
       'ประกันรถ', 'แอป/สมัครสมาชิก', 'หนี้สิน/บัตรเครดิต', 'เทรด/ลงทุน',
       'เงินเดือน', 'คืนเงิน/หารค่าใช้จ่าย', 'อื่นๆ', 'โอนภายใน/พักเงิน'
     ];
 
     const CAT_COLORS = {
-      'อาหาร': '#f59e0b',
+      'อาหาร': '#e5c07b',
       'เดินทาง': '#38bdf8',
       'ของใช้': '#a78bfa',
       'ที่พัก': '#2dd4bf',
@@ -37,7 +37,7 @@ const ALL_CATEGORIES = [
         { id: 'ev2', title: 'ตีกอล์ฟเย็นกับเพื่อน', start: '2026-12-28T17:00:00+07:00', end: '2026-12-28T19:00:00+07:00', allDay: false, category: 'personal', color: 'MAUVE', priority: 'normal' },
       ],
       tasks: [
-        { task_id: 'TK001', title: 'ตรวจสลิปบัตรเครดิตเดือนนี้', due_date: '2026-12-29', due_time: '20:00', priority: 'High', category: 'finance', status: 'Open', notes: '' },
+        { task_id: 'TK001', title: 'ตรวจสลิปบัตรเครดิตเดือนนี้', due_date: '2026-12-29', due_time: '20:00', priority: 'High', category: 'finance', status: 'Open', notes: 'เทียบยอด TTB กับใบแจ้งหนี้' },
         { task_id: 'TK002', title: 'รีวิวผล Auto-Bot รายสัปดาห์', due_date: '2026-12-30', due_time: '19:00', priority: 'Medium', category: 'trade', status: 'Open', notes: '' },
       ],
       schedules: [
@@ -50,9 +50,13 @@ const ALL_CATEGORIES = [
       ],
       budgets: {
         month: '2026-12',
-        total_limit: 0,
+        total_limit: 9500,
         total_spent: 2990,
-        items: [],
+        items: [
+          { category: 'อาหาร', monthly_limit: 5000, spent: 650, pct: 13 },
+          { category: 'เดินทาง', monthly_limit: 2000, spent: 500, pct: 25 },
+          { category: 'ของใช้', monthly_limit: 2500, spent: 640, pct: 25.6 },
+        ],
       },
       lifeLogs: [
         { date: '2026-12-15', sleep_hours: 5.5, resting_hr: 61, body_battery: 52, sleep_score: 61, steps: 6100, exercise: '', mood: 'เหนื่อยล้า', notes: 'เข้าเวรดึก', hrv_ms: 46, hrv_status: 'UNBALANCED', stress_avg: 48, deep_min: 45, rem_min: 64, bb_lowest: 14, intensity_min: 0 },
@@ -167,6 +171,9 @@ const ALL_CATEGORIES = [
       ],
     };
 
+    const APP_CACHE_VERSION = 'flower-dashboard-v15';
+    const STORAGE_STEALTH = 'flower_stealth_mode';
+
     const state = {
       mode: 'demo',
       apiUrl: '',
@@ -177,11 +184,17 @@ const ALL_CATEGORIES = [
       categoryFilter: 'all',
       hideInternalTransfers: true,
       searchQuery: '',
+      taskFilter: 'all',
       quickTxType: 'รายจ่าย',
+      quickTxCatManual: false,
       quickEvCat: 'work',
       quickEvPriority: 'normal',
+      stealthMode: false,
       data: cloneJson(DEMO_DATA),
       charts: {},
+      chartSigs: {},
+      dirtyTabs: { overview: true, health: true, finance: true, autobot: true },
+      renderCtx: null,
       filteredTxCache: [],
       botTickerTimer: null,
       botAutoRefreshTimer: null,
@@ -189,7 +202,21 @@ const ALL_CATEGORIES = [
       eqRange: '30',
       eqBarMode: 'pnl',
       swWaitingWorker: null,
+      swUserRequestedReload: false,
       isLoading: false,
+      isInitialLoading: false,
+      modalStack: [],
+      chatHistory: [],
+      drawerQuickChips: [
+        'สรุปภาพรวมวันนี้',
+        'วันนี้มีนัดอะไรบ้าง',
+        'สรุปรายจ่ายเดือนนี้',
+        'สถานะบอททองตอนนี้',
+      ],
+      speechRec: null,
+      isListening: false,
+      cmdSelectedIdx: 0,
+      cmdFiltered: [],
     };
 
     function cloneJson(obj) {
@@ -206,6 +233,14 @@ const ALL_CATEGORIES = [
       try { localStorage.removeItem(key); } catch (e) {}
     }
 
+    function hapticTap(ms = 10) {
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(ms);
+        }
+      } catch (e) {}
+    }
+
     function escapeHtml(val) {
       return String(val ?? '')
         .replace(/&/g, '&amp;')
@@ -215,17 +250,226 @@ const ALL_CATEGORIES = [
         .replace(/'/g, '&#39;');
     }
 
-    function showToast(msg, durationMs = 3000) {
+    /* ------------------------------------------------------------------------
+       Theme Palette & Unified Obsidian Chart Styling
+       ------------------------------------------------------------------------ */
+    function getThemePalette() {
+      const cs = getComputedStyle(document.documentElement);
+      const getVar = (name, fb) => (cs.getPropertyValue(name) || '').trim() || fb;
+      const accent1 = getVar('--accent-1', '#e5c07b');
+      const accent2 = getVar('--accent-2', '#d4a373');
+      const accent3 = getVar('--accent-3', '#34d399');
+      const accentRgb = getVar('--accent-rgb', '229, 192, 123');
+      const accent2Rgb = getVar('--accent-2-rgb', '212, 163, 115');
+      const accent3Rgb = getVar('--accent-3-rgb', '52, 211, 153');
+      const tooltipBg = getVar('--tooltip-bg', 'rgba(11, 17, 32, 0.94)');
+      return {
+        accent1,
+        accent2,
+        accent3,
+        accentRgb,
+        accent2Rgb,
+        accent3Rgb,
+        tooltipBg,
+        tooltipBorder: `rgba(${accentRgb}, 0.36)`,
+        gridColor: 'rgba(148, 163, 184, 0.11)',
+        tickColor: '#94a3b8',
+        legendColor: '#cbd5e1',
+      };
+    }
+
+    function getChartTooltipOptions(extraCallbacks = {}) {
+      const pal = getThemePalette();
+      return {
+        backgroundColor: pal.tooltipBg,
+        borderColor: pal.tooltipBorder,
+        borderWidth: 1,
+        titleColor: '#f8fafc',
+        bodyColor: '#e2e8f0',
+        padding: 10,
+        cornerRadius: 10,
+        displayColors: true,
+        boxPadding: 4,
+        callbacks: extraCallbacks,
+      };
+    }
+
+    /* ------------------------------------------------------------------------
+       Semantic Obsidian Glass Toast with Interactive Undo
+       ------------------------------------------------------------------------ */
+    let toastTimer = null;
+    let toastActionCallback = null;
+
+    function hideToast() {
       const el = document.getElementById('toast');
       if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('opacity-0');
-      el.classList.add('opacity-100');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => {
-        el.classList.remove('opacity-100');
-        el.classList.add('opacity-0');
-      }, durationMs);
+      el.classList.remove('toast-visible');
+      el.classList.add('toast-hidden');
+      toastActionCallback = null;
+    }
+
+    function showToast(msg, optsOrDuration = 3000) {
+      const el = document.getElementById('toast');
+      const iconEl = document.getElementById('toastIcon');
+      const textEl = document.getElementById('toastText');
+      const actionBtn = document.getElementById('toastActionBtn');
+      if (!el || !textEl) return;
+
+      const opts = typeof optsOrDuration === 'number'
+        ? { duration: optsOrDuration, type: 'info' }
+        : (optsOrDuration && typeof optsOrDuration === 'object' ? optsOrDuration : {});
+      const type = opts.type || (/ไม่สำเร็จ|ผิดพลาด|ลบไม่/.test(String(msg)) ? 'error' : (/เรียบร้อย|สำเร็จ|✅/.test(String(msg)) ? 'success' : (/ออฟไลน์|เตือน|⚠️/.test(String(msg)) ? 'warn' : 'info')));
+      const durationMs = Number(opts.duration) || (opts.actionLabel ? 5200 : 3000);
+
+      el.classList.remove('toast-success', 'toast-info', 'toast-warn', 'toast-error', 'toast-hidden');
+      el.classList.add('toast-' + type, 'toast-visible');
+
+      const iconMap = {
+        success: '<span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">✓</span>',
+        info: '<span class="accent-icon-badge inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px]">✦</span>',
+        warn: '<span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-500/20 text-amber-300">!</span>',
+        error: '<span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-rose-500/20 text-rose-300">✕</span>',
+      };
+      if (iconEl) iconEl.innerHTML = iconMap[type] || iconMap.info;
+      textEl.textContent = String(msg || '');
+
+      toastActionCallback = typeof opts.onAction === 'function' ? opts.onAction : null;
+      if (actionBtn) {
+        if (opts.actionLabel && toastActionCallback) {
+          actionBtn.textContent = opts.actionLabel;
+          actionBtn.classList.remove('hidden');
+        } else {
+          actionBtn.classList.add('hidden');
+        }
+      }
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, durationMs);
+    }
+    window.showToast = showToast;
+
+    /* ------------------------------------------------------------------------
+       Glassmorphic Async Confirmation Modal (Replaces ALL native confirm())
+       ------------------------------------------------------------------------ */
+    let confirmResolver = null;
+
+    function resolveConfirmModal(accepted) {
+      closeModal('confirmModal');
+      if (confirmResolver) {
+        const fn = confirmResolver;
+        confirmResolver = null;
+        fn(Boolean(accepted));
+      }
+    }
+
+    function showConfirmModal({ title = 'ยืนยันการดำเนินการ', message = '', confirmLabel = 'ยืนยัน', cancelLabel = 'ยกเลิก', danger = false } = {}) {
+      return new Promise((resolve) => {
+        if (confirmResolver) confirmResolver(false);
+        confirmResolver = resolve;
+        const titleEl = document.getElementById('confirmTitle');
+        const msgEl = document.getElementById('confirmMessage');
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        const iconWrap = document.getElementById('confirmIconWrap');
+
+        if (titleEl) titleEl.textContent = title;
+        if (msgEl) msgEl.textContent = message;
+        if (cancelBtn) cancelBtn.textContent = cancelLabel;
+        if (okBtn) {
+          okBtn.textContent = confirmLabel;
+          okBtn.className = danger
+            ? 'rounded-xl border border-rose-400/50 bg-rose-500 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-400 transition'
+            : 'btn-theme-primary rounded-xl px-4 py-2 text-xs font-semibold';
+        }
+        if (iconWrap) {
+          iconWrap.className = danger
+            ? 'mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-300'
+            : 'accent-icon-badge mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl';
+        }
+        openModal('confirmModal');
+        hapticTap(10);
+        setTimeout(() => { if (okBtn) okBtn.focus(); }, 30);
+      });
+    }
+
+    /* ------------------------------------------------------------------------
+       Rich Empty State Helper
+       ------------------------------------------------------------------------ */
+    function renderEmptyState({ icon = 'inbox', title = 'ยังไม่มีข้อมูล', subtitle = '', actionLabel = '', actionAttr = '' } = {}) {
+      const btnHtml = actionLabel && actionAttr
+        ? `<button type="button" ${actionAttr} class="btn-theme-soft mt-2.5 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold">${escapeHtml(actionLabel)}</button>`
+        : '';
+      return `<div class="flex flex-col items-center justify-center px-3 py-5 text-center">
+        <span class="mb-1.5 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/80 text-slate-400">
+          <i data-lucide="${escapeHtml(icon)}" class="h-4 w-4"></i>
+        </span>
+        <p class="text-xs font-semibold text-slate-300">${escapeHtml(title)}</p>
+        ${subtitle ? `<p class="mt-0.5 text-[11.5px] text-slate-500">${escapeHtml(subtitle)}</p>` : ''}
+        ${btnHtml}
+      </div>`;
+    }
+
+    /* ------------------------------------------------------------------------
+       7-Day Mini Sparkline SVG Generator
+       ------------------------------------------------------------------------ */
+    function renderMiniSparklineSvg(values, strokeColor, fillRgba) {
+      const nums = (Array.isArray(values) ? values : []).map((v) => Number(v)).filter((n) => Number.isFinite(n));
+      if (nums.length < 2) {
+        return '<div class="flex h-7 items-center justify-center text-[11px] text-slate-500">รอข้อมูลครบ 2 วัน</div>';
+      }
+      const w = 160;
+      const h = 28;
+      const padX = 4;
+      const padY = 4;
+      const min = Math.min(...nums);
+      const max = Math.max(...nums);
+      const span = max - min || 1;
+      const pts = nums.map((v, i) => {
+        const x = padX + (i / (nums.length - 1)) * (w - padX * 2);
+        const y = h - padY - ((v - min) / span) * (h - padY * 2);
+        return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+      });
+      const linePath = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
+      const areaPath = `${linePath} L${pts[pts.length - 1][0]},${h} L${pts[0][0]},${h} Z`;
+      const last = pts[pts.length - 1];
+      return `<svg class="h-7 w-full overflow-visible" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+        <path d="${areaPath}" fill="${fillRgba}"></path>
+        <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        <circle cx="${last[0]}" cy="${last[1]}" r="2.6" fill="${strokeColor}"></circle>
+      </svg>`;
+    }
+
+    /* ------------------------------------------------------------------------
+       Safe Lightweight Markdown Formatter (XSS-Escaped)
+       ------------------------------------------------------------------------ */
+    function formatFlowerMarkdown(rawText) {
+      const safe = escapeHtml(String(rawText || '').trim());
+      if (!safe) return '';
+      const applyInline = (s) => s
+        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+      const lines = safe.split(/\r?\n/);
+      let html = '';
+      let inList = false;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) {
+          if (inList) { html += '</ul>'; inList = false; }
+          continue;
+        }
+        const bulletMatch = line.match(/^(?:[-•*]|\d+\.)\s+(.*)$/);
+        if (bulletMatch) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${applyInline(bulletMatch[1])}</li>`;
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<p>${applyInline(line)}</p>`;
+        }
+      }
+      if (inList) html += '</ul>';
+      return html;
     }
 
     function formatBaht(num) {
@@ -252,10 +496,10 @@ const ALL_CATEGORIES = [
       if (isCent) {
         const usc = usdVal * 100;
         const sign = usc > 0 ? '+' : (usc < 0 ? '-' : '');
-        return `<span class="font-semibold ${cls}">${sign}${Math.abs(usc).toFixed(1)} USC</span>` +
-               `<span class="block text-[10px] text-slate-400">(${formatUsd(usdVal)})</span>`;
+        return `<span class="sensitive-val font-semibold ${cls}">${sign}${Math.abs(usc).toFixed(1)} USC</span>` +
+               `<span class="sensitive-val block text-[11px] text-slate-400">(${formatUsd(usdVal)})</span>`;
       }
-      return `<span class="font-semibold ${cls}">${formatUsd(usdVal)}</span>`;
+      return `<span class="sensitive-val font-semibold ${cls}">${formatUsd(usdVal)}</span>`;
     }
     function formatPairPrice(pair, val) {
       if (val === null || val === undefined || val === '' || isNaN(Number(val))) return '-';
@@ -264,23 +508,19 @@ const ALL_CATEGORIES = [
       return Number(val).toFixed(dec);
     }
 
-    // Timezone-safe date parser: handles ISO (Z / +07:00), "YYYY-MM-DD HH:mm:ss" (TH), and "YYYY-MM-DD"
     function parseIsoOrThDate(raw) {
       if (!raw) return null;
       if (raw instanceof Date) return isNaN(raw.getTime()) ? null : raw;
       const s = String(raw).trim();
       if (!s) return null;
-      // Already contains timezone offset or Z
       if (/(Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
         const dt = new Date(s.replace(' ', 'T'));
         return isNaN(dt.getTime()) ? null : dt;
       }
-      // "YYYY-MM-DD HH:mm[:ss]" -> assume Bangkok +07:00
       if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(s)) {
         const dt = new Date(s.replace(' ', 'T') + '+07:00');
         return isNaN(dt.getTime()) ? null : dt;
       }
-      // Date-only "YYYY-MM-DD" -> Bangkok midnight
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
         const dt = new Date(s + 'T00:00:00+07:00');
         return isNaN(dt.getTime()) ? null : dt;
@@ -303,6 +543,49 @@ const ALL_CATEGORIES = [
       return d + ' วันที่แล้ว';
     }
 
+    function formatBangkokYmd(dateObj) {
+      if (!dateObj) return '';
+      const dt = dateObj instanceof Date ? dateObj : parseIsoOrThDate(dateObj);
+      if (!dt || isNaN(dt.getTime())) return '';
+      try {
+        const formatted = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Bangkok',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).format(dt);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(formatted)) return formatted;
+      } catch (e) {}
+      const bkk = new Date(dt.getTime() + 7 * 3600 * 1000);
+      const y = bkk.getUTCFullYear();
+      const m = String(bkk.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(bkk.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatBangkokHm(dateObj) {
+      if (!dateObj) return '';
+      const dt = dateObj instanceof Date ? dateObj : parseIsoOrThDate(dateObj);
+      if (!dt || isNaN(dt.getTime())) return '';
+      try {
+        const formatted = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Bangkok',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        }).format(dt).replace(/^24:/, '00:');
+        if (/^\d{2}:\d{2}$/.test(formatted)) return formatted;
+      } catch (e) {}
+      const bkk = new Date(dt.getTime() + 7 * 3600 * 1000);
+      return `${String(bkk.getUTCHours()).padStart(2, '0')}:${String(bkk.getUTCMinutes()).padStart(2, '0')}`;
+    }
+
+    function getBangkokHour() {
+      const hm = formatBangkokHm(new Date());
+      const h = Number((hm || '12:00').split(':')[0]);
+      return Number.isFinite(h) ? h : 12;
+    }
+
     function shortDate(iso) {
       if (!iso) return '-';
       const s = String(iso).slice(0, 10);
@@ -311,11 +594,7 @@ const ALL_CATEGORIES = [
     }
 
     function getTodayIso() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+      return formatBangkokYmd(new Date());
     }
 
     function sortByDateAsc(items, key = 'date') {
@@ -331,8 +610,7 @@ const ALL_CATEGORIES = [
 
     const THAI_SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     function getCurrentYearMonth() {
-      const now = new Date();
-      return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+      return formatBangkokYmd(new Date()).slice(0, 7);
     }
     function getPrevYearMonth(ym) {
       if (!ym || ym === 'all' || !/^\d{4}-\d{2}$/.test(ym)) return null;
@@ -349,8 +627,8 @@ const ALL_CATEGORIES = [
 
     function getSharedAnchorDate() {
       if (state.mode === 'live') {
-        const now = new Date();
-        return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const todayBkk = parseIsoOrThDate(formatBangkokYmd(new Date()));
+        if (todayBkk) return todayBkk;
       }
       const allDates = []
         .concat((state.data.lifeLogs || []).map((x) => x.date))
@@ -381,13 +659,39 @@ const ALL_CATEGORIES = [
       if (state.charts[id]) {
         state.charts[id].destroy();
         delete state.charts[id];
+        delete state.chartSigs[id];
       }
     }
 
-    function refreshIcons() {
-      if (window.lucide) {
-        try { lucide.createIcons(); } catch (e) {}
+    // In-place Chart.js updater (avoids destroy+recreate churn on theme/data refresh)
+    function upsertChart(id, canvasEl, config, signature = '') {
+      if (!canvasEl || !window.Chart) return null;
+      const existing = state.charts[id];
+      const sig = `${config.type}|${signature}`;
+      if (existing && existing.canvas === canvasEl && state.chartSigs[id] === sig) {
+        existing.data.labels = config.data.labels;
+        existing.data.datasets = config.data.datasets;
+        existing.options = config.options;
+        existing.update('none');
+        return existing;
       }
+      destroyChart(id);
+      state.charts[id] = new Chart(canvasEl, config);
+      state.chartSigs[id] = sig;
+      return state.charts[id];
+    }
+
+    // Scoped Lucide Icon Hydration (scans only the updated subtree!)
+    function refreshIcons(rootEl) {
+      if (!window.lucide) return;
+      try {
+        if (rootEl && rootEl instanceof Element) {
+          if (!rootEl.querySelector('[data-lucide]')) return;
+          lucide.createIcons({ root: rootEl });
+        } else {
+          lucide.createIcons();
+        }
+      } catch (e) {}
     }
 
     function debounce(fn, waitMs) {
@@ -396,6 +700,48 @@ const ALL_CATEGORIES = [
         clearTimeout(timer);
         timer = setTimeout(() => fn.apply(this, args), waitMs);
       };
+    }
+
+    async function withSubmitLock(btnOrForm, asyncFn, loadingLabel) {
+      if (!btnOrForm || typeof asyncFn !== 'function') return;
+      if (btnOrForm.dataset && btnOrForm.dataset.submitLocked === '1') return;
+      const isForm = btnOrForm.tagName === 'FORM';
+      const btn = isForm
+        ? (btnOrForm.querySelector('button[type="submit"], input[type="submit"]') || btnOrForm.querySelector('button:not([type="button"])'))
+        : btnOrForm;
+      if (btn && btn.disabled) return;
+
+      if (btnOrForm.dataset) btnOrForm.dataset.submitLocked = '1';
+      let prevHtml = null;
+      let prevValue = null;
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60', 'cursor-not-allowed');
+        btn.setAttribute('aria-busy', 'true');
+        const label = loadingLabel || 'กำลังบันทึก...';
+        if (btn.tagName === 'INPUT') {
+          prevValue = btn.value;
+          btn.value = label;
+        } else {
+          prevHtml = btn.innerHTML;
+          btn.textContent = label;
+        }
+      }
+      try {
+        return await asyncFn();
+      } finally {
+        if (btnOrForm.dataset) delete btnOrForm.dataset.submitLocked;
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60', 'cursor-not-allowed');
+          btn.removeAttribute('aria-busy');
+          if (btn.tagName === 'INPUT' && prevValue !== null) {
+            btn.value = prevValue;
+          } else if (prevHtml !== null) {
+            btn.innerHTML = prevHtml;
+          }
+        }
+      }
     }
 
     // CSV Formula Injection Neutralization + RFC4180 quoting
@@ -417,6 +763,102 @@ const ALL_CATEGORIES = [
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    /* ------------------------------------------------------------------------
+       Privacy / Stealth Mode (1-Tap Financial Blur)
+       ------------------------------------------------------------------------ */
+    function applyStealthMode(enabled, notify = false) {
+      state.stealthMode = Boolean(enabled);
+      document.body.classList.toggle('stealth-mode', state.stealthMode);
+      safeSetStorage(STORAGE_STEALTH, state.stealthMode ? '1' : '0');
+
+      const btn = document.getElementById('stealthToggleBtn');
+      if (btn) {
+        btn.classList.toggle('is-active', state.stealthMode);
+        btn.setAttribute('aria-pressed', state.stealthMode ? 'true' : 'false');
+        btn.title = state.stealthMode ? 'โหมดส่วนตัว: เปิดอยู่ — คลิกเพื่อแสดงตัวเลข (P)' : 'โหมดส่วนตัว: ซ่อนตัวเลขการเงิน (P)';
+        btn.innerHTML = `<i id="stealthIcon" data-lucide="${state.stealthMode ? 'eye-off' : 'eye'}" class="h-4 w-4"></i>`;
+        refreshIcons(btn);
+      }
+      if (notify) {
+        hapticTap(10);
+        showToast(state.stealthMode ? 'เปิดโหมดส่วนตัว (ซ่อนตัวเลขการเงิน) 🔒' : 'แสดงตัวเลขการเงินปกติแล้ว 👁️', { type: 'info', duration: 2000 });
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       Offline Queue UI & Inspector Modal
+       ------------------------------------------------------------------------ */
+    const OFFLINE_ACTION_LABELS = {
+      tx_add: 'บันทึกรายการเงิน',
+      tx_update: 'แก้ไขรายการเงิน',
+      tx_delete: 'ลบรายการเงิน',
+      task_add: 'เพิ่มงานใหม่',
+      task_update: 'แก้ไขงาน',
+      task_toggle: 'เปลี่ยนสถานะงาน',
+      task_delete: 'ลบงาน',
+      event_add: 'สร้างนัดหมาย',
+      event_delete: 'ลบนัดหมาย',
+      budget_upsert: 'ตั้งงบประมาณ',
+      recurring_upsert: 'บันทึกบิลประจำ',
+      recurring_toggle: 'สลับสถานะบิลประจำ',
+      recurring_pay: 'จ่ายบิลประจำ',
+      recurring_delete: 'ลบบิลประจำ',
+    };
+
+    function summarizeQueuedItem(item) {
+      const p = (item && item.payload) || {};
+      const parts = [];
+      if (p.item) parts.push(p.item);
+      if (p.title) parts.push(p.title);
+      if (p.name) parts.push(p.name);
+      if (p.category && !parts.length) parts.push(p.category);
+      if (p.amount != null) parts.push(formatBahtExact(p.amount));
+      if (p.monthly_limit != null) parts.push('งบ ' + formatBaht(p.monthly_limit));
+      if (p.status) parts.push('→ ' + p.status);
+      if (p.bill_id && !parts.length) parts.push(p.bill_id);
+      if (p.task_id && !parts.length) parts.push(p.task_id);
+      return parts.join(' • ') || JSON.stringify(p).slice(0, 60);
+    }
+
+    function renderOfflineQueueModal() {
+      const listEl = document.getElementById('offlineQueueList');
+      if (!listEl || !window.FlowerOfflineQueue) return;
+      const items = window.FlowerOfflineQueue.loadQueue();
+      if (!items.length) {
+        listEl.innerHTML = renderEmptyState({ icon: 'check-circle-2', title: 'ไม่มีรายการรอซิงก์', subtitle: 'ข้อมูลทั้งหมดซิงก์เรียบร้อยแล้ว' });
+        refreshIcons(listEl);
+        return;
+      }
+      listEl.innerHTML = items.map((item) => {
+        const label = OFFLINE_ACTION_LABELS[item.action] || item.action;
+        const summary = summarizeQueuedItem(item);
+        const ago = formatRelativeTh(item.queuedAt);
+        return `<div class="flex items-center justify-between gap-2 py-2.5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-amber-200">${escapeHtml(label)}</span>
+              <span class="text-[11px] text-slate-500">${escapeHtml(ago)}</span>
+            </div>
+            <p class="mt-1 truncate text-xs text-slate-200">${escapeHtml(summary)}</p>
+          </div>
+          <button type="button" data-oq-remove="${escapeHtml(item.id)}" title="ลบออกจากคิว" class="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300">
+            <i data-lucide="trash-2" class="h-4 w-4"></i>
+          </button>
+        </div>`;
+      }).join('');
+      listEl.querySelectorAll('[data-oq-remove]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-oq-remove');
+          if (window.FlowerOfflineQueue.removeById(id)) {
+            updateOfflineQueueUI();
+            renderOfflineQueueModal();
+            showToast('ลบรายการออกจากคิวออฟไลน์แล้ว', { type: 'info' });
+          }
+        });
+      });
+      refreshIcons(listEl);
+    }
+
     function updateOfflineQueueUI() {
       const btn = document.getElementById('offlineQueueBtn');
       const cntEl = document.getElementById('offlineQueueCount');
@@ -434,15 +876,17 @@ const ALL_CATEGORIES = [
       const res = await window.FlowerOfflineQueue.flush(sendDashboardAction);
       updateOfflineQueueUI();
       if (res.flushed > 0) {
-        if (!silent) showToast(`ซิงก์คิวออฟไลน์สำเร็จ ${res.flushed} รายการ ✅`);
+        if (!silent) showToast(`ซิงก์คิวออฟไลน์สำเร็จ ${res.flushed} รายการ ✅`, { type: 'success' });
         fetchLiveData(true);
       } else if (res.offline && !silent) {
-        showToast('ยังออฟไลน์อยู่ — จะซิงก์อัตโนมัติเมื่อเน็ตกลับมา');
+        showToast('ยังออฟไลน์อยู่ — จะซิงก์อัตโนมัติเมื่อเน็ตกลับมา', { type: 'warn' });
       }
       return res;
     }
 
-    // Canonical Contract #12 API Helper (with graceful Demo Mode & Offline Write Queue)
+    /* ------------------------------------------------------------------------
+       Canonical Contract #12 API Helper + True Optimistic UI
+       ------------------------------------------------------------------------ */
     async function sendDashboardAction(action, payload = {}, opts = {}) {
       const useLive = state.mode !== 'demo' && state.apiUrl && state.secret;
       if (!useLive && !opts.forceLive) {
@@ -451,8 +895,11 @@ const ALL_CATEGORIES = [
       const canQueue = !opts.skipOfflineQueue && !opts.forceLive && window.FlowerOfflineQueue && window.FlowerOfflineQueue.isQueueable(action);
       if (canQueue && typeof navigator !== 'undefined' && navigator.onLine === false) {
         const q = window.FlowerOfflineQueue.enqueue(action, payload);
+        if (!opts.skipLocalMutation) {
+          applyLocalMutation(action, payload, { pendingSync: true, queueItemId: q.item && q.item.id });
+        }
         updateOfflineQueueUI();
-        return { status: 'ok', queued: true, queueCount: q.count };
+        return { status: 'ok', queued: true, queueCount: q.count, queueItemId: q.item && q.item.id };
       }
       const url = opts.apiUrl || state.apiUrl;
       const secret = opts.secret || state.secret;
@@ -474,8 +921,11 @@ const ALL_CATEGORIES = [
       } catch (err) {
         if (canQueue) {
           const q = window.FlowerOfflineQueue.enqueue(action, payload);
+          if (!opts.skipLocalMutation) {
+            applyLocalMutation(action, payload, { pendingSync: true, queueItemId: q.item && q.item.id });
+          }
           updateOfflineQueueUI();
-          return { status: 'ok', queued: true, queueCount: q.count };
+          return { status: 'ok', queued: true, queueCount: q.count, queueItemId: q.item && q.item.id };
         }
         return { status: 'error', _networkError: true, error: err && err.name === 'AbortError' ? 'หมดเวลาเชื่อมต่อ' : 'ไม่สามารถเชื่อมต่อได้' };
       } finally {
@@ -483,79 +933,267 @@ const ALL_CATEGORIES = [
       }
     }
 
+    // True 0ms Optimistic UI wrapper with rollback on server rejection
+    async function sendOptimisticAction(action, payload = {}, opts = {}) {
+      const isLive = state.mode !== 'demo' && state.apiUrl && state.secret;
+      if (!isLive) {
+        const r = await sendDashboardAction(action, payload, opts);
+        renderAll();
+        return r;
+      }
+      const snapshot = cloneJson(state.data);
+      applyLocalMutation(action, payload, { pendingSync: false });
+      renderAll();
+
+      const res = await sendDashboardAction(action, payload, Object.assign({}, opts, { skipLocalMutation: true }));
+      if (res && res.status === 'ok') {
+        if (res.queued) {
+          // Restore snapshot and replay cleanly with pendingSync marker
+          state.data = snapshot;
+          applyLocalMutation(action, payload, { pendingSync: true, queueItemId: res.queueItemId });
+          renderAll();
+        } else {
+          // Silently reconcile server state without jarring skeleton reload
+          fetchLiveData(true);
+        }
+        return res;
+      }
+      // Roll back optimistic state on server error
+      state.data = snapshot;
+      renderAll();
+      return res;
+    }
+
+    function applyLocalMutation(action, payload, opts = {}) {
+      const d = state.data;
+      if (!d || typeof d !== 'object') return null;
+      const pendingSync = Boolean(opts.pendingSync);
+      const queueItemId = opts.queueItemId || null;
+      const act = String(action || '').trim().toLowerCase();
+
+      if (act === 'tx_add') {
+        d.transactions = d.transactions || [];
+        const amt = Number(payload.amount || 0);
+        const rowNum = pendingSync
+          ? null
+          : (d.transactions.reduce((m, t) => Math.max(m, Number(t.row_number || 0)), 1) + 1);
+        const rec = { row_number: rowNum, ...payload, amount: amt };
+        if (pendingSync) {
+          rec._pendingSync = true;
+          if (queueItemId) rec._queueId = queueItemId;
+        }
+        d.transactions.push(rec);
+        if (d.estimatedBankBalance != null && d.estimatedBankBalance !== '' && Number.isFinite(Number(d.estimatedBankBalance))) {
+          d.estimatedBankBalance = Number(d.estimatedBankBalance) + (payload.type === 'รายรับ' ? amt : -amt);
+        }
+        return { status: 'ok', demo: !pendingSync, row_number: rowNum };
+      }
+      if (act === 'tx_update') {
+        const idx = (d.transactions || []).findIndex((t) => Number(t.row_number) === Number(payload.row_number));
+        if (idx >= 0) {
+          const prev = d.transactions[idx];
+          const prevSigned = prev.type === 'รายรับ' ? Number(prev.amount || 0) : -Number(prev.amount || 0);
+          const nextAmt = Number(payload.amount || 0);
+          const nextType = payload.type || prev.type;
+          const nextSigned = nextType === 'รายรับ' ? nextAmt : -nextAmt;
+          const updated = { ...prev, ...payload, amount: nextAmt };
+          if (pendingSync) {
+            updated._pendingSync = true;
+            if (queueItemId) updated._queueId = queueItemId;
+          }
+          d.transactions[idx] = updated;
+          if (d.estimatedBankBalance != null && d.estimatedBankBalance !== '' && Number.isFinite(Number(d.estimatedBankBalance))) {
+            d.estimatedBankBalance = Number(d.estimatedBankBalance) + (nextSigned - prevSigned);
+          }
+        }
+        return { status: 'ok', demo: !pendingSync };
+      }
+      if (act === 'tx_delete') {
+        const existing = (d.transactions || []).find((t) => Number(t.row_number) === Number(payload.row_number));
+        if (existing && d.estimatedBankBalance != null && d.estimatedBankBalance !== '' && Number.isFinite(Number(d.estimatedBankBalance))) {
+          const oldSigned = existing.type === 'รายรับ' ? Number(existing.amount || 0) : -Number(existing.amount || 0);
+          d.estimatedBankBalance = Number(d.estimatedBankBalance) - oldSigned;
+        }
+        d.transactions = (d.transactions || []).filter((t) => Number(t.row_number) !== Number(payload.row_number));
+        return { status: 'ok', demo: !pendingSync };
+      }
+      if (act === 'task_add') {
+        const suffix = queueItemId ? String(queueItemId).slice(-6) : Date.now().toString().slice(-4);
+        const id = payload.task_id || ((pendingSync ? 'TK_LOCAL_' : 'TK') + suffix);
+        d.tasks = d.tasks || [];
+        const rec = {
+          task_id: id,
+          title: payload.title,
+          due_date: payload.due_date || '',
+          due_time: payload.due_time || '',
+          priority: payload.priority || 'Medium',
+          category: payload.category || 'personal',
+          status: payload.status || 'Open',
+          notes: payload.notes || '',
+        };
+        if (pendingSync) {
+          rec._pendingSync = true;
+          if (queueItemId) rec._queueId = queueItemId;
+        }
+        d.tasks.unshift(rec);
+        return { status: 'ok', demo: !pendingSync, task_id: id };
+      }
+      if (act === 'task_update') {
+        const t = (d.tasks || []).find((x) => x.task_id === payload.task_id);
+        if (t) {
+          if (payload.title !== undefined) t.title = payload.title;
+          if (payload.due_date !== undefined) t.due_date = payload.due_date;
+          if (payload.due_time !== undefined) t.due_time = payload.due_time;
+          if (payload.priority !== undefined) t.priority = payload.priority;
+          if (payload.category !== undefined) t.category = payload.category;
+          if (payload.status !== undefined) t.status = payload.status;
+          if (payload.notes !== undefined) t.notes = payload.notes;
+          if (pendingSync) t._pendingSync = true;
+        }
+        return { status: 'ok', demo: !pendingSync };
+      }
+      if (act === 'task_toggle') {
+        const t = (d.tasks || []).find((x) => x.task_id === payload.task_id);
+        if (t) {
+          t.status = payload.status;
+          if (pendingSync) t._pendingSync = true;
+        }
+        return { status: 'ok', demo: !pendingSync };
+      }
+      if (act === 'task_delete') {
+        d.tasks = (d.tasks || []).filter((x) => x.task_id !== payload.task_id);
+        return { status: 'ok', demo: !pendingSync };
+      }
+      if (act === 'event_add') {
+        const suffix = queueItemId ? String(queueItemId).slice(-6) : Date.now().toString().slice(-4);
+        const id = (pendingSync ? 'ev_local_' : 'ev') + suffix;
+        d.calendarToday = d.calendarToday || [];
+        const isUrg = String(payload.priority || '').toLowerCase() === 'high';
+        const cleanT = String(payload.title || '').replace(/^\s*🚨\s*\[สำคัญมาก\]\s*/g, '').trim();
+        const rec = {
+          id,
+          title: isUrg ? '🚨 [สำคัญมาก] ' + cleanT : cleanT,
+          start: payload.start_time,
+          end: payload.end_time || payload.start_time,
+          allDay: false,
+          category: payload.category || 'personal',
+          color: payload.category === 'work' ? 'BLUE' : 'MAUVE',
+          priority: isUrg ? 'high' : 'normal',
+        };
+        if (pendingSync) {
+          rec._pendingSync = true;
+          if (queueItemId) rec._queueId = queueItemId;
+        }
+        d.calendarToday.push(rec);
+        return { status: 'ok', demo: !pendingSync, id };
+      }
+      if (act === 'event_delete') {
+        d.calendarToday = (d.calendarToday || []).filter((e) => e.id !== payload.event_id);
+        return { status: 'ok', demo: !pendingSync };
+      }
+      if (act === 'budget_upsert') {
+        d.budgets = d.budgets || { month: getCurrentYearMonth(), total_limit: 0, total_spent: 0, items: [] };
+        const items = d.budgets.items || [];
+        const existing = items.find((i) => i.category === payload.category);
+        if (existing) {
+          existing.monthly_limit = Number(payload.monthly_limit);
+          if (pendingSync) existing._pendingSync = true;
+        } else {
+          const rec = { category: payload.category, monthly_limit: Number(payload.monthly_limit), spent: 0, pct: 0 };
+          if (pendingSync) rec._pendingSync = true;
+          items.push(rec);
+        }
+        d.budgets.items = items;
+        return { status: 'ok', demo: !pendingSync };
+      }
+      if (act === 'recurring_upsert') {
+        d.recurringBills = d.recurringBills || [];
+        const suffix = queueItemId ? String(queueItemId).slice(-6) : Date.now().toString().slice(-4);
+        const id = payload.bill_id || ((pendingSync ? 'BILL_LOCAL_' : 'BILL_') + suffix);
+        const idx = d.recurringBills.findIndex((b) => b.bill_id === id || b.name === payload.name);
+        const rec = {
+          bill_id: id,
+          name: payload.name,
+          category: payload.category || 'อื่นๆ',
+          amount: Number(payload.amount || 0),
+          due_day: Number(payload.due_day || 1),
+          payment_method: payload.payment_method || 'โอนเงิน',
+          enabled: true,
+        };
+        if (pendingSync) {
+          rec._pendingSync = true;
+          if (queueItemId) rec._queueId = queueItemId;
+        }
+        if (idx >= 0) d.recurringBills[idx] = { ...d.recurringBills[idx], ...rec };
+        else d.recurringBills.push(rec);
+        return { status: 'ok', demo: !pendingSync, bill_id: id };
+      }
+      if (act === 'recurring_toggle') {
+        const b = (d.recurringBills || []).find((x) => x.bill_id === payload.bill_id);
+        if (b) {
+          b.enabled = Boolean(payload.enabled);
+          if (pendingSync) b._pendingSync = true;
+        }
+        return { status: 'ok', demo: !pendingSync };
+      }
+      if (act === 'recurring_pay') {
+        const bill = (d.recurringBills || []).find((x) => x.bill_id === payload.bill_id);
+        const name = (bill && bill.name) || payload.name || 'บิลประจำ';
+        const amount = Number((bill && bill.amount) || payload.amount || 0);
+        const category = (bill && bill.category) || payload.category || 'อื่นๆ';
+        const payment = (bill && bill.payment_method) || payload.payment_method || 'โอนเงิน';
+        const payDate = payload.date || (state.financeMonth && /^\d{4}-\d{2}$/.test(state.financeMonth)
+          ? `${state.financeMonth}-${String(Math.min(28, Number((bill && bill.due_day) || 15))).padStart(2, '0')}`
+          : getTodayIso());
+        d.transactions = d.transactions || [];
+        const rowNum = pendingSync
+          ? null
+          : (d.transactions.reduce((m, t) => Math.max(m, Number(t.row_number || 0)), 1) + 1);
+        const rec = {
+          row_number: rowNum,
+          date: payDate,
+          type: 'รายจ่าย',
+          category,
+          item: name,
+          amount,
+          payment,
+          note: `[Bill:${payload.bill_id}] จ่ายบิลประจำ`,
+        };
+        if (pendingSync) {
+          rec._pendingSync = true;
+          if (queueItemId) rec._queueId = queueItemId;
+        }
+        d.transactions.push(rec);
+        if (d.estimatedBankBalance != null && d.estimatedBankBalance !== '' && Number.isFinite(Number(d.estimatedBankBalance))) {
+          d.estimatedBankBalance = Number(d.estimatedBankBalance) - amount;
+        }
+        return { status: 'ok', demo: !pendingSync, row_number: rowNum };
+      }
+      if (act === 'recurring_delete') {
+        d.recurringBills = (d.recurringBills || []).filter((x) => x.bill_id !== payload.bill_id);
+        return { status: 'ok', demo: !pendingSync };
+      }
+      return null;
+    }
+
+    function replayOfflineQueueLocally() {
+      if (!window.FlowerOfflineQueue || state.mode === 'demo') return;
+      const items = window.FlowerOfflineQueue.loadQueue();
+      if (!items.length) return;
+      items.forEach((item) => {
+        if (item && item.action) {
+          applyLocalMutation(item.action, item.payload || {}, { pendingSync: true, queueItemId: item.id });
+        }
+      });
+    }
+
     function simulateDemoAction(action, payload) {
       const d = state.data;
       if (action === 'ping') {
         return { status: 'ok', serverTime: new Date().toISOString(), version: 'demo', sheetsConnected: true, _latencyMs: 12 };
       }
-      if (action === 'tx_add') {
-        const rowNum = (d.transactions || []).reduce((m, t) => Math.max(m, Number(t.row_number || 0)), 1) + 1;
-        d.transactions.push({ row_number: rowNum, ...payload, amount: Number(payload.amount || 0) });
-        return { status: 'ok', demo: true, row_number: rowNum };
-      }
-      if (action === 'tx_update') {
-        const idx = (d.transactions || []).findIndex((t) => Number(t.row_number) === Number(payload.row_number));
-        if (idx >= 0) d.transactions[idx] = { ...d.transactions[idx], ...payload, amount: Number(payload.amount || 0) };
-        return { status: 'ok', demo: true };
-      }
-      if (action === 'tx_delete') {
-        d.transactions = (d.transactions || []).filter((t) => Number(t.row_number) !== Number(payload.row_number));
-        return { status: 'ok', demo: true };
-      }
-      if (action === 'task_add') {
-        const id = 'TK' + Date.now().toString().slice(-4);
-        d.tasks = d.tasks || [];
-        d.tasks.unshift({ task_id: id, title: payload.title, due_date: payload.due_date || '', due_time: payload.due_time || '', priority: payload.priority || 'Medium', category: payload.category || 'personal', status: 'Open', notes: payload.notes || '' });
-        return { status: 'ok', demo: true, task_id: id };
-      }
-      if (action === 'task_toggle') {
-        const t = (d.tasks || []).find((x) => x.task_id === payload.task_id);
-        if (t) t.status = payload.status;
-        return { status: 'ok', demo: true };
-      }
-      if (action === 'task_delete') {
-        d.tasks = (d.tasks || []).filter((x) => x.task_id !== payload.task_id);
-        return { status: 'ok', demo: true };
-      }
-      if (action === 'event_add') {
-        const id = 'ev' + Date.now().toString().slice(-4);
-        d.calendarToday = d.calendarToday || [];
-        const isUrg = String(payload.priority || '').toLowerCase() === 'high';
-        const cleanT = String(payload.title || '').replace(/^\s*🚨\s*\[สำคัญมาก\]\s*/g, '').trim();
-        d.calendarToday.push({ id, title: isUrg ? '🚨 [สำคัญมาก] ' + cleanT : cleanT, start: payload.start_time, end: payload.end_time || payload.start_time, allDay: false, category: payload.category || 'personal', color: payload.category === 'work' ? 'BLUE' : 'MAUVE', priority: isUrg ? 'high' : 'normal' });
-        return { status: 'ok', demo: true, id };
-      }
-      if (action === 'event_delete') {
-        d.calendarToday = (d.calendarToday || []).filter((e) => e.id !== payload.event_id);
-        return { status: 'ok', demo: true };
-      }
-      if (action === 'budget_upsert') {
-        d.budgets = d.budgets || { month: getCurrentYearMonth(), total_limit: 0, total_spent: 0, items: [] };
-        const items = d.budgets.items || [];
-        const existing = items.find((i) => i.category === payload.category);
-        if (existing) existing.monthly_limit = Number(payload.monthly_limit);
-        else items.push({ category: payload.category, monthly_limit: Number(payload.monthly_limit), spent: 0, pct: 0 });
-        d.budgets.items = items;
-        return { status: 'ok', demo: true };
-      }
-      if (action === 'recurring_upsert') {
-        d.recurringBills = d.recurringBills || [];
-        const id = payload.bill_id || ('BILL_' + Date.now().toString().slice(-4));
-        const idx = d.recurringBills.findIndex((b) => b.bill_id === id || b.name === payload.name);
-        const rec = { bill_id: id, name: payload.name, category: payload.category || 'อื่นๆ', amount: Number(payload.amount || 0), due_day: Number(payload.due_day || 1), payment_method: payload.payment_method || 'โอนเงิน', enabled: true };
-        if (idx >= 0) d.recurringBills[idx] = { ...d.recurringBills[idx], ...rec };
-        else d.recurringBills.push(rec);
-        return { status: 'ok', demo: true, bill_id: id };
-      }
-      if (action === 'recurring_toggle') {
-        const b = (d.recurringBills || []).find((x) => x.bill_id === payload.bill_id);
-        if (b) b.enabled = Boolean(payload.enabled);
-        return { status: 'ok', demo: true };
-      }
-      if (action === 'recurring_delete') {
-        d.recurringBills = (d.recurringBills || []).filter((x) => x.bill_id !== payload.bill_id);
-        return { status: 'ok', demo: true };
-      }
+      const mutated = applyLocalMutation(action, payload, { pendingSync: false });
+      if (mutated) return mutated;
       if (action === 'backup_now') {
         return { status: 'ok', demo: true, file_name: 'flower_backup_demo.json', tabs_count: 10 };
       }
@@ -563,7 +1201,8 @@ const ALL_CATEGORIES = [
         return {
           status: 'ok',
           demo: true,
-          reply: `รับทราบครับ (โหมดตัวอย่าง)\nคำสั่งของคุณ: "${payload.text}"\n\nเมื่อเชื่อมต่อ Google Apps Script จริง Flower จะประมวลผลด้วย Gemini และอัปเดต Sheets / Calendar / Tasks ให้ทันทีโดยไม่เสียโควตา LINE Push ครับ`,
+          reply: `รับทราบครับ (**โหมดตัวอย่าง**)\n\n- คำสั่งของคุณ: \`${payload.text}\`\n- เมื่อเชื่อมต่อ Google Apps Script จริง Flower จะประมวลผลด้วย Gemini และอัปเดต Sheets / Calendar / Tasks ให้ทันทีโดยไม่เสียโควตา LINE Push ครับ`,
+          quick_actions: ['สรุปภาพรวมวันนี้', 'สรุปรายจ่ายเดือนนี้', 'สถานะบอททองตอนนี้'],
         };
       }
       if (action === 'bot_command') {
@@ -577,7 +1216,15 @@ const ALL_CATEGORIES = [
     function computeClientHealthSummary(allLogs) {
       const sorted = sortByDateAsc((allLogs || []).filter((l) => l && l.date), 'date');
       if (!sorted.length) {
-        return { readiness: { score: null, grade: 'Unknown', label: 'รอซิงก์ Garmin' }, baseline28d: {}, deltas: {}, sleepDebt7d: 0, anomalyLevel: 'NONE', anomalies: [], weeklyFitness: { intensityMin: 0, whoTargetMin: 150, progressPct: 0, activeDaysCount: 0 } };
+        return {
+          readiness: { score: null, grade: 'Unknown', label: 'รอซิงก์ Garmin', breakdown: {} },
+          baseline28d: {},
+          deltas: {},
+          sleepDebt7d: 0,
+          anomalyLevel: 'NONE',
+          anomalies: [],
+          weeklyFitness: { intensityMin: 0, whoTargetMin: 150, progressPct: 0, activeDaysCount: 0 },
+        };
       }
       const latest = sorted[sorted.length - 1];
       const prev = sorted.length >= 2 ? sorted[sorted.length - 2] : null;
@@ -598,35 +1245,46 @@ const ALL_CATEGORIES = [
       const activeDaysCount = recent7.filter((l) => (l.exercise && l.exercise !== '-') || Number(l.intensity_min) >= 20).length;
 
       let wSum = 0, wTot = 0;
+      const breakdown = {};
       if (Number(latest.hrv_ms) > 0) {
         const b = hrvBaseArr.length >= 5 ? hrvMean : 60;
         let sc = 80 + (((Number(latest.hrv_ms) - b) / b) * 100) * 1.8;
         if (latest.hrv_status === 'BALANCED') sc += 5;
         else if (latest.hrv_status === 'UNBALANCED') sc -= 10;
         else if (latest.hrv_status === 'LOW' || latest.hrv_status === 'POOR') sc -= 20;
-        wSum += Math.max(15, Math.min(100, sc)) * 25; wTot += 25;
+        const clamped = Math.round(Math.max(15, Math.min(100, sc)));
+        breakdown.hrv = clamped;
+        wSum += clamped * 25; wTot += 25;
       }
       if (Number(latest.sleep_score) > 0 || Number(latest.sleep_hours) > 0) {
         let sc = Number(latest.sleep_score) > 0 ? Number(latest.sleep_score) : Math.max(20, Math.min(95, (Number(latest.sleep_hours) / 7.5) * 85));
         if (sleepDebt7d > 2) sc -= Math.min(20, (sleepDebt7d - 2) * 4);
-        wSum += Math.max(15, Math.min(100, sc)) * 25; wTot += 25;
+        const clamped = Math.round(Math.max(15, Math.min(100, sc)));
+        breakdown.sleep = clamped;
+        wSum += clamped * 25; wTot += 25;
       }
       if (latest.body_battery != null && latest.body_battery !== '') {
-        wSum += Math.max(0, Math.min(100, Number(latest.body_battery))) * 20; wTot += 20;
+        const clamped = Math.round(Math.max(0, Math.min(100, Number(latest.body_battery))));
+        breakdown.bb = clamped;
+        wSum += clamped * 20; wTot += 20;
       }
       if (Number(latest.resting_hr) > 0) {
         const b = rhrBaseArr.length >= 5 ? rhrMean : 60;
-        wSum += Math.max(15, Math.min(95, 92 - Math.max(0, Number(latest.resting_hr) - b) * 12)) * 15; wTot += 15;
+        const clamped = Math.round(Math.max(15, Math.min(95, 92 - Math.max(0, Number(latest.resting_hr) - b) * 12)));
+        breakdown.rhr = clamped;
+        wSum += clamped * 15; wTot += 15;
       }
       const stVal = prev && prev.stress_avg != null ? Number(prev.stress_avg) : (latest.stress_avg != null ? Number(latest.stress_avg) : null);
       if (stVal != null && stVal >= 0) {
-        wSum += (stVal < 25 ? 92 : (stVal <= 40 ? 76 : (stVal <= 55 ? 54 : 28))) * 15; wTot += 15;
+        const clamped = stVal < 25 ? 92 : (stVal <= 40 ? 76 : (stVal <= 55 ? 54 : 28));
+        breakdown.stress = clamped;
+        wSum += clamped * 15; wTot += 15;
       }
       const score = wTot ? Math.round(wSum / wTot) : null;
       const grade = score === null ? 'Unknown' : (score >= 80 ? 'Peak' : (score >= 65 ? 'Ready' : (score >= 50 ? 'Moderate' : 'Recovery')));
       const label = score === null ? 'รอซิงก์ Garmin' : (score >= 80 ? 'พร้อมเต็มร้อย / ลุยหนักได้' : (score >= 65 ? 'พร้อมปกติ / ซ้อมตามแผนได้' : (score >= 50 ? 'ค่อนข้างล้า / ลดความหนักลง' : 'ต้องพักฟื้น / งดหักโหม')));
       return {
-        readiness: { score, grade, label },
+        readiness: { score, grade, label, breakdown },
         baseline28d: {
           hrv: { mean: hrvMean !== null ? Number(hrvMean.toFixed(1)) : null, count: hrvBaseArr.length },
           rhr: { mean: rhrMean !== null ? Number(rhrMean.toFixed(1)) : null, count: rhrBaseArr.length },
@@ -643,10 +1301,15 @@ const ALL_CATEGORIES = [
     }
 
     function getActiveHealthSummary() {
+      const clientSum = computeClientHealthSummary(state.data.lifeLogs || []);
       if (state.data && state.data.healthSummary && state.data.healthSummary.readiness) {
-        return state.data.healthSummary;
+        const srv = state.data.healthSummary;
+        if (!srv.readiness.breakdown) {
+          srv.readiness.breakdown = clientSum.readiness.breakdown;
+        }
+        return srv;
       }
-      return computeClientHealthSummary(state.data.lifeLogs || []);
+      return clientSum;
     }
 
     function updateStatusUI() {
@@ -654,13 +1317,13 @@ const ALL_CATEGORIES = [
       const upd = document.getElementById('lastUpdatedText');
       const qBadge = document.getElementById('quotaBadge');
       if (state.mode === 'live') {
-        badge.className = 'inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 sm:text-xs';
+        badge.className = 'inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 sm:text-xs';
         badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>สด';
       } else if (state.mode === 'cached') {
-        badge.className = 'inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-300 sm:text-xs';
-        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>แคช';
+        badge.className = 'inline-flex shrink-0 items-center gap-1 rounded-full pill-theme-active px-2 py-0.5 text-[11px] font-semibold sm:text-xs';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full" style="background: var(--accent-1)"></span>แคช';
       } else {
-        badge.className = 'inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300 sm:text-xs';
+        badge.className = 'inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300 sm:text-xs';
         badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>ตัวอย่าง';
       }
       if (upd) upd.textContent = 'อัปเดต: ' + (state.data.updatedAt || '-');
@@ -672,7 +1335,7 @@ const ALL_CATEGORIES = [
           const pct = used / limit;
           qBadge.classList.remove('hidden');
           qBadge.textContent = `Push ${used}/${limit}`;
-          qBadge.className = 'shrink-0 rounded-md px-1.5 py-0.5 font-semibold ' + (pct >= 0.85 ? 'bg-rose-500/20 text-rose-300' : (pct >= 0.65 ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800/90 text-sky-300'));
+          qBadge.className = 'num-display shrink-0 rounded-md px-1.5 py-0.5 font-semibold ' + (pct >= 0.85 ? 'bg-rose-500/20 text-rose-300' : (pct >= 0.65 ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800/90 accent-text'));
         } else {
           qBadge.classList.add('hidden');
         }
@@ -686,7 +1349,7 @@ const ALL_CATEGORIES = [
       sel.classList.toggle('hidden', !show);
     }
 
-    function buildInsight(logs, txs, trades) {
+    function buildInsight(logs) {
       const hs = getActiveHealthSummary();
       const sleeps = logs.map((l) => Number(l.sleep_hours)).filter((n) => n > 0);
       const avgSleep = sleeps.length ? sleeps.reduce((a, b) => a + b, 0) / sleeps.length : 0;
@@ -707,6 +1370,67 @@ const ALL_CATEGORIES = [
       return tips.length ? tips.join(' • ') : 'พร้อมใช้งานครับ — สั่งงาน Flower หรือกด + เพื่อเพิ่มข้อมูลได้ทันที';
     }
 
+    function renderExecutiveGreeting(ctx) {
+      const titleEl = document.getElementById('execGreetingTitle');
+      const dateEl = document.getElementById('execGreetingDate');
+      const hlEl = document.getElementById('execGreetingHighlight');
+      if (!titleEl || !hlEl) return;
+
+      const hr = getBangkokHour();
+      let greet = 'สวัสดีตอนเช้าครับ';
+      if (hr >= 12 && hr < 17) greet = 'สวัสดีตอนบ่ายครับ';
+      else if (hr >= 17 && hr < 21) greet = 'สวัสดีตอนเย็นครับ';
+      else if (hr >= 21 || hr < 5) greet = 'สวัสดีตอนดึกครับ';
+      titleEl.textContent = greet;
+
+      if (dateEl) {
+        try {
+          dateEl.textContent = new Intl.DateTimeFormat('th-TH', {
+            timeZone: 'Asia/Bangkok',
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+          }).format(new Date());
+        } catch (e) {
+          dateEl.textContent = shortDate(getTodayIso());
+        }
+      }
+
+      // Dynamic 1-line top priority highlight
+      const events = Array.isArray(state.data.calendarToday) ? state.data.calendarToday : [];
+      const nowMs = Date.now();
+      const upcomingEv = events.find((ev) => {
+        const dt = parseIsoOrThDate(ev.start);
+        return dt && dt.getTime() >= nowMs - 1800000;
+      }) || events[0];
+      const hs = ctx ? ctx.hs : getActiveHealthSummary();
+      const todayIso = getTodayIso();
+      const overdueCount = (state.data.tasks || []).filter((t) =>
+        String(t.status || 'Open').toLowerCase() !== 'done' && t.due_date && String(t.due_date).slice(0, 10) < todayIso
+      ).length;
+      const bot = state.data && state.data.botStatus;
+
+      if (hs.anomalyLevel === 'ALERT' && hs.anomalies && hs.anomalies.length) {
+        hlEl.textContent = `โฟกัสวันนี้: ${hs.anomalies[0]} — ดูแลการพักผ่อนเป็นอันดับแรกนะครับ`;
+      } else if (upcomingEv) {
+        const clean = String(upcomingEv.title || '').replace(/^\s*🚨\s*\[สำคัญมาก\]\s*/g, '').trim();
+        const dt = parseIsoOrThDate(upcomingEv.start);
+        const tm = upcomingEv.allDay ? 'ทั้งวัน' : (dt ? formatBangkokHm(dt) + ' น.' : '');
+        const rdPart = hs.readiness && hs.readiness.score != null ? ` • Readiness ${hs.readiness.score}/100` : '';
+        hlEl.textContent = `คิวสำคัญถัดไป: ${clean}${tm ? ' (' + tm + ')' : ''}${rdPart}`;
+      } else if (overdueCount > 0) {
+        hlEl.textContent = `มีงานเกินกำหนด ${overdueCount} รายการที่รอเคลียร์วันนี้`;
+      } else if (hs.readiness && hs.readiness.score != null) {
+        const botPart = bot && bot.state ? ` • Auto-Bot ${bot.state} (${Number(bot.open_positions_count || 0)} ไม้)` : '';
+        hlEl.textContent = `Readiness วันนี้ ${hs.readiness.score}/100 (${hs.readiness.label})${botPart}`;
+      } else if (bot && bot.state) {
+        const dPct = Number(bot.daily_pnl_pct || 0);
+        hlEl.textContent = `Auto-Bot สถานะ ${bot.state} • ถือ ${bot.open_positions_count || 0} ไม้ • Daily ${dPct >= 0 ? '+' : ''}${dPct.toFixed(2)}%`;
+      } else {
+        hlEl.textContent = 'ทุกอย่างเรียบร้อยดี — กด ⌘K หรือเปิด Flower Concierge เพื่อสั่งงานได้ทันที';
+      }
+    }
+
     function renderSyncHealthStrip() {
       const el = document.getElementById('syncHealthStrip');
       if (!el) return;
@@ -721,11 +1445,11 @@ const ALL_CATEGORIES = [
         { label: 'Auto-Bot', raw: sh.bot_last_heartbeat, warnMin: 15 },
         { label: 'Drive Backup', raw: sh.last_backup_at, warnMin: 11520 },
       ];
-      const modelChip = `<div class="glass-card flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[11px]">
-        <span class="h-2 w-2 shrink-0 rounded-full bg-sky-400"></span>
+      const modelChip = `<div class="glass-card flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs">
+        <span class="h-2 w-2 shrink-0 rounded-full" style="background: var(--accent-1); box-shadow: 0 0 8px var(--accent-1);"></span>
         <div class="min-w-0">
           <p class="truncate font-semibold text-slate-200">Gemini AI</p>
-          <p class="truncate text-[10px] text-slate-400">${escapeHtml(sh.gemini_last_model || 'ready')}</p>
+          <p class="truncate text-[11px] text-slate-400">${escapeHtml(sh.gemini_last_model || 'ready')}</p>
         </div>
       </div>`;
       el.innerHTML = items.map((it) => {
@@ -733,18 +1457,68 @@ const ALL_CATEGORIES = [
         const ageMin = dt ? Math.floor((Date.now() - dt.getTime()) / 60000) : null;
         const ok = ageMin !== null && ageMin < it.warnMin;
         const dotCls = !dt ? 'bg-slate-600' : (ok ? 'bg-emerald-400' : 'bg-amber-400');
-        return `<div class="glass-card flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[11px]">
+        return `<div class="glass-card flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs">
           <span class="h-2 w-2 shrink-0 rounded-full ${dotCls}"></span>
           <div class="min-w-0">
             <p class="truncate font-semibold text-slate-200">${escapeHtml(it.label)}</p>
-            <p class="truncate text-[10px] text-slate-400">${escapeHtml(dt ? formatRelativeTh(it.raw) : 'รอซิงก์')}</p>
+            <p class="truncate text-[11px] text-slate-400">${escapeHtml(dt ? formatRelativeTh(it.raw) : 'รอซิงก์')}</p>
           </div>
         </div>`;
       }).join('') + modelChip;
     }
 
+    function renderOverviewSparklines(logs, allTxs, bot) {
+      const pal = getThemePalette();
+      // 1. Health 7-day Sleep sparkline
+      const hEl = document.getElementById('ovHealthSparkline');
+      const hLbl = document.getElementById('ovHealthSparkLabel');
+      if (hEl) {
+        const last7Logs = sortByDateAsc(logs || [], 'date').slice(-7);
+        const sleepPts = last7Logs.map((l) => Number(l.sleep_hours || 0)).filter((v) => v > 0);
+        if (hLbl) hLbl.textContent = sleepPts.length ? `${sleepPts[sleepPts.length - 1].toFixed(1)} ชม. ล่าสุด` : '--';
+        hEl.innerHTML = renderMiniSparklineSvg(sleepPts, pal.accent3, `rgba(${pal.accent3Rgb}, 0.14)`);
+      }
+
+      // 2. Finance 7-day Daily Spend sparkline
+      const fEl = document.getElementById('ovFinanceSparkline');
+      const fLbl = document.getElementById('ovFinanceSparkLabel');
+      if (fEl) {
+        const expTxs = (allTxs || []).filter((t) => t.type !== 'รายรับ' && (!state.hideInternalTransfers || !isInternalTx(t)));
+        const anchor = formatBangkokYmd(getSharedAnchorDate());
+        const spendByDate = {};
+        expTxs.forEach((t) => {
+          const d = String(t.date || '').slice(0, 10);
+          if (d) spendByDate[d] = (spendByDate[d] || 0) + (Number(t.amount) || 0);
+        });
+        const days7 = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = addDaysIso(anchor, -i);
+          days7.push(spendByDate[d] || 0);
+        }
+        const sum7 = days7.reduce((s, v) => s + v, 0);
+        if (fLbl) fLbl.textContent = `${formatBaht(sum7)} / 7 วัน`;
+        fEl.innerHTML = renderMiniSparklineSvg(days7, '#fb7185', 'rgba(251, 113, 133, 0.14)');
+      }
+
+      // 3. Auto-Bot 7-day Equity sparkline
+      const bEl = document.getElementById('ovBotSparkline');
+      const bLbl = document.getElementById('ovBotSparkLabel');
+      if (bEl) {
+        const analytics = buildAccountEquityAnalytics(bot, state.data && state.data.trades, state.data && state.data.botEquityHistory);
+        const last7Eq = (analytics.series || []).slice(-7).map((p) => Number(p.equity || 0)).filter((v) => v > 0);
+        if (bLbl) {
+          if (last7Eq.length >= 2) {
+            const delta = last7Eq[last7Eq.length - 1] - last7Eq[0];
+            bLbl.textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} ${analytics.cur}`;
+          } else {
+            bLbl.textContent = '--';
+          }
+        }
+        bEl.innerHTML = renderMiniSparklineSvg(last7Eq, pal.accent1, `rgba(${pal.accentRgb}, 0.16)`);
+      }
+    }
+
     function renderOverviewBotAndSchedules() {
-      // Auto-Bot Compact Overview Pillar
       const bot = state.data && state.data.botStatus;
       const badgeEl = document.getElementById('ovBotBadge');
       const subEl = document.getElementById('ovBotSub');
@@ -757,7 +1531,7 @@ const ALL_CATEGORIES = [
       const closedPnl = autoTrades.reduce((s, t) => s + (Number(t.pnl_usd) || 0), 0);
 
       if (!bot) {
-        if (badgeEl) { badgeEl.className = 'rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-slate-400'; badgeEl.textContent = 'OFFLINE'; }
+        if (badgeEl) { badgeEl.className = 'rounded-full bg-slate-800 px-2.5 py-0.5 text-[11.5px] font-semibold text-slate-400'; badgeEl.textContent = 'OFFLINE'; }
         if (subEl) subEl.textContent = 'ยังไม่มีข้อมูลจากบอท';
         if (balEl) balEl.textContent = '--';
         if (dailyEl) dailyEl.textContent = '--';
@@ -768,7 +1542,7 @@ const ALL_CATEGORIES = [
         const ageMin = dt ? Math.floor((Date.now() - dt.getTime()) / 60000) : null;
         const isFresh = ageMin !== null && ageMin < 15;
         if (badgeEl) {
-          badgeEl.className = 'rounded-full px-2.5 py-0.5 text-[11px] font-semibold ' + (isFresh ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300');
+          badgeEl.className = 'rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ' + (isFresh ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300');
           badgeEl.textContent = isFresh ? (bot.state || 'ONLINE') : 'STALE';
         }
         if (subEl) subEl.textContent = `${bot.account_type || 'REAL'} • ${bot.mode || 'REAL_LIVE'} • ${dt ? formatRelativeTh(bot.updated_at) : '-'}`;
@@ -777,7 +1551,7 @@ const ALL_CATEGORIES = [
         const dPct = Number(bot.daily_pnl_pct || 0);
         if (dailyEl) {
           dailyEl.textContent = `${dPct >= 0 ? '+' : ''}${dPct.toFixed(2)}%`;
-          dailyEl.className = 'text-base font-bold sm:text-lg ' + (dPct >= 0 ? 'text-emerald-400' : 'text-rose-400');
+          dailyEl.className = 'num-display sensitive-val text-base font-bold sm:text-lg ' + (dPct >= 0 ? 'text-emerald-400' : 'text-rose-400');
         }
         const snaps = Array.isArray(bot.symbol_snapshots) && bot.symbol_snapshots.length
           ? bot.symbol_snapshots.slice(0, 2)
@@ -790,10 +1564,10 @@ const ALL_CATEGORIES = [
             const sigCls = sig === 'Buy' ? 'text-emerald-300' : (sig === 'Sell' ? 'text-rose-300' : 'text-slate-400');
             return `<div class="rounded-xl border border-slate-800/90 bg-slate-950/60 px-2.5 py-2">
               <div class="flex items-center justify-between gap-1">
-                <span class="font-bold ${isEur ? 'text-sky-300' : 'text-amber-300'}">${escapeHtml(s.symbol)}</span>
-                <span class="font-mono text-white">${Number(s.price || 0).toFixed(digits)}</span>
+                <span class="font-bold ${isEur ? 'accent-text' : 'text-amber-300'}">${escapeHtml(s.symbol)}</span>
+                <span class="num-display font-semibold text-white">${Number(s.price || 0).toFixed(digits)}</span>
               </div>
-              <div class="mt-0.5 flex items-center justify-between text-[10px] text-slate-400">
+              <div class="mt-0.5 flex items-center justify-between text-[11px] text-slate-400">
                 <span class="${sigCls} font-semibold">${escapeHtml(sig)} (${Number(s.score || 0)})</span>
                 <span>ถือ ${Number(s.open_count || 0)}/${Number(s.max_open || 2)}</span>
               </div>
@@ -806,12 +1580,11 @@ const ALL_CATEGORIES = [
           const newsStat = String(bot.news_status || 'CLEAR');
           const newsCls = newsStat === 'BLACKOUT_ACTIVE' ? 'text-rose-300' : (newsStat === 'CLEAR' ? 'text-emerald-300' : 'text-amber-300');
           footEl.innerHTML = `
-            <span>เปิดอยู่ <strong class="text-white">${opsCnt}/${maxOps}</strong> ไม้ • ปิดแล้ว <strong class="${closedPnl >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${autoTrades.length} ไม้ (${closedPnl >= 0 ? '+' : ''}$${closedPnl.toFixed(2)})</strong></span>
+            <span>เปิดอยู่ <strong class="num-display text-white">${opsCnt}/${maxOps}</strong> ไม้ • ปิดแล้ว <strong class="num-display sensitive-val ${closedPnl >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${autoTrades.length} ไม้ (${closedPnl >= 0 ? '+' : ''}$${closedPnl.toFixed(2)})</strong></span>
             <span>ข่าว: <strong class="${newsCls}">${escapeHtml(newsStat)}</strong></span>`;
         }
       }
 
-      // Active ReportSchedules Compact Footer Strip
       const schedEl = document.getElementById('ovSchedulesStrip');
       if (schedEl) {
         const activeScheds = (Array.isArray(state.data.schedules) ? state.data.schedules : []).filter((s) => s.enabled !== false);
@@ -821,11 +1594,24 @@ const ALL_CATEGORIES = [
           const tags = activeScheds.map((s) => {
             const tm = s.time_hhmm || s.time || '-';
             const dayTag = s.frequency === 'weekly' && s.day && s.day !== '*' ? `${s.day} ` : '';
-            return `<span class="rounded bg-slate-800/90 px-2 py-0.5 text-[10px] text-slate-200">${escapeHtml(s.name)} <strong class="text-sky-300">${escapeHtml(dayTag + tm)}</strong></span>`;
+            return `<span class="rounded bg-slate-800/90 px-2 py-0.5 text-[11px] text-slate-200">${escapeHtml(s.name)} <strong class="accent-text">${escapeHtml(dayTag + tm)}</strong></span>`;
           }).join('');
           schedEl.innerHTML = `<span class="font-medium text-slate-400">⏰ รายงานอัตโนมัติ:</span><div class="flex flex-wrap gap-1">${tags}</div>`;
         }
       }
+    }
+
+    function openEditTaskModal(task) {
+      if (!task) return;
+      document.getElementById('eTaskId').value = task.task_id || '';
+      document.getElementById('eTaskTitle').value = task.title || '';
+      document.getElementById('eTaskDate').value = String(task.due_date || '').slice(0, 10);
+      document.getElementById('eTaskTime').value = task.due_time || '';
+      document.getElementById('eTaskPriority').value = task.priority || 'Medium';
+      document.getElementById('eTaskCategory').value = task.category || 'personal';
+      document.getElementById('eTaskStatus').value = String(task.status || 'Open').toLowerCase() === 'done' ? 'Done' : 'Open';
+      document.getElementById('eTaskNotes').value = task.notes || '';
+      openModal('editTaskModal');
     }
 
     function renderOverviewCalendarAndTasks() {
@@ -833,7 +1619,13 @@ const ALL_CATEGORIES = [
       const events = Array.isArray(state.data.calendarToday) ? state.data.calendarToday : [];
       if (calEl) {
         if (!events.length) {
-          calEl.innerHTML = '<div class="py-5 text-center text-xs text-slate-500">ไม่มีนัดหมายวันนี้/พรุ่งนี้ (กด "+ เพิ่มนัด" ได้เลย)</div>';
+          calEl.innerHTML = renderEmptyState({
+            icon: 'calendar-plus',
+            title: 'ไม่มีนัดหมายวันนี้ / พรุ่งนี้',
+            subtitle: 'เพิ่มนัดสำคัญลง Google Calendar ได้ทันที',
+            actionLabel: '+ เพิ่มนัดแรก',
+            actionAttr: 'data-open-quick="event"',
+          });
         } else {
           calEl.innerHTML = events.map((ev) => {
             const isWork = String(ev.category || '').toLowerCase() === 'work' || ['BLUE', 'RED'].includes(String(ev.color || '').toUpperCase());
@@ -842,8 +1634,16 @@ const ALL_CATEGORIES = [
             const borderCls = isWork ? 'border-l-blue-500' : 'border-l-purple-500';
             const tagCls = isWork ? 'bg-blue-500/15 text-blue-300' : 'bg-purple-500/15 text-purple-300';
             const dt = parseIsoOrThDate(ev.start);
-            const dateStr = dt ? shortDate(dt.toISOString()) : '';
-            const timeStr = ev.allDay ? 'ทั้งวัน' : (dt ? dt.toTimeString().slice(0, 5) + ' น.' : '-');
+            const dateStr = dt ? shortDate(formatBangkokYmd(dt)) : '';
+            const timeStr = ev.allDay ? 'ทั้งวัน' : (dt ? formatBangkokHm(dt) + ' น.' : '-');
+            const isLocalOnly = String(ev.id || '').startsWith('ev_local_');
+            const pendingTag = ev._pendingSync ? '<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-amber-300">รอซิงก์</span>' : '';
+            const delBtnUrgent = isLocalOnly ? '' : `<button type="button" data-del-ev="${escapeHtml(ev.id || '')}" title="ลบนัด" aria-label="ลบนัดหมาย" class="relative z-10 shrink-0 rounded-lg p-2 text-amber-200/70 hover:bg-rose-500/20 hover:text-rose-200">
+                  <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                </button>`;
+            const delBtnNorm = isLocalOnly ? '' : `<button type="button" data-del-ev="${escapeHtml(ev.id || '')}" title="ลบนัด" aria-label="ลบนัดหมาย" class="shrink-0 rounded-lg p-2 text-slate-500 hover:bg-rose-500/15 hover:text-rose-300">
+                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+              </button>`;
             if (isUrgent) {
               return `<div class="cal-item-urgent my-1.5 flex items-center justify-between gap-2 ${borderCls} px-3 py-2.5">
                 <div class="min-w-0">
@@ -851,100 +1651,178 @@ const ALL_CATEGORIES = [
                     <span class="cal-urgent-beacon" aria-hidden="true"></span>
                     <p class="truncate font-bold text-amber-100">${escapeHtml(cleanTitle)}</p>
                   </div>
-                  <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-amber-200/80">
+                  <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11.5px] text-amber-200/80">
                     <span>${escapeHtml(dateStr)} ${escapeHtml(timeStr)}</span>
-                    <span class="cal-urgent-badge rounded-full px-2 py-0.5 text-[10px] font-bold">🔥 สำคัญมาก</span>
-                    <span class="rounded px-1.5 py-0.5 text-[10px] font-medium ${tagCls}">${isWork ? 'งาน' : 'ส่วนตัว'}</span>
+                    <span class="cal-urgent-badge rounded-full px-2 py-0.5 text-[11px] font-bold">🔥 สำคัญมาก</span>
+                    <span class="rounded px-1.5 py-0.5 text-[11px] font-medium ${tagCls}">${isWork ? 'งาน' : 'ส่วนตัว'}</span>
+                    ${pendingTag}
                   </div>
                 </div>
-                <button type="button" data-del-ev="${escapeHtml(ev.id || '')}" title="ลบนัด" class="relative z-10 shrink-0 rounded-lg p-1.5 text-amber-200/70 hover:bg-rose-500/20 hover:text-rose-200">
-                  <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
-                </button>
+                ${delBtnUrgent}
               </div>`;
             }
             return `<div class="flex items-center justify-between gap-2 border-l-2 ${borderCls} pl-3 py-2.5 first:pt-1 last:pb-1">
               <div class="min-w-0">
                 <p class="truncate font-semibold text-white">${escapeHtml(cleanTitle)}</p>
-                <div class="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
+                <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-slate-400">
                   <span>${escapeHtml(dateStr)} ${escapeHtml(timeStr)}</span>
-                  <span class="rounded px-1.5 py-0.5 text-[10px] font-medium ${tagCls}">${isWork ? 'งาน' : 'ส่วนตัว'}</span>
+                  <span class="rounded px-1.5 py-0.5 text-[11px] font-medium ${tagCls}">${isWork ? 'งาน' : 'ส่วนตัว'}</span>
+                  ${pendingTag}
                 </div>
               </div>
-              <button type="button" data-del-ev="${escapeHtml(ev.id || '')}" title="ลบนัด" class="shrink-0 rounded-lg p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-300">
-                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
-              </button>
+              ${delBtnNorm}
             </div>`;
           }).join('');
           calEl.querySelectorAll('[data-del-ev]').forEach((btn) => {
             btn.addEventListener('click', async () => {
               const id = btn.getAttribute('data-del-ev');
-              if (!id || !confirm('ยืนยันลบนัดหมายนี้?')) return;
+              if (!id) return;
+              const ok = await showConfirmModal({
+                title: 'ลบนัดหมายนี้?',
+                message: 'นัดหมายจะถูกลบออกจาก Google Calendar ของคุณ',
+                confirmLabel: 'ลบนัดหมาย',
+                danger: true,
+              });
+              if (!ok) return;
               const r = await sendDashboardAction('event_delete', { event_id: id });
               if (r.status === 'ok') {
-                showToast('ลบนัดหมายเรียบร้อย' + (r.demo ? ' (ตัวอย่าง)' : ''));
-                if (!r.demo) fetchLiveData();
+                showToast(r.queued ? `เก็บคำสั่งลบนัดเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : ('ลบนัดหมายเรียบร้อย' + (r.demo ? ' (ตัวอย่าง)' : '')), { type: r.queued ? 'warn' : 'success' });
+                if (!r.demo && !r.queued) fetchLiveData(true);
                 else renderOverviewCalendarAndTasks();
-              } else showToast('ลบไม่สำเร็จ: ' + (r.error || r.status));
+              } else showToast('ลบไม่สำเร็จ: ' + (r.error || r.status), { type: 'error' });
             });
           });
         }
+        refreshIcons(calEl);
+      }
+
+      // Tasks with Filter Pills + Overdue Highlight + Edit Modal
+      const filterWrap = document.getElementById('taskFilterPills');
+      if (filterWrap) {
+        filterWrap.querySelectorAll('[data-task-filter]').forEach((btn) => {
+          const active = btn.getAttribute('data-task-filter') === state.taskFilter;
+          btn.className = 'rounded-md px-2 py-0.5 transition ' + (active ? 'pill-theme-active font-semibold' : 'font-medium text-slate-400 hover:text-white');
+        });
       }
 
       const taskEl = document.getElementById('ovTasksList');
       const taskCnt = document.getElementById('ovTasksCount');
-      const tasks = Array.isArray(state.data.tasks) ? state.data.tasks : [];
-      const openCount = tasks.filter((t) => String(t.status || 'Open').toLowerCase() !== 'done').length;
+      const allTasks = Array.isArray(state.data.tasks) ? state.data.tasks : [];
+      const todayIso = getTodayIso();
+      const isOverdue = (t) => String(t.status || 'Open').toLowerCase() !== 'done' && t.due_date && String(t.due_date).slice(0, 10) < todayIso;
+      const openCount = allTasks.filter((t) => String(t.status || 'Open').toLowerCase() !== 'done').length;
       if (taskCnt) taskCnt.textContent = String(openCount);
+
+      const filteredTasks = allTasks.filter((t) => {
+        const done = String(t.status || 'Open').toLowerCase() === 'done';
+        if (state.taskFilter === 'open') return !done;
+        if (state.taskFilter === 'done') return done;
+        if (state.taskFilter === 'overdue') return isOverdue(t);
+        return true;
+      });
+
       if (taskEl) {
-        if (!tasks.length) {
-          taskEl.innerHTML = '<div class="py-5 text-center text-xs text-slate-500">ไม่มีงานค้าง 🎉</div>';
+        if (!filteredTasks.length) {
+          taskEl.innerHTML = renderEmptyState({
+            icon: 'check-circle-2',
+            title: state.taskFilter === 'overdue' ? 'ไม่มีงานเกินกำหนด 🎉' : (state.taskFilter === 'done' ? 'ยังไม่มีงานที่ทำเสร็จ' : 'ไม่มีงานค้าง 🎉'),
+            subtitle: state.taskFilter === 'all' ? 'พิมพ์เพิ่มงานด่วนด้านบน หรือกดปุ่มด้านล่าง' : 'สลับตัวกรองเพื่อดูงานอื่น',
+            actionLabel: state.taskFilter === 'all' ? '+ เพิ่มงานใหม่' : '',
+            actionAttr: state.taskFilter === 'all' ? 'data-open-quick="task"' : '',
+          });
         } else {
-          taskEl.innerHTML = tasks.slice(0, 15).map((t) => {
+          taskEl.innerHTML = filteredTasks.slice(0, 20).map((t) => {
             const done = String(t.status || 'Open').toLowerCase() === 'done';
+            const overdue = isOverdue(t);
             const pri = String(t.priority || 'Medium');
             const priCls = pri === 'High' ? 'bg-rose-500/15 text-rose-300' : (pri === 'Low' ? 'bg-slate-700 text-slate-300' : 'bg-amber-500/15 text-amber-300');
-            return `<div class="flex items-start justify-between gap-2 py-2.5 first:pt-1 last:pb-1">
-              <label class="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5">
-                <input type="checkbox" ${done ? 'checked' : ''} data-toggle-task="${escapeHtml(t.task_id || '')}" class="mt-0.5 h-4 w-4 shrink-0 rounded accent-emerald-500" />
-                <div class="min-w-0">
-                  <p class="text-xs font-medium ${done ? 'line-through text-slate-500' : 'text-white'} sm:text-sm">${escapeHtml(t.title || '-')}</p>
-                  <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
-                    ${t.due_date ? `<span>${escapeHtml(shortDate(t.due_date))}${t.due_time ? ' ' + escapeHtml(t.due_time) : ''}</span>` : ''}
+            const isLocalOnly = String(t.task_id || '').startsWith('TK_LOCAL_');
+            const pendingTag = t._pendingSync ? '<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-amber-300">รอซิงก์</span>' : '';
+            const overdueTag = overdue ? '<span class="rounded bg-rose-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-rose-300">เกินกำหนด</span>' : '';
+            return `<div class="flex items-start justify-between gap-2 py-2.5 first:pt-1 last:pb-1 ${overdue ? 'rounded-lg border-l-2 border-l-rose-500 bg-rose-950/20 pl-2' : ''}">
+              <div class="flex min-w-0 flex-1 items-start gap-2.5">
+                <input type="checkbox" ${done ? 'checked' : ''} ${isLocalOnly ? 'disabled' : ''} data-toggle-task="${escapeHtml(t.task_id || '')}" aria-label="เปลี่ยนสถานะงาน" class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded accent-emerald-500" />
+                <div class="min-w-0 flex-1">
+                  <button type="button" data-edit-task="${escapeHtml(t.task_id || '')}" class="block max-w-full text-left text-xs font-medium transition hover:underline ${done ? 'line-through text-slate-500' : (overdue ? 'text-rose-100' : 'text-white')} sm:text-sm">${escapeHtml(t.title || '-')}</button>
+                  <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                    ${t.due_date ? `<span class="${overdue ? 'font-semibold text-rose-300' : ''}">${escapeHtml(shortDate(t.due_date))}${t.due_time ? ' ' + escapeHtml(t.due_time) : ''}</span>` : ''}
                     <span class="rounded px-1.5 py-0.5 font-semibold ${priCls}">${escapeHtml(pri)}</span>
+                    ${overdueTag}
+                    ${pendingTag}
                   </div>
                 </div>
-              </label>
-              <button type="button" data-del-task="${escapeHtml(t.task_id || '')}" title="ลบงาน" class="shrink-0 rounded-lg p-1 text-slate-500 hover:bg-rose-500/15 hover:text-rose-300">
-                <i data-lucide="x" class="h-3.5 w-3.5"></i>
-              </button>
+              </div>
+              ${isLocalOnly ? '' : `<div class="flex shrink-0 items-center gap-0.5">
+                <button type="button" data-edit-task="${escapeHtml(t.task_id || '')}" title="แก้ไขงาน" aria-label="แก้ไขงาน" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
+                  <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+                </button>
+                <button type="button" data-del-task="${escapeHtml(t.task_id || '')}" title="ลบงาน" aria-label="ลบงาน" class="rounded-lg p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-300">
+                  <i data-lucide="x" class="h-3.5 w-3.5"></i>
+                </button>
+              </div>`}
             </div>`;
           }).join('');
+
+          taskEl.querySelectorAll('[data-edit-task]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-edit-task');
+              const task = (state.data.tasks || []).find((x) => x.task_id === id);
+              if (task && !String(task.task_id || '').startsWith('TK_LOCAL_')) {
+                openEditTaskModal(task);
+              }
+            });
+          });
+
           taskEl.querySelectorAll('[data-toggle-task]').forEach((cb) => {
             cb.addEventListener('change', async () => {
               const id = cb.getAttribute('data-toggle-task');
-              const status = cb.checked ? 'Done' : 'Open';
-              const r = await sendDashboardAction('task_toggle', { task_id: id, status });
-              if (r.status === 'ok') {
-                showToast(cb.checked ? 'ปิดงานแล้ว ✅' : 'เปิดงานกลับแล้ว');
-                if (state.mode !== 'demo') fetchLiveData();
-                else renderOverviewCalendarAndTasks();
-              } else { cb.checked = !cb.checked; showToast('อัปเดตไม่สำเร็จ: ' + (r.error || r.status)); }
+              const nextStatus = cb.checked ? 'Done' : 'Open';
+              const prevStatus = cb.checked ? 'Open' : 'Done';
+              hapticTap(10);
+              const r = await sendOptimisticAction('task_toggle', { task_id: id, status: nextStatus });
+              if (r && r.status === 'ok') {
+                showToast(r.queued ? `เก็บสถานะงานเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : (nextStatus === 'Done' ? 'ปิดงานแล้ว ✅' : 'เปิดงานกลับแล้ว'), {
+                  type: r.queued ? 'warn' : 'success',
+                  actionLabel: r.queued ? '' : 'เลิกทำ',
+                  onAction: r.queued ? null : async () => {
+                    await sendOptimisticAction('task_toggle', { task_id: id, status: prevStatus });
+                    showToast('คืนสถานะงานเดิมแล้ว', { type: 'info' });
+                  },
+                });
+              } else {
+                showToast('อัปเดตไม่สำเร็จ: ' + ((r && (r.error || r.status)) || 'error'), { type: 'error' });
+              }
             });
           });
+
           taskEl.querySelectorAll('[data-del-task]').forEach((btn) => {
             btn.addEventListener('click', async () => {
               const id = btn.getAttribute('data-del-task');
-              const r = await sendDashboardAction('task_delete', { task_id: id });
-              if (r.status === 'ok') {
-                showToast('ลบงานแล้ว');
-                if (state.mode !== 'demo') fetchLiveData();
-                else renderOverviewCalendarAndTasks();
-              } else showToast('ลบไม่สำเร็จ');
+              const removedTask = cloneJson((state.data.tasks || []).find((x) => x.task_id === id) || null);
+              hapticTap(10);
+              const r = await sendOptimisticAction('task_delete', { task_id: id });
+              if (r && r.status === 'ok') {
+                showToast(r.queued ? `เก็บคำสั่งลบงานเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'ลบงานแล้ว', {
+                  type: r.queued ? 'warn' : 'info',
+                  actionLabel: (!r.queued && removedTask) ? 'เลิกทำ' : '',
+                  onAction: (!r.queued && removedTask) ? async () => {
+                    await sendOptimisticAction('task_add', {
+                      title: removedTask.title,
+                      due_date: removedTask.due_date,
+                      due_time: removedTask.due_time,
+                      priority: removedTask.priority,
+                      category: removedTask.category,
+                      notes: removedTask.notes,
+                    });
+                    showToast('กู้คืนงานกลับมาแล้ว ✅', { type: 'success' });
+                  } : null,
+                });
+              } else showToast('ลบไม่สำเร็จ', { type: 'error' });
             });
           });
         }
+        refreshIcons(taskEl);
       }
-      refreshIcons();
     }
 
     function computeMonthBudgetView(monthTxs) {
@@ -959,15 +1837,19 @@ const ALL_CATEGORIES = [
         const limit = Number(it.monthly_limit || 0);
         const spent = spentMap[it.category] != null ? spentMap[it.category] : Number(it.spent || 0);
         const pct = limit > 0 ? (spent / limit) * 100 : 0;
-        return { category: it.category, monthly_limit: limit, spent, pct };
+        return { category: it.category, monthly_limit: limit, spent, pct, _pendingSync: Boolean(it._pendingSync) };
       }).sort((a, c) => c.pct - a.pct);
       const totalLimit = items.reduce((s, i) => s + i.monthly_limit, 0) || Number(b.total_limit || 0);
       const totalSpent = Object.values(spentMap).reduce((s, v) => s + v, 0);
-      const now = new Date();
-      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-      const dayOfMonth = Math.max(1, now.getDate());
+      const [bY, bM, bD] = formatBangkokYmd(new Date()).split('-').map(Number);
+      const daysInMonth = new Date(bY, bM, 0).getDate();
+      const dayOfMonth = Math.max(1, bD);
+      const fc = state.data && state.data.financeForecast;
+      const monthElapsedPct = fc && fc.month_progress_pct != null
+        ? Math.max(3, Math.min(98, Number(fc.month_progress_pct)))
+        : Math.max(3, Math.min(98, Math.round((dayOfMonth / daysInMonth) * 100)));
       const projected = (totalSpent / dayOfMonth) * daysInMonth;
-      return { items, totalLimit, totalSpent, projected };
+      return { items, totalLimit, totalSpent, projected, monthElapsedPct };
     }
 
     function renderBudgetsWidgets(monthTxs) {
@@ -977,7 +1859,7 @@ const ALL_CATEGORIES = [
       const burnSub = document.getElementById('fBudgetBurnSub');
       if (burnSub) {
         const fc = state.data && state.data.financeForecast;
-        const paceNote = fc && fc.month_progress_pct != null ? ` • ผ่านเดือน ${fc.month_progress_pct}% (${formatBaht(fc.daily_avg_spend)}/วัน)` : '';
+        const paceNote = ` • ผ่านเดือน ${view.monthElapsedPct}%` + (fc && fc.daily_avg_spend != null ? ` (${formatBaht(fc.daily_avg_spend)}/วัน)` : '');
         burnSub.textContent = `ใช้ไปแล้ว ${formatBahtExact(view.totalSpent)} • คาดการณ์สิ้นเดือน ~${formatBaht(view.projected)}` +
           (view.totalLimit > 0 ? ` (งบรวม ${formatBaht(view.totalLimit)})` : '') + paceNote;
       }
@@ -986,44 +1868,75 @@ const ALL_CATEGORIES = [
         serverBudgetMap[b.category] = b;
       });
       const makeHtml = (list) => {
-        if (!list.length) return '<div class="py-3 text-center text-xs text-slate-500">ยังไม่ได้ตั้งงบประมาณหมวดหมู่ (กด "+ ตั้งงบหมวด" ในแท็บการเงิน)</div>';
+        if (!list.length) {
+          return renderEmptyState({
+            icon: 'pie-chart',
+            title: 'ยังไม่ได้ตั้งงบประมาณหมวดหมู่',
+            subtitle: 'ตั้งงบต่อเดือนเพื่อดูจุดเทียบเวลา (Month-Pace) แบบเรียลไทม์',
+            actionLabel: '+ ตั้งงบเดือนนี้',
+            actionAttr: 'data-trigger-click="openBudgetModalBtn"',
+          });
+        }
+        const pacePct = view.monthElapsedPct;
         return list.map((it) => {
           const sb = serverBudgetMap[it.category];
-          const isOverPace = sb && sb.pace_status === 'OVER_PACE';
+          const isOverPace = (sb && sb.pace_status === 'OVER_PACE') || (it.pct > pacePct + 8 && it.pct < 100);
           const barW = Math.min(100, Math.round(it.pct));
           const cls = it.pct >= 100 ? 'bg-rose-500' : ((isOverPace || it.pct >= 80) ? 'bg-amber-400' : 'bg-emerald-400');
           const txtCls = it.pct >= 100 ? 'text-rose-300' : ((isOverPace || it.pct >= 80) ? 'text-amber-300' : 'text-slate-300');
-          const paceTag = isOverPace ? '<span class="ml-1.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">⚡เร็วกว่าเวลา</span>' : '';
+          const paceTag = it.pct >= 100
+            ? '<span class="ml-1.5 rounded bg-rose-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-rose-300">เกินงบ</span>'
+            : (isOverPace ? '<span class="ml-1.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-amber-300">⚡เร็วกว่าเวลา</span>' : '');
+          const pendingTag = it._pendingSync ? '<span class="ml-1.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-amber-300">รอซิงก์</span>' : '';
           return `<div>
             <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="font-semibold text-white">${escapeHtml(it.category)}${paceTag}</span>
-              <span class="${txtCls}">${formatBaht(it.spent)} / ${formatBaht(it.monthly_limit)} (${it.pct.toFixed(0)}%)</span>
+              <span class="font-semibold text-white">${escapeHtml(it.category)}${paceTag}${pendingTag}</span>
+              <span class="num-display sensitive-val ${txtCls}">${formatBaht(it.spent)} / ${formatBaht(it.monthly_limit)} (${it.pct.toFixed(0)}%)</span>
             </div>
-            <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-800">
-              <div class="h-full rounded-full ${cls} transition-all" style="width:${barW}%"></div>
+            <div class="budget-bar-wrap mt-1.5">
+              <div class="budget-bar-fill ${cls}" style="width:${barW}%"></div>
+              <div class="budget-pace-marker" style="left:${pacePct}%" title="ผ่านเดือนแล้ว ${pacePct}%"></div>
             </div>
           </div>`;
         }).join('');
       };
       if (ovBox) {
         if (view.items.length) {
-          ovBox.innerHTML = '<div class="space-y-2">' + makeHtml(view.items.slice(0, 2)) + '</div>';
+          ovBox.innerHTML = '<div class="space-y-2.5">' + makeHtml(view.items.slice(0, 2)) + '</div>';
         } else {
           const bills = (Array.isArray(state.data.recurringBills) ? state.data.recurringBills : []).filter((b) => b.enabled !== false);
           const billSum = bills.reduce((s, b) => s + (Number(b.amount) || 0), 0);
           const fc = state.data && state.data.financeForecast;
           const upCnt = fc && Array.isArray(fc.upcoming_bills_7d) ? fc.upcoming_bills_7d.length : 0;
           ovBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1.5 text-slate-400">
-            <span>คาดการณ์สิ้นเดือน: <strong class="text-amber-300">~${formatBaht(view.projected)}</strong></span>
-            <span>บิลประจำ: <strong class="text-slate-200">${bills.length} บิล (${formatBaht(billSum)}/ด.)</strong>${upCnt ? ` • ใกล้ครบ ${upCnt}` : ''}</span>
+            <span>คาดการณ์สิ้นเดือน: <strong class="num-display sensitive-val text-amber-300">~${formatBaht(view.projected)}</strong></span>
+            <span>บิลประจำ: <strong class="num-display sensitive-val text-slate-200">${bills.length} บิล (${formatBaht(billSum)}/ด.)</strong>${upCnt ? ` • ใกล้ครบ ${upCnt}` : ''}</span>
           </div>`;
         }
       }
-      if (finBox) finBox.innerHTML = makeHtml(view.items);
-      renderRecurringBillsWidget();
+      if (finBox) {
+        finBox.innerHTML = makeHtml(view.items);
+        refreshIcons(finBox);
+      }
+      renderRecurringBillsWidget(monthTxs);
     }
 
-    function renderRecurringBillsWidget() {
+    function isBillPaidThisMonth(bill, monthTxs) {
+      if (!bill || !Array.isArray(monthTxs)) return false;
+      const idTag = `[bill:${String(bill.bill_id || '').toLowerCase()}]`;
+      const billName = String(bill.name || '').trim().toLowerCase();
+      const billAmt = Number(bill.amount || 0);
+      return monthTxs.some((t) => {
+        if (t.type === 'รายรับ') return false;
+        const note = String(t.note || '').toLowerCase();
+        const item = String(t.item || '').trim().toLowerCase();
+        if (bill.bill_id && (note.includes(idTag) || item.includes(idTag))) return true;
+        if (billName && item === billName && Math.abs(Number(t.amount || 0) - billAmt) <= Math.max(5, billAmt * 0.05)) return true;
+        return false;
+      });
+    }
+
+    function renderRecurringBillsWidget(monthTxs) {
       const box = document.getElementById('fRecurringBillsList');
       const sub = document.getElementById('fRecurringSub');
       if (!box) return;
@@ -1031,54 +1944,128 @@ const ALL_CATEGORIES = [
       const activeTotal = bills.filter((b) => b.enabled !== false).reduce((s, b) => s + (Number(b.amount) || 0), 0);
       const fc = state.data && state.data.financeForecast;
       const upcomingCnt = fc && Array.isArray(fc.upcoming_bills_7d) ? fc.upcoming_bills_7d.length : 0;
+      const txsToCheck = Array.isArray(monthTxs) ? monthTxs : getFinanceMonthTransactions(state.data.transactions || []);
+      const todayDay = Number(formatBangkokYmd(new Date()).split('-')[2]) || 1;
+      const paidCount = bills.filter((b) => b.enabled !== false && isBillPaidThisMonth(b, txsToCheck)).length;
+
       if (sub) {
-        sub.textContent = `ยอดประจำรวม: ${formatBahtExact(activeTotal)}/เดือน` + (upcomingCnt ? ` • ครบกำหนดใน 7 วัน: ${upcomingCnt} รายการ` : '');
+        sub.textContent = `ยอดประจำรวม: ${formatBahtExact(activeTotal)}/เดือน • จ่ายแล้ว ${paidCount}/${bills.filter((b) => b.enabled !== false).length}` + (upcomingCnt ? ` • ใกล้ครบกำหนด: ${upcomingCnt}` : '');
       }
       if (!bills.length) {
-        box.innerHTML = '<div class="py-4 text-center text-slate-500">ยังไม่มีบิลประจำ (กด "+ เพิ่มบิลประจำ" เพื่อวางแผนกระแสเงินสดรายเดือน)</div>';
+        box.innerHTML = renderEmptyState({
+          icon: 'repeat',
+          title: 'ยังไม่มีบิลประจำรายเดือน',
+          subtitle: 'เพิ่มค่าเน็ต, ค่าเช่า หรือ Subscription เพื่อกดจ่ายได้ใน 1 แตะ',
+          actionLabel: '+ เพิ่มบิลประจำ',
+          actionAttr: 'data-trigger-click="openRecurringModalBtn"',
+        });
+        refreshIcons(box);
         return;
       }
       box.innerHTML = bills.map((b) => {
         const active = b.enabled !== false;
+        const paid = active && isBillPaidThisMonth(b, txsToCheck);
+        const dueDay = Number(b.due_day || 1);
+        const diffDays = dueDay - todayDay;
+        const isOverdue = active && !paid && diffDays < 0;
+        const isDueSoon = active && !paid && diffDays >= 0 && diffDays <= 3;
+        const isLocalOnly = String(b.bill_id || '').startsWith('BILL_LOCAL_');
+        const pendingTag = b._pendingSync ? '<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-amber-300">รอซิงก์</span>' : '';
+
+        let statusBadge = '';
+        if (paid) {
+          statusBadge = '<span class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">✓ จ่ายแล้วเดือนนี้</span>';
+        } else if (isOverdue) {
+          statusBadge = '<span class="rounded-full bg-rose-500/20 px-2 py-0.5 text-[11px] font-semibold text-rose-300">เลยกำหนด</span>';
+        } else if (isDueSoon) {
+          statusBadge = `<span class="rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-semibold text-amber-300">ครบกำหนดใน ${diffDays === 0 ? 'วันนี้' : diffDays + ' วัน'}</span>`;
+        }
+
+        const payBtn = (active && !paid && !isLocalOnly)
+          ? `<button type="button" data-rec-pay="${escapeHtml(b.bill_id)}" class="btn-theme-soft rounded-lg px-2.5 py-1 text-[11.5px] font-semibold">จ่ายแล้ว</button>`
+          : '';
+
         return `<div class="flex flex-wrap items-center justify-between gap-2 py-2.5">
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
               <span class="font-semibold ${active ? 'text-white' : 'text-slate-500 line-through'}">${escapeHtml(b.name)}</span>
-              <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">${escapeHtml(b.category || 'อื่นๆ')}</span>
+              <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-300">${escapeHtml(b.category || 'อื่นๆ')}</span>
+              ${statusBadge}
+              ${pendingTag}
             </div>
-            <p class="mt-0.5 text-[11px] text-slate-400">ครบกำหนดทุกวันที่ ${Number(b.due_day || 1)} • ${escapeHtml(b.payment_method || 'โอนเงิน')}</p>
+            <p class="mt-0.5 text-[11.5px] text-slate-400">ครบกำหนดทุกวันที่ ${dueDay} • ${escapeHtml(b.payment_method || 'โอนเงิน')}</p>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold ${active ? 'text-rose-300' : 'text-slate-500'}">${formatBahtExact(b.amount)}</span>
-            <button type="button" data-rec-toggle="${escapeHtml(b.bill_id)}" data-rec-next="${active ? '0' : '1'}" class="rounded-lg border border-slate-700 px-2 py-1 text-[10px] font-semibold ${active ? 'text-emerald-300' : 'text-slate-400'}">${active ? 'เปิด' : 'พัก'}</button>
-            <button type="button" data-rec-del="${escapeHtml(b.bill_id)}" class="rounded-lg p-1 text-slate-500 hover:bg-rose-500/15 hover:text-rose-300"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="num-display sensitive-val font-bold ${active ? (paid ? 'text-emerald-300' : 'text-rose-300') : 'text-slate-500'}">${formatBahtExact(b.amount)}</span>
+            ${payBtn}
+            ${isLocalOnly ? '' : `<button type="button" data-rec-toggle="${escapeHtml(b.bill_id)}" data-rec-next="${active ? '0' : '1'}" class="rounded-lg border border-slate-700 px-2 py-1 text-[11px] font-semibold ${active ? 'text-emerald-300' : 'text-slate-400'}">${active ? 'เปิด' : 'พัก'}</button>
+            <button type="button" data-rec-del="${escapeHtml(b.bill_id)}" aria-label="ลบบิลประจำ" class="rounded-lg p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-300"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>`}
           </div>
         </div>`;
       }).join('');
+
+      box.querySelectorAll('[data-rec-pay]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const bill_id = btn.getAttribute('data-rec-pay');
+          const bill = (state.data.recurringBills || []).find((x) => x.bill_id === bill_id);
+          if (!bill) return;
+          hapticTap(12);
+          const payDate = (state.financeMonth && /^\d{4}-\d{2}$/.test(state.financeMonth) && state.financeMonth !== getCurrentYearMonth())
+            ? `${state.financeMonth}-${String(Math.min(28, Number(bill.due_day || 15))).padStart(2, '0')}`
+            : getTodayIso();
+          const r = await sendOptimisticAction('recurring_pay', {
+            bill_id,
+            date: payDate,
+            name: bill.name,
+            amount: Number(bill.amount || 0),
+            category: bill.category || 'อื่นๆ',
+            payment_method: bill.payment_method || 'โอนเงิน',
+          });
+          if (r && r.status === 'ok') {
+            showToast(r.queued ? `เก็บการจ่ายบิลเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : `บันทึกจ่ายบิล "${bill.name}" เรียบร้อย ✅`, { type: r.queued ? 'warn' : 'success' });
+          } else {
+            showToast('บันทึกจ่ายบิลไม่สำเร็จ: ' + ((r && (r.error || r.status)) || 'error'), { type: 'error' });
+          }
+        });
+      });
 
       box.querySelectorAll('[data-rec-toggle]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const bill_id = btn.getAttribute('data-rec-toggle');
           const enabled = btn.getAttribute('data-rec-next') === '1';
-          const r = await sendDashboardAction('recurring_toggle', { bill_id, enabled });
-          if (r.status === 'ok') {
-            showToast(r.queued ? `เก็บเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : (enabled ? 'เปิดบิลประจำแล้ว' : 'พักบิลประจำแล้ว'));
-            if (!r.demo && !r.queued) fetchLiveData(true); else renderRecurringBillsWidget();
+          hapticTap(10);
+          const r = await sendOptimisticAction('recurring_toggle', { bill_id, enabled });
+          if (r && r.status === 'ok') {
+            showToast(r.queued ? `เก็บเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : (enabled ? 'เปิดบิลประจำแล้ว' : 'พักบิลประจำแล้ว'), {
+              type: r.queued ? 'warn' : 'info',
+              actionLabel: r.queued ? '' : 'เลิกทำ',
+              onAction: r.queued ? null : async () => {
+                await sendOptimisticAction('recurring_toggle', { bill_id, enabled: !enabled });
+              },
+            });
           }
         });
       });
+
       box.querySelectorAll('[data-rec-del]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const bill_id = btn.getAttribute('data-rec-del');
-          if (!bill_id || !confirm('ยืนยันลบบิลประจำรายการนี้?')) return;
+          if (!bill_id) return;
+          const ok = await showConfirmModal({
+            title: 'ลบบิลประจำรายการนี้?',
+            message: 'รายการบิลประจำจะถูกลบออก (ประวัติรายจ่ายที่บันทึกไว้ก่อนหน้าจะยังอยู่)',
+            confirmLabel: 'ลบบิลประจำ',
+            danger: true,
+          });
+          if (!ok) return;
           const r = await sendDashboardAction('recurring_delete', { bill_id });
           if (r.status === 'ok') {
-            showToast(r.queued ? `เก็บเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'ลบบิลประจำแล้ว');
-            if (!r.demo && !r.queued) fetchLiveData(true); else renderRecurringBillsWidget();
+            showToast(r.queued ? `เก็บเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'ลบบิลประจำแล้ว', { type: r.queued ? 'warn' : 'success' });
+            if (!r.demo && !r.queued) fetchLiveData(true); else renderAll();
           }
         });
       });
-      refreshIcons();
+      refreshIcons(box);
     }
 
     function syncFinanceMonthOptions(allTxs) {
@@ -1134,7 +2121,8 @@ const ALL_CATEGORIES = [
       if (totalEl) totalEl.textContent = `${totalCount} รายการ • ${formatBahtExact(totalExpense)}`;
       if (!box) return;
       if (!catStats.length) {
-        box.innerHTML = '<div class="py-5 text-center text-xs text-slate-500">ไม่มีรายจ่ายในเดือนที่เลือก</div>';
+        box.innerHTML = renderEmptyState({ icon: 'bar-chart-3', title: 'ไม่มีรายจ่ายในเดือนที่เลือก', subtitle: 'เพิ่มรายการแรกเพื่อดูสถิติแยกตามหมวดหมู่', actionLabel: '+ เพิ่มรายการแรก', actionAttr: 'data-open-quick="tx"' });
+        refreshIcons(box);
         return;
       }
       const maxAmt = catStats[0].amount || 1;
@@ -1142,17 +2130,17 @@ const ALL_CATEGORIES = [
         const color = CAT_COLORS[c.category] || '#94a3b8';
         const barPct = Math.max(3, Math.round((c.amount / maxAmt) * 100));
         const isActive = state.categoryFilter === c.category;
-        return `<button type="button" data-cat-pick="${escapeHtml(c.category)}" class="w-full py-2.5 text-left transition hover:bg-slate-900/60 ${isActive ? 'rounded-lg bg-sky-500/10 px-2' : ''}">
+        return `<button type="button" data-cat-pick="${escapeHtml(c.category)}" class="w-full py-2.5 text-left transition hover:bg-slate-900/60 ${isActive ? 'pill-theme-active rounded-lg px-2' : ''}">
           <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
             <div class="flex min-w-0 items-center gap-2">
-              <span class="w-6 shrink-0 text-xs font-bold text-slate-400">#${idx + 1}</span>
+              <span class="num-display w-6 shrink-0 text-xs font-bold text-slate-400">#${idx + 1}</span>
               <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${color}"></span>
               <span class="truncate font-semibold text-white">${escapeHtml(c.category)}</span>
-              <span class="shrink-0 rounded-full bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">${c.count}</span>
+              <span class="num-display shrink-0 rounded-full bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">${c.count}</span>
             </div>
             <div class="shrink-0 text-right">
-              <span class="font-bold text-rose-300">${formatBahtExact(c.amount)}</span>
-              <span class="ml-1 text-[11px] text-slate-400">(${c.pct.toFixed(1)}%)</span>
+              <span class="num-display sensitive-val font-bold text-rose-300">${formatBahtExact(c.amount)}</span>
+              <span class="ml-1 text-[11.5px] text-slate-400">(${c.pct.toFixed(1)}%)</span>
             </div>
           </div>
           <div class="mt-1.5 ml-8 h-1.5 overflow-hidden rounded-full bg-slate-800/90">
@@ -1183,13 +2171,14 @@ const ALL_CATEGORIES = [
       });
       const rows = Object.entries(map).sort((a, b) => b[1] - a[1]);
       if (!rows.length) {
-        el.innerHTML = '<p class="text-slate-500">ไม่มีรายจ่ายในช่วงนี้</p>';
+        el.innerHTML = renderEmptyState({ icon: 'credit-card', title: 'ไม่มีรายจ่ายในช่วงนี้' });
+        refreshIcons(el);
         return;
       }
       const total = rows.reduce((s, r) => s + r[1], 0) || 1;
       el.innerHTML = rows.map(([name, amt]) => `<div class="flex items-center justify-between rounded-xl bg-slate-900/75 px-3 py-2">
         <span class="font-medium text-slate-200">${escapeHtml(name)}</span>
-        <span class="font-semibold text-sky-300">${formatBaht(amt)} <span class="text-[10px] text-slate-400">(${((amt / total) * 100).toFixed(0)}%)</span></span>
+        <span class="num-display sensitive-val accent-text font-semibold">${formatBaht(amt)} <span class="text-[11px] text-slate-400">(${((amt / total) * 100).toFixed(0)}%)</span></span>
       </div>`).join('');
     }
 
@@ -1204,19 +2193,27 @@ const ALL_CATEGORIES = [
       });
       state.filteredTxCache = filtered;
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">ไม่พบรายการที่ตรงกับตัวกรอง</td></tr>';
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="6" class="px-4 py-4">${renderEmptyState({
+          icon: 'receipt',
+          title: 'ไม่พบรายการที่ตรงกับตัวกรอง',
+          subtitle: 'ลองเปลี่ยนคำค้นหา หรือบันทึกรายการใหม่ได้เลย',
+          actionLabel: '+ เพิ่มรายการแรก',
+          actionAttr: 'data-open-quick="tx"',
+        })}</td></tr>`;
+        refreshIcons(tbody);
         return;
       }
       tbody.innerHTML = filtered.map((t, idx) => {
         const isInc = t.type === 'รายรับ';
-        const canEdit = t.row_number != null;
+        const canEdit = t.row_number != null && !t._pendingSync;
+        const pendingBadge = t._pendingSync ? '<span class="ml-1.5 inline-block rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-amber-300">รอซิงก์</span>' : '';
         return `<tr class="hover:bg-slate-900/50">
-          <td class="whitespace-nowrap px-4 py-3 text-slate-400">${escapeHtml(t.date)}</td>
-          <td class="px-3 py-3"><span class="inline-block rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-medium text-slate-200">${escapeHtml(t.category || 'อื่นๆ')}</span></td>
-          <td class="px-3 py-3 font-medium text-slate-200">${escapeHtml(t.item || '-')}${t.note ? `<div class="text-[10px] text-slate-500">${escapeHtml(t.note)}</div>` : ''}</td>
-          <td class="px-3 py-3 text-slate-400">${escapeHtml(t.payment || '-')}</td>
-          <td class="whitespace-nowrap px-3 py-3 text-right font-semibold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${formatBahtExact(t.amount)}</td>
-          <td class="whitespace-nowrap px-3 py-3 text-right">${canEdit ? `<button type="button" data-edit-tx="${idx}" class="rounded-lg bg-slate-800 px-2 py-1 text-[11px] text-sky-300 hover:bg-slate-700">แก้</button>` : '<span class="text-[10px] text-slate-600">-</span>'}</td>
+          <td data-label="วันที่" class="whitespace-nowrap px-4 py-3 text-slate-400">${escapeHtml(t.date)}</td>
+          <td data-label="หมวดหมู่" class="px-3 py-3"><span class="inline-block rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-medium text-slate-200">${escapeHtml(t.category || 'อื่นๆ')}</span></td>
+          <td data-label="รายการ" class="px-3 py-3 font-medium text-slate-200"><span>${escapeHtml(t.item || '-')}${pendingBadge}${t.note ? `<span class="block text-[11px] text-slate-500">${escapeHtml(t.note)}</span>` : ''}</span></td>
+          <td data-label="ช่องทาง" class="px-3 py-3 text-slate-400">${escapeHtml(t.payment || '-')}</td>
+          <td data-label="จำนวนเงิน" class="num-display sensitive-val whitespace-nowrap px-3 py-3 text-right font-semibold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${formatBahtExact(t.amount)}</td>
+          <td data-label="จัดการ" class="whitespace-nowrap px-3 py-3 text-right">${canEdit ? `<button type="button" data-edit-tx="${idx}" class="btn-theme-soft rounded-lg px-2.5 py-1 text-xs font-medium">แก้</button>` : (t._pendingSync ? '<span class="text-[11px] text-amber-300/80">รอซิงก์</span>' : '<span class="text-[11px] text-slate-600">-</span>')}</td>
         </tr>`;
       }).join('');
       tbody.querySelectorAll('[data-edit-tx]').forEach((btn) => {
@@ -1232,26 +2229,27 @@ const ALL_CATEGORIES = [
       if (!tbody) return;
       const rev = [...logs].reverse();
       if (!rev.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">ยังไม่มีข้อมูลสุขภาพในช่วงเวลานี้</td></tr>';
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="8" class="px-4 py-4">${renderEmptyState({ icon: 'activity', title: 'ยังไม่มีข้อมูลสุขภาพในช่วงเวลานี้', subtitle: 'ซิงก์ Garmin LifeLog เพื่อดูสถิติรายวัน' })}</td></tr>`;
+        refreshIcons(tbody);
         return;
       }
       tbody.innerHTML = rev.map((l) => {
         const sleepStr = l.sleep_hours ? (Number(l.sleep_hours).toFixed(1) + ' ชม.') : '-';
-        const stageStr = (l.deep_min != null && l.rem_min != null) ? `<div class="text-[10px] text-slate-400">D${Number(l.deep_min)}/R${Number(l.rem_min)}m</div>` : '';
-        const hrvBadge = l.hrv_status ? `<div class="text-[10px] text-slate-400">${escapeHtml(l.hrv_status)}</div>` : '';
+        const stageStr = (l.deep_min != null && l.rem_min != null) ? `<div class="text-[11px] text-slate-400">D${Number(l.deep_min)}/R${Number(l.rem_min)}m</div>` : '';
+        const hrvBadge = l.hrv_status ? `<div class="text-[11px] text-slate-400">${escapeHtml(l.hrv_status)}</div>` : '';
         const bbHigh = l.body_battery != null && l.body_battery !== '' ? Number(l.body_battery) : null;
         const bbLow = l.bb_lowest != null && l.bb_lowest !== '' ? Number(l.bb_lowest) : null;
         const bbStr = bbHigh !== null ? (bbHigh + (bbLow !== null ? ' / ' + bbLow : '')) : '-';
-        const intStr = l.intensity_min != null && l.intensity_min !== '' ? `<div class="text-[10px] font-semibold text-teal-300">${Number(l.intensity_min)} น. WHO</div>` : '';
+        const intStr = l.intensity_min != null && l.intensity_min !== '' ? `<div class="text-[11px] font-semibold text-teal-300">${Number(l.intensity_min)} น. WHO</div>` : '';
         return `<tr class="hover:bg-slate-900/50">
-          <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-200">${escapeHtml(l.date)}</td>
-          <td class="px-3 py-3 text-center font-semibold text-indigo-300">${sleepStr}${stageStr}</td>
-          <td class="px-3 py-3 text-center text-sky-300">${l.hrv_ms != null && l.hrv_ms !== '' ? Number(l.hrv_ms) + ' ms' : '-'}${hrvBadge}</td>
-          <td class="px-3 py-3 text-center text-rose-300">${l.resting_hr ? Number(l.resting_hr) + ' bpm' : '-'}</td>
-          <td class="px-3 py-3 text-center text-teal-300">${bbStr}</td>
-          <td class="px-3 py-3 text-center text-amber-300">${l.stress_avg != null && l.stress_avg !== '' ? Number(l.stress_avg) : '-'}</td>
-          <td class="px-3 py-3 text-right text-slate-300">${l.steps ? Number(l.steps).toLocaleString('th-TH') : '-'}${intStr}</td>
-          <td class="px-4 py-3 text-slate-300">${escapeHtml(l.exercise || '-')}</td>
+          <td data-label="วันที่" class="whitespace-nowrap px-4 py-3 font-medium text-slate-200">${escapeHtml(l.date)}</td>
+          <td data-label="นอน" class="px-3 py-3 text-center font-semibold text-indigo-300"><div>${sleepStr}${stageStr}</div></td>
+          <td data-label="HRV" class="accent-text px-3 py-3 text-center"><div>${l.hrv_ms != null && l.hrv_ms !== '' ? Number(l.hrv_ms) + ' ms' : '-'}${hrvBadge}</div></td>
+          <td data-label="ชีพจรพัก" class="px-3 py-3 text-center text-rose-300">${l.resting_hr ? Number(l.resting_hr) + ' bpm' : '-'}</td>
+          <td data-label="BB (สูง/ต่ำ)" class="px-3 py-3 text-center text-teal-300">${bbStr}</td>
+          <td data-label="ความเครียด" class="px-3 py-3 text-center text-amber-300">${l.stress_avg != null && l.stress_avg !== '' ? Number(l.stress_avg) : '-'}</td>
+          <td data-label="ก้าว / WHO" class="px-3 py-3 text-right text-slate-300"><div>${l.steps ? Number(l.steps).toLocaleString('th-TH') : '-'}${intStr}</div></td>
+          <td data-label="ออกกำลังกาย" class="px-4 py-3 text-slate-300">${escapeHtml(l.exercise || '-')}</td>
         </tr>`;
       }).join('');
     }
@@ -1282,7 +2280,7 @@ const ALL_CATEGORIES = [
 
     function inferTradingSessionDate(updatedAtStr) {
       const m = String(updatedAtStr || '').trim().match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}):(\d{2}))?/);
-      if (!m) return new Date().toISOString().slice(0, 10);
+      if (!m) return formatBangkokYmd(new Date());
       const d = m[1];
       const hr = m[2] !== undefined ? Number(m[2]) : 16;
       if (!isNaN(hr) && hr < 16) {
@@ -1335,7 +2333,6 @@ const ALL_CATEGORIES = [
       const hasSnapshots = hist.length > 0;
 
       if (hasSnapshots) {
-        // Primary mode: real MT5 daily session snapshots from BotEquityHistory
         hist.forEach((h) => {
           const d = String(h.date || '').trim().slice(0, 10);
           if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
@@ -1360,7 +2357,6 @@ const ALL_CATEGORIES = [
           };
         });
 
-        // Merge today's live BotStatus onto its exact trading session date (16:00-15:59 TH)
         if (bot && (Number(bot.equity) > 0 || Number(bot.balance) > 0)) {
           const liveDate = (bot.session_date && /^\d{4}-\d{2}-\d{2}$/.test(String(bot.session_date)))
             ? String(bot.session_date)
@@ -1375,17 +2371,9 @@ const ALL_CATEGORIES = [
             ? Number(bot.session_start_equity)
             : (prev && prev.start_equity > 0 ? prev.start_equity : Number((eqVal - dPnl).toFixed(2)));
           const dPct = Number(bot.daily_pnl_pct) || (startEq > 0 ? Number(((dPnl / startEq) * 100).toFixed(2)) : 0);
-          const liveTrades = Math.max(
-            Number(bot.trades_today) || 0,
-            prev ? prev.trades_count : 0,
-            td ? td.trades_count : 0
-          );
-          const liveWins = (Number(bot.wins_today) || 0) > 0
-            ? Number(bot.wins_today)
-            : Math.max(prev ? prev.wins : 0, td ? td.wins : 0);
-          const liveLosses = (Number(bot.losses_today) || 0) > 0
-            ? Number(bot.losses_today)
-            : Math.max(prev ? prev.losses : 0, td ? td.losses : 0);
+          const liveTrades = Math.max(Number(bot.trades_today) || 0, prev ? prev.trades_count : 0, td ? td.trades_count : 0);
+          const liveWins = (Number(bot.wins_today) || 0) > 0 ? Number(bot.wins_today) : Math.max(prev ? prev.wins : 0, td ? td.wins : 0);
+          const liveLosses = (Number(bot.losses_today) || 0) > 0 ? Number(bot.losses_today) : Math.max(prev ? prev.losses : 0, td ? td.losses : 0);
           const liveRealized = bot.realized_pnl_today != null && bot.realized_pnl_today !== ''
             ? Number(bot.realized_pnl_today)
             : (td ? td.realized_pnl : Number((dPnl - flt).toFixed(2)));
@@ -1405,7 +2393,6 @@ const ALL_CATEGORIES = [
           };
         }
 
-        // Backward-reconstruct only trades strictly BEFORE the earliest snapshot date
         const existingDates = Object.keys(byDate).sort();
         const earliestKnownDate = existingDates.length ? existingDates[0] : '9999-12-31';
         const earlierTradeDates = Object.keys(tradesByDate).filter((d) => d < earliestKnownDate).sort().reverse();
@@ -1436,12 +2423,10 @@ const ALL_CATEGORIES = [
           });
         }
       } else {
-        // Fallback mode (before BotEquityHistory accumulates): pure calendar-date reconstruction
-        // anchored to live MT5 balance & equity -> zero session/calendar double counting!
         const tradeDatesDesc = Object.keys(tradesByDate).sort().reverse();
         const liveCalDate = (bot && bot.updated_at && /^\d{4}-\d{2}-\d{2}/.test(String(bot.updated_at)))
           ? String(bot.updated_at).slice(0, 10)
-          : new Date().toISOString().slice(0, 10);
+          : formatBangkokYmd(new Date());
         const liveBal = bot && Number(bot.balance) > 0 ? Number(bot.balance) : 0;
         const liveEq = bot && Number(bot.equity) > 0 ? Number(bot.equity) : liveBal;
         const liveFlt = bot ? (Number(bot.floating_pnl) || Number((liveEq - liveBal).toFixed(2))) : 0;
@@ -1473,7 +2458,6 @@ const ALL_CATEGORIES = [
             };
             runningBal = startBal;
           });
-          // If live today has open positions / floating PnL after the latest closed trade date, add today
           if (liveBal > 0 && !byDate[liveCalDate] && (Math.abs(liveFlt) > 0.001 || Number(bot.open_positions_count || 0) > 0)) {
             const pct = liveBal > 0 ? Number(((liveFlt / liveBal) * 100).toFixed(2)) : 0;
             byDate[liveCalDate] = {
@@ -1517,14 +2501,11 @@ const ALL_CATEGORIES = [
       let series = fullSeries;
       if (range !== 'all' && fullSeries.length) {
         const daysNum = Number(range) || 30;
-        const latestDt = new Date(fullSeries[fullSeries.length - 1].date + 'T00:00:00');
-        const cutoffDt = new Date(latestDt.getTime() - (daysNum - 1) * 86400000);
-        const cutoffStr = cutoffDt.toISOString().slice(0, 10);
+        const cutoffStr = addDaysIso(fullSeries[fullSeries.length - 1].date, -(daysNum - 1));
         series = fullSeries.filter((p) => p.date >= cutoffStr);
         if (!series.length) series = fullSeries.slice(-daysNum);
       }
 
-      // Compute running peak & drawdown across selected range (starting from initial start_equity)
       let peakEq = series.length ? Math.max(series[0].start_equity || 0, series[0].equity || 0) : 0;
       let maxDdPct = 0;
       series = series.map((p) => {
@@ -1536,7 +2517,6 @@ const ALL_CATEGORIES = [
 
       const minDate = series.length ? series[0].date : '';
       const maxDate = series.length ? series[series.length - 1].date : '';
-      // Allow +1 calendar day on upper bound when using session snapshots (overnight 00:00-05:30 closes)
       const maxTradeDate = maxDate ? (hasSnapshots ? addDaysIso(maxDate, 1) : maxDate) : '';
       const rangeTrades = autoTrades.filter((t) => (!minDate || t.date >= minDate) && (!maxTradeDate || t.date <= maxTradeDate));
 
@@ -1560,7 +2540,6 @@ const ALL_CATEGORIES = [
       const closedWl = totalWins + totalLosses;
       const winRatePct = closedWl > 0 ? Number(((totalWins / closedWl) * 100).toFixed(1)) : 0;
 
-      // Profit Factor, Avg Win/Loss, Expectancy, Streaks (prefer individual trades, fallback to daily PnLs)
       const useTradeLevelStats = rangeTrades.length >= 2;
       const posVals = useTradeLevelStats
         ? trWins.map((t) => t.pnl_acct)
@@ -1591,7 +2570,6 @@ const ALL_CATEGORIES = [
         if (!worstDay || p.daily_pnl < worstDay.daily_pnl) worstDay = p;
       });
 
-      // Pair breakdown from rangeTrades + live open floating PnL
       const pairMap = {};
       rangeTrades.forEach((t) => {
         const key = t.pair || 'XAUUSDc';
@@ -1624,36 +2602,60 @@ const ALL_CATEGORIES = [
         : (rangeTrades.length ? 'คำนวณจากยอด MT5 + TradeJournal' : 'ยอดเรียลไทม์ MT5 วันนี้');
 
       return {
-        cur,
-        accountType,
-        isCent,
-        series,
-        startEq,
-        endEq,
-        peakEq,
-        netPnl,
-        netReturnPct,
-        maxDdPct,
-        totalTrades,
-        totalWins,
-        totalLosses,
-        winRatePct,
-        grossProfit,
-        grossLoss,
-        profitFactor,
-        avgWin,
-        avgLoss,
-        expectancy,
-        useTradeLevelStats,
-        maxWinStreak,
-        maxLossStreak,
-        bestDay,
-        worstDay,
+        cur, accountType, isCent, series, startEq, endEq, peakEq, netPnl, netReturnPct, maxDdPct,
+        totalTrades, totalWins, totalLosses, winRatePct, grossProfit, grossLoss, profitFactor,
+        avgWin, avgLoss, expectancy, useTradeLevelStats, maxWinStreak, maxLossStreak,
+        bestDay, worstDay,
         avgTradesPerDay: series.length ? Number((totalTrades / series.length).toFixed(1)) : 0,
         todayTrades: series.length ? series[series.length - 1].trades_count : 0,
-        pairStats,
-        sourceLabel,
+        pairStats, sourceLabel,
       };
+    }
+
+    function renderDailyPnlHeatmap(analytics) {
+      const box = document.getElementById('eqPnlHeatmapBox');
+      const grid = document.getElementById('eqPnlHeatmapGrid');
+      const hint = document.getElementById('eqPnlHeatmapHint');
+      if (!box || !grid) return;
+      const series = (analytics && Array.isArray(analytics.series) ? analytics.series : []).slice(-28);
+      if (!series.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      const cur = analytics.cur || 'USC';
+      const maxAbs = Math.max(...series.map((p) => Math.abs(Number(p.daily_pnl) || 0)), 1);
+
+      grid.innerHTML = series.map((p, idx) => {
+        const val = Number(p.daily_pnl || 0);
+        const intensity = Math.min(1, Math.abs(val) / maxAbs);
+        let bg = 'rgba(30, 41, 59, 0.72)';
+        let txt = 'text-slate-300';
+        if (val > 0) {
+          bg = `rgba(16, 185, 129, ${(0.14 + intensity * 0.36).toFixed(2)})`;
+          txt = 'text-emerald-200';
+        } else if (val < 0) {
+          bg = `rgba(244, 63, 94, ${(0.14 + intensity * 0.38).toFixed(2)})`;
+          txt = 'text-rose-200';
+        }
+        const signed = `${val > 0 ? '+' : ''}${val.toFixed(1)}`;
+        const tip = `${p.date}: ${signed} ${cur} (${p.daily_pnl_pct >= 0 ? '+' : ''}${Number(p.daily_pnl_pct || 0).toFixed(2)}%) • ${p.trades_count || 0} ไม้`;
+        return `<button type="button" data-heat-idx="${idx}" title="${escapeHtml(tip)}" style="background:${bg}" class="pnl-heat-tile">
+          <span class="text-[10.5px] text-slate-300/85">${escapeHtml(shortDate(p.date))}</span>
+          <span class="num-display sensitive-val text-[11.5px] font-bold ${txt}">${escapeHtml(signed)}</span>
+        </button>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-heat-idx]').forEach((tile) => {
+        const showDetail = () => {
+          const pt = series[Number(tile.getAttribute('data-heat-idx'))];
+          if (!pt || !hint) return;
+          const sign = pt.daily_pnl > 0 ? '+' : '';
+          hint.innerHTML = `<span class="num-display text-white">${escapeHtml(pt.date)}</span>: <strong class="num-display sensitive-val ${pt.daily_pnl >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${sign}${Number(pt.daily_pnl || 0).toFixed(2)} ${escapeHtml(cur)} (${pt.daily_pnl_pct >= 0 ? '+' : ''}${Number(pt.daily_pnl_pct || 0).toFixed(2)}%)</strong> • ${pt.trades_count || 0} ไม้ (${pt.wins || 0}W/${pt.losses || 0}L)`;
+        };
+        tile.addEventListener('mouseenter', showDetail);
+        tile.addEventListener('click', showDetail);
+      });
     }
 
     function renderAccountEquitySection(bot) {
@@ -1664,13 +2666,12 @@ const ALL_CATEGORIES = [
       );
       state.lastEquityAnalytics = analytics;
 
-      // Sync active button styles for range & bar mode toggles
       const rangeWrap = document.getElementById('eqRangeTabs');
       if (rangeWrap) {
         const activeRange = state.eqRange || '30';
         rangeWrap.querySelectorAll('[data-eq-range]').forEach((btn) => {
           const active = btn.getAttribute('data-eq-range') === activeRange;
-          btn.className = 'rounded-lg px-2 py-1 font-semibold transition ' + (active ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-white');
+          btn.className = 'rounded-lg px-2 py-1 font-semibold transition ' + (active ? 'pill-theme-active' : 'text-slate-400 hover:text-white');
         });
       }
       const barWrap = document.getElementById('eqBarModeTabs');
@@ -1697,9 +2698,11 @@ const ALL_CATEGORIES = [
       const fmtSigned = (v) => `${Number(v || 0) >= 0 ? '+' : ''}${fmtVal(v)}`;
       const fmtUsdEq = (v) => analytics.isCent ? ` (≈${Number(v) >= 0 ? '+' : ''}$${(Number(v || 0) / 100).toFixed(2)} USD)` : '';
 
+      renderDailyPnlHeatmap(analytics);
+
       if (!analytics.series.length) {
         if (metaEl) metaEl.textContent = 'ยังไม่มีข้อมูลบัญชีเทรด — รอการซิงก์จาก Auto-Bot';
-        if (badgeEl) { badgeEl.textContent = '--'; badgeEl.className = 'rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-400'; }
+        if (badgeEl) { badgeEl.textContent = '--'; badgeEl.className = 'num-display sensitive-val rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-400'; }
         if (kpiEl) kpiEl.innerHTML = '';
         if (dailyCntBadge) dailyCntBadge.textContent = '0 วัน';
         if (dailyBody) dailyBody.innerHTML = '<tr><td colspan="5" class="px-3 py-6 text-center text-slate-500">ยังไม่มีข้อมูลรายวัน</td></tr>';
@@ -1717,45 +2720,45 @@ const ALL_CATEGORIES = [
       if (badgeEl) {
         const pos = analytics.netPnl >= 0;
         badgeEl.textContent = `${pos ? '+' : ''}${analytics.netReturnPct.toFixed(2)}% (${fmtSigned(analytics.netPnl)} ${cur})`;
-        badgeEl.className = 'rounded-full px-3 py-1 text-xs font-semibold ' + (pos ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300');
+        badgeEl.className = 'num-display sensitive-val rounded-full px-3 py-1 text-xs font-semibold ' + (pos ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300');
       }
 
       if (kpiEl) {
         const netCls = analytics.netPnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
         const pfCls = analytics.profitFactor >= 1.5 ? 'text-emerald-400' : (analytics.profitFactor >= 1.0 ? 'text-amber-300' : 'text-rose-400');
-        const ddCls = analytics.maxDdPct > 15 ? 'text-rose-400' : (analytics.maxDdPct > 8 ? 'text-amber-300' : 'text-sky-300');
+        const ddCls = analytics.maxDdPct > 15 ? 'text-rose-400' : (analytics.maxDdPct > 8 ? 'text-amber-300' : 'accent-text');
         const bestStr = analytics.bestDay ? `${fmtSigned(analytics.bestDay.daily_pnl)}` : '-';
         const worstStr = analytics.worstDay ? `${fmtSigned(analytics.worstDay.daily_pnl)}` : '-';
         kpiEl.innerHTML = `
           <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
-            <p class="text-[10px] text-slate-400">กำไร/ขาดทุนสุทธิ</p>
-            <p class="mt-0.5 font-mono text-sm font-bold ${netCls}">${fmtSigned(analytics.netPnl)} <span class="text-[10px] font-normal">${escapeHtml(cur)}</span></p>
-            <p class="mt-0.5 text-[10px] text-slate-400">${analytics.netReturnPct >= 0 ? '+' : ''}${analytics.netReturnPct.toFixed(2)}%${escapeHtml(fmtUsdEq(analytics.netPnl))}</p>
+            <p class="text-[11px] text-slate-400">กำไร/ขาดทุนสุทธิ</p>
+            <p class="num-display sensitive-val mt-0.5 text-sm font-bold ${netCls}">${fmtSigned(analytics.netPnl)} <span class="text-[11px] font-normal">${escapeHtml(cur)}</span></p>
+            <p class="sensitive-val mt-0.5 text-[11px] text-slate-400">${analytics.netReturnPct >= 0 ? '+' : ''}${analytics.netReturnPct.toFixed(2)}%${escapeHtml(fmtUsdEq(analytics.netPnl))}</p>
           </div>
           <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
-            <p class="text-[10px] text-slate-400">Win Rate</p>
-            <p class="mt-0.5 font-mono text-sm font-bold text-sky-300">${analytics.winRatePct.toFixed(1)}%</p>
-            <p class="mt-0.5 text-[10px] text-slate-400"><span class="text-emerald-400">${analytics.totalWins} ชนะ</span> / <span class="text-rose-400">${analytics.totalLosses} แพ้</span></p>
+            <p class="text-[11px] text-slate-400">Win Rate</p>
+            <p class="num-display accent-text mt-0.5 text-sm font-bold">${analytics.winRatePct.toFixed(1)}%</p>
+            <p class="mt-0.5 text-[11px] text-slate-400"><span class="text-emerald-400">${analytics.totalWins} ชนะ</span> / <span class="text-rose-400">${analytics.totalLosses} แพ้</span></p>
           </div>
           <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
-            <p class="text-[10px] text-slate-400">Profit Factor</p>
-            <p class="mt-0.5 font-mono text-sm font-bold ${pfCls}">${analytics.profitFactor >= 9.99 ? '∞' : analytics.profitFactor.toFixed(2)}</p>
-            <p class="mt-0.5 text-[10px] text-slate-400">+${fmtVal(analytics.grossProfit)} / -${fmtVal(analytics.grossLoss)}</p>
+            <p class="text-[11px] text-slate-400">Profit Factor</p>
+            <p class="num-display mt-0.5 text-sm font-bold ${pfCls}">${analytics.profitFactor >= 9.99 ? '∞' : analytics.profitFactor.toFixed(2)}</p>
+            <p class="sensitive-val mt-0.5 text-[11px] text-slate-400">+${fmtVal(analytics.grossProfit)} / -${fmtVal(analytics.grossLoss)}</p>
           </div>
           <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
-            <p class="text-[10px] text-slate-400">จำนวนไม้เข้า</p>
-            <p class="mt-0.5 font-mono text-sm font-bold text-white">${analytics.totalTrades} ไม้</p>
-            <p class="mt-0.5 text-[10px] text-slate-400">เฉลี่ย ${analytics.avgTradesPerDay}/วัน • วันนี้ ${analytics.todayTrades} ไม้</p>
+            <p class="text-[11px] text-slate-400">จำนวนไม้เข้า</p>
+            <p class="num-display mt-0.5 text-sm font-bold text-white">${analytics.totalTrades} ไม้</p>
+            <p class="mt-0.5 text-[11px] text-slate-400">เฉลี่ย ${analytics.avgTradesPerDay}/วัน • วันนี้ ${analytics.todayTrades} ไม้</p>
           </div>
           <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
-            <p class="text-[10px] text-slate-400">Max Drawdown</p>
-            <p class="mt-0.5 font-mono text-sm font-bold ${ddCls}">-${analytics.maxDdPct.toFixed(2)}%</p>
-            <p class="mt-0.5 text-[10px] text-slate-400">Peak ${fmtVal(analytics.peakEq)} ${escapeHtml(cur)}</p>
+            <p class="text-[11px] text-slate-400">Max Drawdown</p>
+            <p class="num-display mt-0.5 text-sm font-bold ${ddCls}">-${analytics.maxDdPct.toFixed(2)}%</p>
+            <p class="sensitive-val mt-0.5 text-[11px] text-slate-400">Peak ${fmtVal(analytics.peakEq)} ${escapeHtml(cur)}</p>
           </div>
           <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
-            <p class="text-[10px] text-slate-400">วันดีสุด / แย่สุด</p>
-            <p class="mt-0.5 font-mono text-xs font-bold"><span class="text-emerald-400">${bestStr}</span> <span class="text-slate-500">/</span> <span class="text-rose-400">${worstStr}</span></p>
-            <p class="mt-0.5 text-[10px] text-slate-400">${analytics.bestDay ? shortDate(analytics.bestDay.date) : '-'} / ${analytics.worstDay ? shortDate(analytics.worstDay.date) : '-'}</p>
+            <p class="text-[11px] text-slate-400">วันดีสุด / แย่สุด</p>
+            <p class="num-display sensitive-val mt-0.5 text-xs font-bold"><span class="text-emerald-400">${bestStr}</span> <span class="text-slate-500">/</span> <span class="text-rose-400">${worstStr}</span></p>
+            <p class="mt-0.5 text-[11px] text-slate-400">${analytics.bestDay ? shortDate(analytics.bestDay.date) : '-'} / ${analytics.worstDay ? shortDate(analytics.worstDay.date) : '-'}</p>
           </div>
         `;
       }
@@ -1766,20 +2769,20 @@ const ALL_CATEGORIES = [
         dailyBody.innerHTML = rowsDesc.map((p) => {
           const pnlCls = p.daily_pnl > 0 ? 'text-emerald-400' : (p.daily_pnl < 0 ? 'text-rose-400' : 'text-slate-400');
           const wlHtml = (p.wins > 0 || p.losses > 0)
-            ? `<span class="ml-1 text-[10px] text-slate-400">(${p.wins}W/${p.losses}L)</span>`
+            ? `<span class="ml-1 text-[11px] text-slate-400">(${p.wins}W/${p.losses}L)</span>`
             : '';
           const liveDot = p.source === 'live'
             ? '<span class="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" title="Live วันนี้"></span>'
             : '';
           return `<tr class="hover:bg-slate-900/60">
             <td class="whitespace-nowrap px-3 py-2 font-medium text-slate-200">${escapeHtml(shortDate(p.date))}${liveDot}</td>
-            <td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded bg-slate-800 px-1.5 py-0.5 font-semibold text-white">${Number(p.trades_count || 0)}</span>${wlHtml}</td>
-            <td class="whitespace-nowrap px-2 py-2 text-right font-mono font-semibold ${pnlCls}">
+            <td class="whitespace-nowrap px-2 py-2 text-center"><span class="num-display rounded bg-slate-800 px-1.5 py-0.5 font-semibold text-white">${Number(p.trades_count || 0)}</span>${wlHtml}</td>
+            <td class="num-display sensitive-val whitespace-nowrap px-2 py-2 text-right font-semibold ${pnlCls}">
               <div>${fmtSigned(p.daily_pnl)}</div>
-              <div class="text-[10px] font-normal opacity-80">${p.daily_pnl_pct >= 0 ? '+' : ''}${Number(p.daily_pnl_pct || 0).toFixed(2)}%</div>
+              <div class="text-[11px] font-normal opacity-80">${p.daily_pnl_pct >= 0 ? '+' : ''}${Number(p.daily_pnl_pct || 0).toFixed(2)}%</div>
             </td>
-            <td class="whitespace-nowrap px-2 py-2 text-right font-mono text-slate-300">${fmtVal(p.balance)}</td>
-            <td class="whitespace-nowrap px-3 py-2 text-right font-mono font-semibold text-white">${fmtVal(p.equity)}</td>
+            <td class="num-display sensitive-val whitespace-nowrap px-2 py-2 text-right text-slate-300">${fmtVal(p.balance)}</td>
+            <td class="num-display sensitive-val whitespace-nowrap px-3 py-2 text-right font-semibold text-white">${fmtVal(p.equity)}</td>
           </tr>`;
         }).join('');
       }
@@ -1792,18 +2795,18 @@ const ALL_CATEGORIES = [
           ? '<tr><td colspan="5" class="px-3 py-5 text-center text-slate-500">ยังไม่มีประวัติปิดไม้ในช่วงที่เลือก</td></tr>'
           : analytics.pairStats.map((pm) => {
               const isEur = pm.pair.toUpperCase().includes('EUR');
-              const badgeCls = isEur ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300';
+              const badgeCls = isEur ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300';
               const netCls = pm.net >= 0 ? 'text-emerald-400' : 'text-rose-400';
               const pfCls = pm.profit_factor >= 1.2 ? 'text-emerald-400' : (pm.profit_factor >= 1.0 ? 'text-amber-300' : 'text-rose-400');
               const fltSub = pm.floating !== 0
-                ? `<div class="text-[10px] ${pm.floating >= 0 ? 'text-sky-300' : 'text-amber-300'}">Float ${fmtSigned(pm.floating)}</div>`
+                ? `<div class="text-[11px] ${pm.floating >= 0 ? 'accent-text' : 'text-amber-300'}">Float ${fmtSigned(pm.floating)}</div>`
                 : '';
               return `<tr class="hover:bg-slate-900/60">
                 <td class="px-3 py-2"><span class="rounded px-1.5 py-0.5 text-[11px] font-bold ${badgeCls}">${escapeHtml(pm.pair)}</span></td>
-                <td class="px-2 py-2 text-right text-slate-200">${pm.trades} <span class="text-[10px] text-slate-400">(${pm.wins}W/${pm.losses}L)</span></td>
-                <td class="px-2 py-2 text-right text-sky-300">${pm.win_rate_pct.toFixed(1)}%</td>
-                <td class="px-2 py-2 text-right font-semibold ${pfCls}">${pm.profit_factor >= 9.99 ? '∞' : pm.profit_factor.toFixed(2)}</td>
-                <td class="px-3 py-2 text-right font-mono font-semibold ${netCls}"><div>${fmtSigned(pm.net)} ${escapeHtml(cur)}</div>${fltSub}</td>
+                <td class="num-display px-2 py-2 text-right text-slate-200">${pm.trades} <span class="text-[11px] text-slate-400">(${pm.wins}W/${pm.losses}L)</span></td>
+                <td class="num-display accent-text px-2 py-2 text-right">${pm.win_rate_pct.toFixed(1)}%</td>
+                <td class="num-display px-2 py-2 text-right font-semibold ${pfCls}">${pm.profit_factor >= 9.99 ? '∞' : pm.profit_factor.toFixed(2)}</td>
+                <td class="num-display sensitive-val px-3 py-2 text-right font-semibold ${netCls}"><div>${fmtSigned(pm.net)} ${escapeHtml(cur)}</div>${fltSub}</td>
               </tr>`;
             }).join('');
       }
@@ -1813,20 +2816,20 @@ const ALL_CATEGORIES = [
         const expCls = analytics.expectancy >= 0 ? 'text-emerald-400' : 'text-rose-400';
         extraEl.innerHTML = `
           <div>
-            <p class="text-[10px] text-slate-400">เฉลี่ยกำไร / ${unitLabel}ชนะ</p>
-            <p class="mt-0.5 font-mono font-bold text-emerald-400">+${fmtVal(analytics.avgWin)} ${escapeHtml(cur)}</p>
+            <p class="text-[11px] text-slate-400">เฉลี่ยกำไร / ${unitLabel}ชนะ</p>
+            <p class="num-display sensitive-val mt-0.5 font-bold text-emerald-400">+${fmtVal(analytics.avgWin)} ${escapeHtml(cur)}</p>
           </div>
           <div>
-            <p class="text-[10px] text-slate-400">เฉลี่ยขาดทุน / ${unitLabel}แพ้</p>
-            <p class="mt-0.5 font-mono font-bold text-rose-400">-${fmtVal(analytics.avgLoss)} ${escapeHtml(cur)}</p>
+            <p class="text-[11px] text-slate-400">เฉลี่ยขาดทุน / ${unitLabel}แพ้</p>
+            <p class="num-display sensitive-val mt-0.5 font-bold text-rose-400">-${fmtVal(analytics.avgLoss)} ${escapeHtml(cur)}</p>
           </div>
           <div>
-            <p class="text-[10px] text-slate-400">Expectancy / ${unitLabel}</p>
-            <p class="mt-0.5 font-mono font-bold ${expCls}">${fmtSigned(analytics.expectancy)} ${escapeHtml(cur)}</p>
+            <p class="text-[11px] text-slate-400">Expectancy / ${unitLabel}</p>
+            <p class="num-display sensitive-val mt-0.5 font-bold ${expCls}">${fmtSigned(analytics.expectancy)} ${escapeHtml(cur)}</p>
           </div>
           <div>
-            <p class="text-[10px] text-slate-400">สถิติต่อเนื่องสูงสุด (${unitLabel})</p>
-            <p class="mt-0.5 font-mono font-bold"><span class="text-emerald-400">${analytics.maxWinStreak} ชนะติด</span> <span class="text-slate-500">/</span> <span class="text-rose-400">${analytics.maxLossStreak} แพ้ติด</span></p>
+            <p class="text-[11px] text-slate-400">สถิติต่อเนื่องสูงสุด (${unitLabel})</p>
+            <p class="num-display mt-0.5 font-bold"><span class="text-emerald-400">${analytics.maxWinStreak} ชนะติด</span> <span class="text-slate-500">/</span> <span class="text-rose-400">${analytics.maxLossStreak} แพ้ติด</span></p>
           </div>
         `;
       }
@@ -1845,35 +2848,80 @@ const ALL_CATEGORIES = [
       if (btnWrap) {
         btnWrap.querySelectorAll('button[data-dec-sym]').forEach((btn) => {
           const active = btn.getAttribute('data-dec-sym') === filt;
-          btn.className = 'rounded-lg px-2.5 py-1 font-semibold transition ' + (active ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-white');
+          btn.className = 'rounded-lg px-2.5 py-1 font-semibold transition ' + (active ? 'pill-theme-active' : 'text-slate-400 hover:text-white');
         });
       }
 
       if (decBody) {
-        decBody.innerHTML = !filtered.length
-          ? '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">ยังไม่มีบันทึกการวิเคราะห์ในคู่เงินที่เลือก</td></tr>'
-          : filtered.map((d) => {
-              const act = String(d.action || 'WAIT');
-              const sym = String(d.symbol || 'XAUUSDc');
-              const isEur = sym.toUpperCase().includes('EUR');
-              const pxNum = Number(d.price || 0);
-              const pxDigits = (isEur || (pxNum > 0 && pxNum < 20)) ? 5 : 2;
-              let actCls = 'bg-slate-800 text-slate-300';
-              if (act.includes('OPEN') || act.includes('DRY_RUN')) actCls = 'bg-emerald-500/20 text-emerald-300';
-              else if (act.includes('BLOCKED') || act.includes('ERROR') || act.includes('FAIL')) actCls = 'bg-rose-500/20 text-rose-300';
-              else if (act.includes('BE') || act.includes('TRAIL') || act.includes('PARTIAL') || act.includes('TIME_STOP')) actCls = 'bg-sky-500/20 text-sky-300';
-              const symBadgeCls = isEur ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300';
-              return `<tr class="hover:bg-slate-900/60">
-                <td class="whitespace-nowrap px-3 py-2 text-slate-400">${escapeHtml(d.timestamp || '-')}</td>
-                <td class="whitespace-nowrap px-2 py-2"><span class="rounded px-1.5 py-0.5 text-[10px] font-bold ${symBadgeCls}">${escapeHtml(sym)}</span></td>
-                <td class="whitespace-nowrap px-2 py-2 text-right font-mono text-slate-200">${pxNum.toFixed(pxDigits)}</td>
-                <td class="whitespace-nowrap px-2 py-2 text-slate-300">${escapeHtml(d.strategy || '-')}</td>
-                <td class="px-2 py-2 text-center font-semibold text-sky-300">${Number(d.score || 0)}</td>
-                <td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${actCls}">${escapeHtml(act)}</span></td>
-                <td class="px-3 py-2 text-slate-300">${escapeHtml(d.reason || '-')}</td>
-              </tr>`;
-            }).join('');
+        if (!filtered.length) {
+          decBody.innerHTML = `<tr class="empty-row"><td colspan="7" class="px-4 py-4">${renderEmptyState({ icon: 'radar', title: 'ยังไม่มีบันทึกการวิเคราะห์ในคู่เงินที่เลือก' })}</td></tr>`;
+          refreshIcons(decBody);
+          return;
+        }
+        decBody.innerHTML = filtered.map((d) => {
+          const act = String(d.action || 'WAIT');
+          const sym = String(d.symbol || 'XAUUSDc');
+          const isEur = sym.toUpperCase().includes('EUR');
+          const pxNum = Number(d.price || 0);
+          const pxDigits = (isEur || (pxNum > 0 && pxNum < 20)) ? 5 : 2;
+          let actCls = 'bg-slate-800 text-slate-300';
+          if (act.includes('OPEN') || act.includes('DRY_RUN')) actCls = 'bg-emerald-500/20 text-emerald-300';
+          else if (act.includes('BLOCKED') || act.includes('ERROR') || act.includes('FAIL')) actCls = 'bg-rose-500/20 text-rose-300';
+          else if (act.includes('BE') || act.includes('TRAIL') || act.includes('PARTIAL') || act.includes('TIME_STOP')) actCls = 'pill-theme-active';
+          const symBadgeCls = isEur ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300';
+          return `<tr class="hover:bg-slate-900/60">
+            <td data-label="เวลา" class="whitespace-nowrap px-3 py-2 text-slate-400">${escapeHtml(d.timestamp || '-')}</td>
+            <td data-label="คู่เงิน" class="whitespace-nowrap px-2 py-2"><span class="rounded px-1.5 py-0.5 text-[11px] font-bold ${symBadgeCls}">${escapeHtml(sym)}</span></td>
+            <td data-label="ราคา" class="num-display whitespace-nowrap px-2 py-2 text-right text-slate-200">${pxNum.toFixed(pxDigits)}</td>
+            <td data-label="กลยุทธ์" class="whitespace-nowrap px-2 py-2 text-slate-300">${escapeHtml(d.strategy || '-')}</td>
+            <td data-label="Score" class="num-display accent-text px-2 py-2 text-center font-semibold">${Number(d.score || 0)}</td>
+            <td data-label="Action" class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${actCls}">${escapeHtml(act)}</span></td>
+            <td data-label="เหตุผล" class="px-3 py-2 text-slate-300">${escapeHtml(d.reason || '-')}</td>
+          </tr>`;
+        }).join('');
       }
+    }
+
+    function renderOpenPositionTrackHtml(p, livePx, pxDigits) {
+      const entry = Number(p.entry || 0);
+      const sl = Number(p.sl || 0);
+      const tp = Number(p.tp || 0);
+      const isBuy = String(p.side || '').toLowerCase() === 'buy';
+      if (!entry || !sl || !tp || sl === tp) return '';
+
+      // Directional scale: 0% = SL, 100% = TP (so moving right is always toward profit!)
+      const totalSpan = Math.abs(tp - sl);
+      const toPct = (val) => {
+        const raw = isBuy ? ((val - sl) / totalSpan) * 100 : ((sl - val) / totalSpan) * 100;
+        return Math.max(2, Math.min(98, raw));
+      };
+
+      const entryPct = toPct(entry);
+      let currentPx = Number(livePx);
+      if (!Number.isFinite(currentPx) || currentPx <= 0) {
+        const r = Number(p.r_multiple || 0);
+        const riskDist = Math.abs(entry - sl);
+        currentPx = isBuy ? entry + r * riskDist : entry - r * riskDist;
+      }
+      const livePct = toPct(currentPx);
+      const inProfit = livePct >= entryPct;
+      const fillLeft = Math.min(entryPct, livePct);
+      const fillWidth = Math.max(1.5, Math.abs(livePct - entryPct));
+      const fillBg = inProfit ? '#34d399' : '#fb7185';
+      const dotBg = inProfit ? '#34d399' : '#fb7185';
+
+      return `<div class="pos-track-wrap mt-2">
+        <div class="mb-1 flex items-center justify-between text-[11px]">
+          <span class="num-display text-rose-300">SL ${sl.toFixed(pxDigits)}</span>
+          <span class="num-display text-slate-300">Entry ${entry.toFixed(pxDigits)} • <strong class="${inProfit ? 'text-emerald-300' : 'text-rose-300'}">Live ${currentPx.toFixed(pxDigits)}</strong></span>
+          <span class="num-display text-emerald-300">TP ${tp.toFixed(pxDigits)}</span>
+        </div>
+        <div class="pos-track-rail">
+          <div class="pos-track-fill" style="left:${fillLeft.toFixed(1)}%;width:${fillWidth.toFixed(1)}%;background:${fillBg};"></div>
+          <div class="pos-tick-entry" style="left:${entryPct.toFixed(1)}%" title="Entry ${entry.toFixed(pxDigits)}"></div>
+          <div class="pos-dot-live" style="left:${livePct.toFixed(1)}%;background:${dotBg};" title="Live ${currentPx.toFixed(pxDigits)}"></div>
+        </div>
+      </div>`;
     }
 
     function renderAutobotSection(bot, decisions) {
@@ -1889,7 +2937,7 @@ const ALL_CATEGORIES = [
           const rc = (bot && bot.remote_command) || 'RUNNING';
           if (cmdBadge) {
             cmdBadge.textContent = rc;
-            cmdBadge.className = 'rounded-full px-2 py-0.5 text-[11px] font-semibold ' + (rc === 'PAUSED' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/15 text-emerald-300');
+            cmdBadge.className = 'rounded-full px-2 py-0.5 text-[11.5px] font-semibold ' + (rc === 'PAUSED' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/15 text-emerald-300');
           }
           const pend = Array.isArray(state.data.botPendingCommands) ? state.data.botPendingCommands : [];
           if (pendingEl) pendingEl.textContent = pend.length ? `รอรับคำสั่ง: ${pend.map((p) => p.action).join(', ')}` : 'ไม่มีคำสั่งที่รอรับ';
@@ -1899,7 +2947,11 @@ const ALL_CATEGORIES = [
       if (!bot) {
         if (badge) { badge.className = 'inline-flex rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-400'; badge.textContent = 'ยังไม่มีข้อมูล'; }
         if (modeBadge) modeBadge.textContent = '-';
-        document.getElementById('botOpenPosList').innerHTML = '<div class="py-4 text-center text-slate-500">ไม่มีออเดอร์</div>';
+        const posList = document.getElementById('botOpenPosList');
+        if (posList) {
+          posList.innerHTML = renderEmptyState({ icon: 'shield-check', title: 'ไม่มีออเดอร์ที่เปิดอยู่', subtitle: 'ระบบกำลังเฝ้ารอสัญญาณที่มีความน่าจะเป็นสูง' });
+          refreshIcons(posList);
+        }
       } else {
         updateBotHeartbeatBanner(bot);
         const cur = bot.currency || 'USD';
@@ -1909,7 +2961,6 @@ const ALL_CATEGORIES = [
         document.getElementById('botBalance').textContent = fmtMoney(bot.balance);
         document.getElementById('botEquitySub').textContent = `Equity: ${fmtMoney(bot.equity)} (Float ${Number(bot.floating_pnl) >= 0 ? '+' : ''}${Number(bot.floating_pnl || 0).toFixed(2)})`;
 
-        // Default kill-switch fallback aligned to Contract #12 (6.0%)
         const maxDailyLoss = Number(bot.max_daily_loss_pct) > 0 ? Number(bot.max_daily_loss_pct) : 6.0;
         const ksLabel = document.getElementById('botKillSwitchLabel');
         if (ksLabel) ksLabel.textContent = `Daily PnL (Kill-Switch -${maxDailyLoss.toFixed(0)}%)`;
@@ -1917,7 +2968,7 @@ const ALL_CATEGORIES = [
         const dPct = Number(bot.daily_pnl_pct || 0);
         const dEl = document.getElementById('botDailyPnl');
         dEl.textContent = `${dPct >= 0 ? '+' : ''}${dPct.toFixed(2)}% (${Number(bot.daily_pnl) >= 0 ? '+' : ''}${Number(bot.daily_pnl || 0).toFixed(2)} ${cur})`;
-        dEl.className = 'mt-1.5 text-lg font-bold sm:text-xl ' + (dPct >= 0 ? 'text-emerald-400' : 'text-rose-400');
+        dEl.className = 'num-display sensitive-val mt-1.5 text-lg font-bold sm:text-xl ' + (dPct >= 0 ? 'text-emerald-400' : 'text-rose-400');
 
         const lossRatio = dPct < 0 ? Math.min(100, (Math.abs(dPct) / maxDailyLoss) * 100) : 0;
         const gainRatio = dPct > 0 ? Math.min(100, (dPct / maxDailyLoss) * 100) : 0;
@@ -1939,36 +2990,41 @@ const ALL_CATEGORIES = [
         algoEl.textContent = bot.algo_enabled === false ? 'MT5 Algo: ปิดอยู่!' : 'MT5 Algo: พร้อมทำงาน';
         algoEl.className = bot.algo_enabled === false ? 'font-semibold text-rose-400' : 'text-emerald-400';
 
-        // Multi-Pair Live Cards (XAUUSDc + EURUSDc)
+        // Multi-Pair Live Cards
+        const symPriceMap = {};
         const symWrap = document.getElementById('botSymbolCards');
+        const snaps = Array.isArray(bot.symbol_snapshots) && bot.symbol_snapshots.length
+          ? bot.symbol_snapshots
+          : [{
+              symbol: bot.symbol || 'XAUUSDc',
+              digits: 2,
+              price: Number(bot.price || 0),
+              spread_label: `$${Number(bot.spread_usd || 0).toFixed(2)}`,
+              strategy: bot.strategy_name || 'auto',
+              regime: bot.regime || 'Range',
+              h4_trend: bot.h4_trend || '-',
+              h1_trend: bot.h1_trend || '-',
+              signal: bot.m15_signal || 'WAIT',
+              score: Number(bot.confluence_score || 0),
+              open_count: Number(bot.open_positions_count || 0),
+              max_open: Number(bot.max_open_positions || 4),
+              risk_pct: Number(bot.risk_per_trade_pct || 2.0),
+              max_hold_hours: 0,
+              news_status: bot.news_status || 'CLEAR',
+              news_currencies: ['USD'],
+              reason: bot.last_message || '-',
+            }];
+        snaps.forEach((s) => {
+          if (s && s.symbol && Number(s.price) > 0) symPriceMap[String(s.symbol).toUpperCase()] = Number(s.price);
+        });
+
         if (symWrap) {
-          const snaps = Array.isArray(bot.symbol_snapshots) && bot.symbol_snapshots.length
-            ? bot.symbol_snapshots
-            : [{
-                symbol: bot.symbol || 'XAUUSDc',
-                digits: 2,
-                price: Number(bot.price || 0),
-                spread_label: `$${Number(bot.spread_usd || 0).toFixed(2)}`,
-                strategy: bot.strategy_name || 'auto',
-                regime: bot.regime || 'Range',
-                h4_trend: bot.h4_trend || '-',
-                h1_trend: bot.h1_trend || '-',
-                signal: bot.m15_signal || 'WAIT',
-                score: Number(bot.confluence_score || 0),
-                open_count: Number(bot.open_positions_count || 0),
-                max_open: Number(bot.max_open_positions || 4),
-                risk_pct: Number(bot.risk_per_trade_pct || 2.0),
-                max_hold_hours: 0,
-                news_status: bot.news_status || 'CLEAR',
-                news_currencies: ['USD'],
-                reason: bot.last_message || '-',
-              }];
           symWrap.innerHTML = snaps.map((s) => {
             const isEur = String(s.symbol || '').toUpperCase().includes('EUR');
             const digits = Number(s.digits) || (isEur ? 5 : 2);
-            const accentBorder = isEur ? 'border-sky-500/25' : 'border-amber-500/25';
-            const titleColor = isEur ? 'text-sky-300' : 'text-amber-300';
-            const badgeBg = isEur ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300';
+            const accentBorder = isEur ? 'accent-border' : 'border-amber-500/25';
+            const titleColor = isEur ? 'accent-text' : 'text-amber-300';
+            const badgeBg = isEur ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300';
             const sig = String(s.signal || 'WAIT');
             const sigCls = sig === 'Buy' ? 'bg-emerald-500/20 text-emerald-300' : (sig === 'Sell' ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-300');
             const newsStat = String(s.news_status || 'CLEAR');
@@ -1978,53 +3034,67 @@ const ALL_CATEGORIES = [
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span class="rounded-lg px-2 py-0.5 text-xs font-bold ${badgeBg}">${escapeHtml(s.symbol)}</span>
-                  <span class="font-mono text-base font-bold ${titleColor}">${Number(s.price || 0).toFixed(digits)}</span>
+                  <span class="num-display price-num text-base font-bold ${titleColor}">${Number(s.price || 0).toFixed(digits)}</span>
                 </div>
-                <div class="flex items-center gap-1.5 text-[10px]">
+                <div class="flex items-center gap-1.5 text-[11px]">
                   <span class="rounded-full px-2 py-0.5 font-semibold ${sigCls}">${escapeHtml(sig)} (${Number(s.score || 0)})</span>
                   <span class="rounded-full px-2 py-0.5 font-semibold ${newsCls}">${escapeHtml(ccyTxt)} ${escapeHtml(newsStat)}</span>
                 </div>
               </div>
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
-                <span>ถือ <strong class="text-white">${Number(s.open_count || 0)}/${Number(s.max_open || 2)}</strong> ไม้</span>
-                <span>Risk <strong class="text-white">${Number(s.risk_pct || 0).toFixed(2)}%</strong></span>
-                <span>Spread <strong class="text-slate-200">${escapeHtml(s.spread_label || '-')}</strong></span>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                <span>ถือ <strong class="num-display text-white">${Number(s.open_count || 0)}/${Number(s.max_open || 2)}</strong> ไม้</span>
+                <span>Risk <strong class="num-display text-white">${Number(s.risk_pct || 0).toFixed(2)}%</strong></span>
+                <span>Spread <strong class="num-display text-slate-200">${escapeHtml(s.spread_label || '-')}</strong></span>
                 <span>Strategy <strong class="text-slate-200">${escapeHtml(s.strategy || '-')}</strong></span>
-                ${Number(s.max_hold_hours) > 0 ? `<span class="rounded bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-300">Time-Stop ≤${Number(s.max_hold_hours).toFixed(0)}h</span>` : ''}
+                ${Number(s.max_hold_hours) > 0 ? `<span class="rounded bg-indigo-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-300">Time-Stop ≤${Number(s.max_hold_hours).toFixed(0)}h</span>` : ''}
               </div>
-              <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+              <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
                 <div class="rounded-lg border border-slate-800 bg-slate-900/80 py-1"><span class="text-slate-400">H4:</span> <strong class="text-slate-100">${escapeHtml(s.h4_trend || '-')}</strong></div>
                 <div class="rounded-lg border border-slate-800 bg-slate-900/80 py-1"><span class="text-slate-400">H1:</span> <strong class="text-slate-100">${escapeHtml(s.h1_trend || '-')}</strong></div>
                 <div class="rounded-lg border border-slate-800 bg-slate-900/80 py-1"><span class="text-slate-400">Regime:</span> <strong class="text-indigo-300">${escapeHtml(s.regime || '-')}</strong></div>
               </div>
-              <p class="truncate text-[11px] text-slate-400" title="${escapeHtml(s.reason || '')}">${escapeHtml(s.reason || '-')}</p>
+              <p class="truncate text-xs text-slate-400" title="${escapeHtml(s.reason || '')}">${escapeHtml(s.reason || '-')}</p>
             </div>`;
           }).join('');
         }
 
-        // Open Positions
+        // Open Positions with SL -> Entry -> Live -> TP Visual Track
         const ops = Array.isArray(bot.open_positions) ? bot.open_positions : [];
         document.getElementById('botOpenPosCount').textContent = ops.length + ' ไม้';
-        document.getElementById('botOpenPosList').innerHTML = !ops.length
-          ? '<div class="py-4 text-center text-slate-500">ไม่มีออเดอร์ที่บอทถืออยู่</div>'
-          : ops.map((p) => {
+        const posListEl = document.getElementById('botOpenPosList');
+        if (posListEl) {
+          if (!ops.length) {
+            posListEl.innerHTML = renderEmptyState({ icon: 'shield-check', title: 'ไม่มีออเดอร์ที่บอทถืออยู่', subtitle: 'พร้อมเปิดไม้เมื่อผ่านเกณฑ์ Confluence & News Filter' });
+            refreshIcons(posListEl);
+          } else {
+            posListEl.innerHTML = ops.map((p) => {
               const isBuy = String(p.side || '').toLowerCase() === 'buy';
               const fp = Number(p.floating_pnl || 0);
-              const symTag = p.symbol ? String(p.symbol) : '';
+              const symTag = p.symbol ? String(p.symbol) : (bot.symbol || '');
               const pxDigits = (Number(p.entry || 0) > 0 && Number(p.entry || 0) < 20) ? 5 : 2;
-              return `<div class="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-1 last:pb-1">
-                <div>
-                  <span class="font-bold text-white">#${escapeHtml(p.ticket || '-')}</span>
-                  ${symTag ? `<span class="ml-1 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200">${escapeHtml(symTag)}</span>` : ''}
-                  <span class="ml-1.5 rounded px-1.5 py-0.5 text-[10px] font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(p.side)} ${escapeHtml(p.lot)}</span>
-                  <div class="mt-0.5 text-[11px] text-slate-400">เข้า ${Number(p.entry || 0).toFixed(pxDigits)} • SL ${Number(p.sl || 0).toFixed(pxDigits)} • TP ${Number(p.tp || 0).toFixed(pxDigits)}</div>
+              const livePx = p.current_price || symPriceMap[symTag.toUpperCase()] || (symTag.toUpperCase() === String(bot.symbol || '').toUpperCase() ? bot.price : null);
+              const rBadge = p.r_multiple != null
+                ? `<span class="num-display rounded-full px-2 py-0.5 text-[11px] font-bold ${Number(p.r_multiple) >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${Number(p.r_multiple) >= 0 ? '+' : ''}${Number(p.r_multiple).toFixed(2)}R</span>`
+                : '';
+              const trackHtml = renderOpenPositionTrackHtml(p, livePx, pxDigits);
+
+              return `<div class="py-3 first:pt-1 last:pb-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="num-display font-bold text-white">#${escapeHtml(p.ticket || '-')}</span>
+                    ${symTag ? `<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-semibold text-slate-200">${escapeHtml(symTag)}</span>` : ''}
+                    <span class="rounded px-1.5 py-0.5 text-[11px] font-semibold ${isBuy ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(p.side)} ${escapeHtml(p.lot)}</span>
+                    ${rBadge}
+                  </div>
+                  <div class="text-right">
+                    <span class="num-display sensitive-val text-sm font-bold ${fp >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fp >= 0 ? '+' : ''}${fp.toFixed(2)} ${escapeHtml(cur)}</span>
+                  </div>
                 </div>
-                <div class="text-right">
-                  <span class="font-semibold ${fp >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fp >= 0 ? '+' : ''}${fp.toFixed(2)} ${escapeHtml(cur)}</span>
-                  ${p.r_multiple != null ? `<div class="text-[10px] text-slate-400">${Number(p.r_multiple) >= 0 ? '+' : ''}${Number(p.r_multiple).toFixed(2)}R</div>` : ''}
-                </div>
+                ${trackHtml || `<div class="mt-1 text-xs text-slate-400">เข้า ${Number(p.entry || 0).toFixed(pxDigits)} • SL ${Number(p.sl || 0).toFixed(pxDigits)} • TP ${Number(p.tp || 0).toFixed(pxDigits)}</div>`}
               </div>`;
             }).join('');
+          }
+        }
 
         const hlBox = document.getElementById('botHeadlinesBox');
         const hlList = document.getElementById('botHeadlinesList');
@@ -2047,21 +3117,20 @@ const ALL_CATEGORIES = [
           : events.map((ev) => {
               const isHigh = ev.impact === 'High';
               const evCcy = String(ev.currency || 'USD').toUpperCase();
-              const ccyCls = evCcy === 'EUR' ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-800 text-slate-300';
+              const ccyCls = evCcy === 'EUR' ? 'pill-theme-active' : 'bg-slate-800 text-slate-300';
               const eta = ev.minutes_until != null ? (Number(ev.minutes_until) >= 0 ? `อีก ${Number(ev.minutes_until)} น.` : `${Math.abs(Number(ev.minutes_until))} น.ก่อน`) : '';
               return `<div class="flex items-center justify-between gap-2 py-2">
-                <div class="min-w-0"><span class="mr-1 rounded px-1.5 py-0.5 text-[10px] font-bold ${ccyCls}">${escapeHtml(evCcy)}</span><span class="mr-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold ${isHigh ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(ev.impact || '')}</span><span class="font-medium text-slate-200">${escapeHtml(ev.title || '')}</span></div>
-                <div class="shrink-0 text-right text-slate-400"><span class="font-semibold text-slate-200">${escapeHtml(ev.hhmm || '')} น.</span>${eta ? `<div class="text-[10px]">${escapeHtml(eta)}</div>` : ''}</div>
+                <div class="min-w-0"><span class="mr-1 rounded px-1.5 py-0.5 text-[11px] font-bold ${ccyCls}">${escapeHtml(evCcy)}</span><span class="mr-1.5 rounded px-1.5 py-0.5 text-[11px] font-bold ${isHigh ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(ev.impact || '')}</span><span class="font-medium text-slate-200">${escapeHtml(ev.title || '')}</span></div>
+                <div class="shrink-0 text-right text-slate-400"><span class="num-display font-semibold text-slate-200">${escapeHtml(ev.hhmm || '')} น.</span>${eta ? `<div class="text-[11px]">${escapeHtml(eta)}</div>` : ''}</div>
               </div>`;
             }).join('');
 
-        // Live Strategy Scorecard & Execution Slippage
         const slipBadge = document.getElementById('botAvgSlippageBadge');
         const scList = document.getElementById('botScorecardList');
         if (slipBadge) {
           const slip = Number(bot.execution_slippage_avg_usd || 0);
           slipBadge.textContent = `Avg Slippage: ${slip >= 0 ? '+' : ''}${slip.toFixed(3)} USD`;
-          slipBadge.className = 'rounded-full px-2.5 py-1 text-xs font-semibold ' + (slip > 0.25 ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-sky-300');
+          slipBadge.className = 'num-display rounded-full px-2.5 py-1 text-xs font-semibold ' + (slip > 0.25 ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 accent-text');
         }
         if (scList) {
           const sc = bot.strategy_scorecard && typeof bot.strategy_scorecard === 'object' ? bot.strategy_scorecard : {};
@@ -2076,24 +3145,24 @@ const ALL_CATEGORIES = [
               return `<div class="rounded-xl border ${muted ? 'border-rose-500/40 bg-rose-950/20' : 'border-slate-800 bg-slate-900/80'} p-3 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="truncate font-bold text-white">${escapeHtml(k)}</span>
-                  <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${muted ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">${muted ? 'AUTO-MUTED' : 'ACTIVE'}</span>
+                  <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${muted ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">${muted ? 'AUTO-MUTED' : 'ACTIVE'}</span>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                  <span>${Number(s.trades || 0)} ไม้ • WR ${Number(s.win_rate_pct || 0).toFixed(1)}% • PF ${Number(s.profit_factor || 0).toFixed(2)}</span>
+                  <span class="num-display sensitive-val font-semibold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}</span>
                 </div>
                 <div class="flex items-center justify-between text-[11px] text-slate-400">
-                  <span>${Number(s.trades || 0)} ไม้ • WR ${Number(s.win_rate_pct || 0).toFixed(1)}% • PF ${Number(s.profit_factor || 0).toFixed(2)}</span>
-                  <span class="font-semibold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}</span>
-                </div>
-                <div class="flex items-center justify-between text-[10px] text-slate-400">
                   <span>Min Score: ${Number(s.effective_min_score || 65)} (Weight ${Number(s.score_offset || 0) >= 0 ? '+' : ''}${Number(s.score_offset || 0)})</span>
                   <span>Slip: ${Number(s.avg_slippage_usd || 0) >= 0 ? '+' : ''}${Number(s.avg_slippage_usd || 0).toFixed(2)}</span>
                 </div>
-                ${muted && s.mute_reason ? `<p class="text-[10px] text-rose-300">เหตุผล: ${escapeHtml(s.mute_reason)}</p>` : ''}
+                ${muted && s.mute_reason ? `<p class="text-[11px] text-rose-300">เหตุผล: ${escapeHtml(s.mute_reason)}</p>` : ''}
               </div>`;
             }).join('');
           }
         }
       }
 
-      // Auto-Bot Closed Trade History (TradeJournal)
+      // Auto-Bot Closed Trade History
       const closedBody = document.getElementById('botClosedTradesBody');
       const closedCntEl = document.getElementById('botClosedCount');
       const closedSumEl = document.getElementById('botClosedSummary');
@@ -2105,11 +3174,11 @@ const ALL_CATEGORIES = [
       if (closedCntEl) closedCntEl.textContent = `${autoClosed.length} ไม้`;
       if (closedSumEl) {
         closedSumEl.textContent = `สุทธิ ${totalClosedPnl >= 0 ? '+' : ''}$${totalClosedPnl.toFixed(2)} USD`;
-        closedSumEl.className = 'text-xs font-semibold ' + (totalClosedPnl >= 0 ? 'text-emerald-400' : 'text-rose-400');
+        closedSumEl.className = 'num-display sensitive-val text-xs font-semibold ' + (totalClosedPnl >= 0 ? 'text-emerald-400' : 'text-rose-400');
       }
       if (closedBody) {
         closedBody.innerHTML = !autoClosed.length
-          ? '<tr><td colspan="6" class="px-4 py-5 text-center text-slate-500">ยังไม่มีประวัติปิดออเดอร์จาก Auto-Bot</td></tr>'
+          ? `<tr class="empty-row"><td colspan="6" class="px-4 py-4">${renderEmptyState({ icon: 'history', title: 'ยังไม่มีประวัติปิดออเดอร์จาก Auto-Bot' })}</td></tr>`
           : autoClosed.slice(0, 20).map((t) => {
               const pnl = Number(t.pnl_usd || 0);
               const isWin = String(t.outcome || '').toLowerCase() === 'win' || pnl > 0;
@@ -2119,22 +3188,24 @@ const ALL_CATEGORIES = [
               return `<tr class="hover:bg-slate-900/60">
                 <td class="whitespace-nowrap px-3 py-2 text-slate-400">${escapeHtml(shortDate(t.date))}</td>
                 <td class="whitespace-nowrap px-2 py-2 font-semibold text-amber-300">${escapeHtml(t.pair || 'XAUUSD')}${t.is_cent ? 'c' : ''}</td>
-                <td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded px-1.5 py-0.5 text-[10px] font-semibold ${isBuy ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(t.side || '-')} ${t.lot != null ? Number(t.lot).toFixed(2) : ''}</span></td>
-                <td class="whitespace-nowrap px-2 py-2 text-right font-mono font-semibold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</td>
-                <td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${outCls}">${escapeHtml(t.outcome || '-')}</span></td>
+                <td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded px-1.5 py-0.5 text-[11px] font-semibold ${isBuy ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(t.side || '-')} ${t.lot != null ? Number(t.lot).toFixed(2) : ''}</span></td>
+                <td class="num-display sensitive-val whitespace-nowrap px-2 py-2 text-right font-semibold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</td>
+                <td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${outCls}">${escapeHtml(t.outcome || '-')}</span></td>
                 <td class="px-3 py-2 text-slate-300">${escapeHtml(String(t.notes || '') + (t.setup ? ' • ' + String(t.setup).replace(/\[AutoBot\]\s*/gi, '') : ''))}</td>
               </tr>`;
             }).join('');
+        if (!autoClosed.length) refreshIcons(closedBody);
       }
 
-      // Decisions Table (with symbol filter)
       renderBotDecisionsTable(decisions);
-
-      // Trading Account Equity & Daily Performance Section
       renderAccountEquitySection(bot);
     }
 
+    /* ------------------------------------------------------------------------
+       Theme-Unified, In-Place Chart.js Renderer (All 7 Charts)
+       ------------------------------------------------------------------------ */
     function renderActiveTabCharts() {
+      const pal = getThemePalette();
       const anchorDate = getSharedAnchorDate();
       const logs = filterByPeriod(state.data.lifeLogs || [], anchorDate);
       const txs = getFinanceMonthTransactions(state.data.transactions || []);
@@ -2145,92 +3216,182 @@ const ALL_CATEGORIES = [
       const sleepVals = logs.map((l) => l.sleep_hours ?? null);
       const bbVals = logs.map((l) => l.body_battery ?? null);
       const rhrVals = logs.map((l) => l.resting_hr ?? null);
-      const gridColor = 'rgba(148, 163, 184, 0.12)';
-      const tickColor = '#94a3b8';
 
       if (state.activeTab === 'overview') {
-        destroyChart('overviewHealthChart');
-        state.charts.overviewHealthChart = new Chart(document.getElementById('overviewHealthChart'), {
+        upsertChart('overviewHealthChart', document.getElementById('overviewHealthChart'), {
           type: 'line',
           data: {
             labels,
             datasets: [
-              { label: 'การนอน (ชม.)', data: sleepVals, borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,0.18)', fill: true, tension: 0.35, yAxisID: 'y' },
-              { label: 'Body Battery', data: bbVals, borderColor: '#2dd4bf', borderDash: [5, 4], tension: 0.35, yAxisID: 'y1' },
+              { label: 'การนอน (ชม.)', data: sleepVals, borderColor: pal.accent1, backgroundColor: `rgba(${pal.accentRgb}, 0.16)`, fill: true, tension: 0.35, yAxisID: 'y' },
+              { label: 'Body Battery', data: bbVals, borderColor: pal.accent3, borderDash: [5, 4], tension: 0.35, yAxisID: 'y1' },
             ],
           },
           options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 12 } } },
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: pal.legendColor, boxWidth: 12 } },
+              tooltip: getChartTooltipOptions({
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y != null ? ctx.parsed.y : '-'} ${ctx.datasetIndex === 0 ? 'ชม.' : 'คะแนน'}`,
+              }),
+            },
             scales: {
-              x: { ticks: { color: tickColor }, grid: { color: gridColor } },
-              y: { position: 'left', min: 0, max: 12, ticks: { color: tickColor }, grid: { color: gridColor } },
-              y1: { position: 'right', min: 0, max: 100, ticks: { color: '#2dd4bf' }, grid: { drawOnChartArea: false } },
+              x: { ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+              y: { position: 'left', min: 0, max: 12, ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+              y1: { position: 'right', min: 0, max: 100, ticks: { color: pal.accent3 }, grid: { drawOnChartArea: false } },
             },
           },
-        });
+        }, 'ovHealth');
       }
 
       if (state.activeTab === 'health') {
         const hs = getActiveHealthSummary();
         const hasStages = logs.some((l) => l.deep_min != null && l.rem_min != null && l.sleep_hours != null);
-        destroyChart('healthSleepChart');
-        state.charts.healthSleepChart = new Chart(document.getElementById('healthSleepChart'), {
+        upsertChart('healthSleepChart', document.getElementById('healthSleepChart'), {
           type: 'bar',
           data: hasStages ? {
             labels,
             datasets: [
-              { label: 'Deep (ชม.)', data: logs.map((l) => l.deep_min != null ? Number((Number(l.deep_min) / 60).toFixed(2)) : null), backgroundColor: '#4338ca', borderRadius: 4 },
-              { label: 'REM (ชม.)', data: logs.map((l) => l.rem_min != null ? Number((Number(l.rem_min) / 60).toFixed(2)) : null), backgroundColor: '#a855f7', borderRadius: 4 },
-              { label: 'Light (ชม.)', data: logs.map((l) => l.sleep_hours == null ? null : Number(Math.max(0, Number(l.sleep_hours) - ((Number(l.deep_min || 0) + Number(l.rem_min || 0)) / 60)).toFixed(2))), backgroundColor: '#60a5fa', borderRadius: 4 },
+              { label: 'Deep (ชม.)', data: logs.map((l) => l.deep_min != null ? Number((Number(l.deep_min) / 60).toFixed(2)) : null), backgroundColor: '#6366f1', borderRadius: 4 },
+              { label: 'REM (ชม.)', data: logs.map((l) => l.rem_min != null ? Number((Number(l.rem_min) / 60).toFixed(2)) : null), backgroundColor: pal.accent1, borderRadius: 4 },
+              { label: 'Light (ชม.)', data: logs.map((l) => l.sleep_hours == null ? null : Number(Math.max(0, Number(l.sleep_hours) - ((Number(l.deep_min || 0) + Number(l.rem_min || 0)) / 60)).toFixed(2))), backgroundColor: pal.accent3, borderRadius: 4 },
             ],
-          } : { labels, datasets: [{ label: 'ชั่วโมงนอน', data: sleepVals, backgroundColor: '#6366f1', borderRadius: 6 }] },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: hasStages, labels: { color: '#cbd5e1', boxWidth: 12 } } }, scales: { x: { stacked: hasStages, ticks: { color: tickColor }, grid: { display: false } }, y: { stacked: hasStages, min: 0, max: 10, ticks: { color: tickColor }, grid: { color: gridColor } } } },
-        });
+          } : { labels, datasets: [{ label: 'ชั่วโมงนอน', data: sleepVals, backgroundColor: pal.accent1, borderRadius: 6 }] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: hasStages, labels: { color: pal.legendColor, boxWidth: 12 } },
+              tooltip: getChartTooltipOptions({
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y != null ? ctx.parsed.y : '-'} ชม.`,
+              }),
+            },
+            scales: {
+              x: { stacked: hasStages, ticks: { color: pal.tickColor }, grid: { display: false } },
+              y: { stacked: hasStages, min: 0, max: 10, ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+            },
+          },
+        }, 'sleep_' + (hasStages ? 'stacked' : 'flat'));
 
         const hrvVals = logs.map((l) => l.hrv_ms != null && l.hrv_ms !== '' ? Number(l.hrv_ms) : null);
         const hrvDs = [
-          { label: 'HRV (ms)', data: hrvVals, borderColor: '#38bdf8', tension: 0.3, yAxisID: 'y' },
+          { label: 'HRV (ms)', data: hrvVals, borderColor: pal.accent1, tension: 0.3, yAxisID: 'y' },
           { label: 'RHR (bpm)', data: rhrVals, borderColor: '#fb7185', tension: 0.3, yAxisID: 'y1' },
         ];
-        if (hs.baseline28d && hs.baseline28d.hrv && hs.baseline28d.hrv.mean != null) hrvDs.push({ label: 'HRV Base', data: labels.map(() => hs.baseline28d.hrv.mean), borderColor: 'rgba(56,189,248,0.4)', borderDash: [5, 5], pointRadius: 0, yAxisID: 'y' });
-        if (hs.baseline28d && hs.baseline28d.rhr && hs.baseline28d.rhr.mean != null) hrvDs.push({ label: 'RHR Base', data: labels.map(() => hs.baseline28d.rhr.mean), borderColor: 'rgba(251,113,133,0.4)', borderDash: [5, 5], pointRadius: 0, yAxisID: 'y1' });
-        destroyChart('healthHrChart');
-        state.charts.healthHrChart = new Chart(document.getElementById('healthHrChart'), {
-          type: 'line', data: { labels, datasets: hrvDs },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 12 } } }, scales: { x: { ticks: { color: tickColor }, grid: { color: gridColor } }, y: { position: 'left', ticks: { color: '#38bdf8' }, grid: { color: gridColor } }, y1: { position: 'right', ticks: { color: '#fb7185' }, grid: { drawOnChartArea: false } } } },
-        });
+        if (hs.baseline28d && hs.baseline28d.hrv && hs.baseline28d.hrv.mean != null) hrvDs.push({ label: 'HRV Base', data: labels.map(() => hs.baseline28d.hrv.mean), borderColor: `rgba(${pal.accentRgb}, 0.42)`, borderDash: [5, 5], pointRadius: 0, yAxisID: 'y' });
+        if (hs.baseline28d && hs.baseline28d.rhr && hs.baseline28d.rhr.mean != null) hrvDs.push({ label: 'RHR Base', data: labels.map(() => hs.baseline28d.rhr.mean), borderColor: 'rgba(251,113,133,0.42)', borderDash: [5, 5], pointRadius: 0, yAxisID: 'y1' });
 
-        destroyChart('healthBbStressChart');
-        state.charts.healthBbStressChart = new Chart(document.getElementById('healthBbStressChart'), {
+        upsertChart('healthHrChart', document.getElementById('healthHrChart'), {
+          type: 'line',
+          data: { labels, datasets: hrvDs },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: pal.legendColor, boxWidth: 12 } },
+              tooltip: getChartTooltipOptions({
+                label: (ctx) => {
+                  const isRhr = String(ctx.dataset.label || '').includes('RHR');
+                  return `${ctx.dataset.label}: ${ctx.parsed.y != null ? ctx.parsed.y : '-'} ${isRhr ? 'bpm' : 'ms'}`;
+                },
+              }),
+            },
+            scales: {
+              x: { ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+              y: { position: 'left', ticks: { color: pal.accent1 }, grid: { color: pal.gridColor } },
+              y1: { position: 'right', ticks: { color: '#fb7185' }, grid: { drawOnChartArea: false } },
+            },
+          },
+        }, 'hr_' + hrvDs.length);
+
+        upsertChart('healthBbStressChart', document.getElementById('healthBbStressChart'), {
           type: 'line',
           data: {
             labels,
             datasets: [
-              { label: 'BB สูงสุด', data: bbVals, borderColor: '#2dd4bf', backgroundColor: 'rgba(45,212,191,0.12)', fill: true, tension: 0.3 },
+              { label: 'BB สูงสุด', data: bbVals, borderColor: pal.accent3, backgroundColor: `rgba(${pal.accent3Rgb}, 0.12)`, fill: true, tension: 0.3 },
               { label: 'BB ต่ำสุด', data: logs.map((l) => l.bb_lowest != null ? Number(l.bb_lowest) : null), borderColor: '#0d9488', borderDash: [4, 4], tension: 0.3 },
-              { label: 'ความเครียด', data: logs.map((l) => l.stress_avg != null ? Number(l.stress_avg) : null), borderColor: '#fbbf24', tension: 0.3 },
+              { label: 'ความเครียด', data: logs.map((l) => l.stress_avg != null ? Number(l.stress_avg) : null), borderColor: pal.accent1, tension: 0.3 },
             ],
           },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 12 } } }, scales: { x: { ticks: { color: tickColor }, grid: { color: gridColor } }, y: { min: 0, max: 100, ticks: { color: tickColor }, grid: { color: gridColor } } } },
-        });
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: pal.legendColor, boxWidth: 12 } },
+              tooltip: getChartTooltipOptions({
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y != null ? ctx.parsed.y : '-'} คะแนน`,
+              }),
+            },
+            scales: {
+              x: { ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+              y: { min: 0, max: 100, ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+            },
+          },
+        }, 'bbStress');
       }
 
       if (state.activeTab === 'finance') {
         const dailyMap = {};
         txs.filter((t) => t.type !== 'รายรับ').forEach((t) => { dailyMap[t.date] = (dailyMap[t.date] || 0) + (Number(t.amount) || 0); });
         const dDates = Object.keys(dailyMap).sort();
-        destroyChart('financeDailyChart');
-        state.charts.financeDailyChart = new Chart(document.getElementById('financeDailyChart'), {
-          type: 'bar', data: { labels: dDates.map(shortDate), datasets: [{ label: 'รายจ่าย (฿)', data: dDates.map((d) => dailyMap[d]), backgroundColor: '#f43f5e', borderRadius: 6 }] },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tickColor }, grid: { display: false } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } },
-        });
-        destroyChart('financeCatChart');
-        state.charts.financeCatChart = new Chart(document.getElementById('financeCatChart'), {
+        upsertChart('financeDailyChart', document.getElementById('financeDailyChart'), {
+          type: 'bar',
+          data: {
+            labels: dDates.map(shortDate),
+            datasets: [{ label: 'รายจ่าย (฿)', data: dDates.map((d) => dailyMap[d]), backgroundColor: `rgba(${pal.accentRgb}, 0.78)`, hoverBackgroundColor: pal.accent1, borderRadius: 6 }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: getChartTooltipOptions({
+                label: (ctx) => state.stealthMode ? 'รายจ่าย: ••• ฿' : `รายจ่าย: ${formatBahtExact(ctx.parsed.y)}`,
+              }),
+            },
+            scales: {
+              x: { ticks: { color: pal.tickColor }, grid: { display: false } },
+              y: { ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+            },
+          },
+        }, 'finDaily');
+
+        const isNarrow = window.innerWidth < 640;
+        const catTotal = catEntries.reduce((s, e) => s + Number(e[1] || 0), 0) || 1;
+        upsertChart('financeCatChart', document.getElementById('financeCatChart'), {
           type: 'doughnut',
-          data: { labels: catEntries.length ? catEntries.map((e) => e[0]) : ['ไม่มีรายจ่าย'], datasets: [{ data: catEntries.length ? catEntries.map((e) => e[1]) : [1], backgroundColor: catEntries.length ? catEntries.map((e) => CAT_COLORS[e[0]] || '#64748b') : ['#334155'], borderWidth: 0 }] },
-          options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', boxWidth: 12 } } } },
-        });
+          data: {
+            labels: catEntries.length ? catEntries.map((e) => e[0]) : ['ไม่มีรายจ่าย'],
+            datasets: [{
+              data: catEntries.length ? catEntries.map((e) => e[1]) : [1],
+              backgroundColor: catEntries.length ? catEntries.map((e) => CAT_COLORS[e[0]] || '#64748b') : ['#334155'],
+              borderWidth: 1,
+              borderColor: '#070A12',
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: { position: isNarrow ? 'bottom' : 'right', labels: { color: pal.legendColor, boxWidth: 12, padding: isNarrow ? 10 : 12 } },
+              tooltip: getChartTooltipOptions({
+                label: (ctx) => {
+                  if (!catEntries.length) return 'ไม่มีรายจ่าย';
+                  const v = Number(ctx.parsed || 0);
+                  const pct = ((v / catTotal) * 100).toFixed(1);
+                  return state.stealthMode ? `${ctx.label}: ••• ฿ (${pct}%)` : `${ctx.label}: ${formatBahtExact(v)} (${pct}%)`;
+                },
+              }),
+            },
+          },
+        }, 'finCat_' + (isNarrow ? 'bot' : 'right'));
       }
 
       if (state.activeTab === 'autobot') {
@@ -2240,183 +3401,172 @@ const ALL_CATEGORIES = [
           state.data && state.data.botEquityHistory
         );
         const series = analytics && Array.isArray(analytics.series) ? analytics.series : [];
-        destroyChart('botAccountEquityChart');
         const canvas = document.getElementById('botAccountEquityChart');
-        if (canvas && series.length) {
-          const cur = analytics.cur || 'USC';
-          const barMode = state.eqBarMode || 'pnl';
-          const initEq = analytics.startEq > 0 ? analytics.startEq : series[0].equity;
-          const startAnchor = initEq > 0
-            ? [{
-                date: 'เริ่มต้น',
-                label: 'เริ่มต้น',
-                equity: initEq,
-                balance: initEq,
-                daily_pnl: 0,
-                daily_pnl_pct: 0,
-                trades_count: 0,
-                wins: 0,
-                losses: 0,
-                dd_pct: 0,
-              }]
-            : [];
-          const plotPoints = startAnchor.concat(series.map((p) => Object.assign({}, p, { label: shortDate(p.date) })));
+        if (!canvas || !series.length) {
+          destroyChart('botAccountEquityChart');
+          return;
+        }
+        const cur = analytics.cur || 'USC';
+        const barMode = state.eqBarMode || 'pnl';
+        const initEq = analytics.startEq > 0 ? analytics.startEq : series[0].equity;
+        const startAnchor = initEq > 0
+          ? [{ date: 'เริ่มต้น', label: 'เริ่มต้น', equity: initEq, balance: initEq, daily_pnl: 0, daily_pnl_pct: 0, trades_count: 0, wins: 0, losses: 0, dd_pct: 0 }]
+          : [];
+        const plotPoints = startAnchor.concat(series.map((p) => Object.assign({}, p, { label: shortDate(p.date) })));
 
-          const eqPositive = analytics.netPnl >= 0;
-          const lineColor = eqPositive ? '#38bdf8' : '#fb7185';
-          const fillColor = eqPositive ? 'rgba(56, 189, 248, 0.13)' : 'rgba(251, 113, 133, 0.13)';
+        const eqPositive = analytics.netPnl >= 0;
+        const lineColor = eqPositive ? pal.accent1 : '#fb7185';
+        const fillColor = eqPositive ? `rgba(${pal.accentRgb}, 0.14)` : 'rgba(251, 113, 133, 0.13)';
 
-          const barDataset = barMode === 'trades'
-            ? {
-                type: 'bar',
-                label: 'จำนวนไม้เข้า (ไม้/วัน)',
-                data: plotPoints.map((p) => (p.date === 'เริ่มต้น' ? null : Number(p.trades_count || 0))),
-                backgroundColor: 'rgba(245, 158, 11, 0.36)',
-                borderColor: 'rgba(245, 158, 11, 0.78)',
-                borderWidth: 1,
-                borderRadius: 4,
-                maxBarThickness: 22,
-                yAxisID: 'y1',
-                order: 3,
-              }
-            : {
-                type: 'bar',
-                label: `กำไร/ขาดทุนรายวัน (${cur})`,
-                data: plotPoints.map((p) => (p.date === 'เริ่มต้น' ? null : Number(p.daily_pnl || 0))),
-                backgroundColor: (ctx) => {
-                  const v = ctx && ctx.raw != null ? Number(ctx.raw) : 0;
-                  return v >= 0 ? 'rgba(16, 185, 129, 0.32)' : 'rgba(244, 63, 94, 0.36)';
+        const barDataset = barMode === 'trades'
+          ? {
+              type: 'bar',
+              label: 'จำนวนไม้เข้า (ไม้/วัน)',
+              data: plotPoints.map((p) => (p.date === 'เริ่มต้น' ? null : Number(p.trades_count || 0))),
+              backgroundColor: 'rgba(245, 158, 11, 0.36)',
+              borderColor: 'rgba(245, 158, 11, 0.78)',
+              borderWidth: 1,
+              borderRadius: 4,
+              maxBarThickness: 22,
+              yAxisID: 'y1',
+              order: 3,
+            }
+          : {
+              type: 'bar',
+              label: `กำไร/ขาดทุนรายวัน (${cur})`,
+              data: plotPoints.map((p) => (p.date === 'เริ่มต้น' ? null : Number(p.daily_pnl || 0))),
+              backgroundColor: (ctx) => {
+                const v = ctx && ctx.raw != null ? Number(ctx.raw) : 0;
+                return v >= 0 ? 'rgba(16, 185, 129, 0.34)' : 'rgba(244, 63, 94, 0.36)';
+              },
+              borderColor: (ctx) => {
+                const v = ctx && ctx.raw != null ? Number(ctx.raw) : 0;
+                return v >= 0 ? 'rgba(16, 185, 129, 0.82)' : 'rgba(244, 63, 94, 0.82)';
+              },
+              borderWidth: 1,
+              borderRadius: 4,
+              maxBarThickness: 22,
+              yAxisID: 'y1',
+              order: 3,
+            };
+
+        const eqNums = plotPoints.flatMap((p) => [Number(p.equity || 0), Number(p.balance || 0)]).filter((v) => v > 0);
+        const minEq = eqNums.length ? Math.min(...eqNums) : 0;
+        const maxEq = eqNums.length ? Math.max(...eqNums) : 100;
+        const eqSpread = Math.max(maxEq - minEq, maxEq * 0.015 || 5);
+        const barMax = Math.max(
+          ...plotPoints.map((p) => Math.abs(barMode === 'trades' ? Number(p.trades_count || 0) : Number(p.daily_pnl || 0))),
+          barMode === 'trades' ? 3 : 10
+        );
+
+        upsertChart('botAccountEquityChart', canvas, {
+          type: 'line',
+          data: {
+            labels: plotPoints.map((p) => p.label),
+            datasets: [
+              {
+                type: 'line',
+                label: `Equity (${cur})`,
+                data: plotPoints.map((p) => p.equity),
+                borderColor: lineColor,
+                backgroundColor: fillColor,
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.14,
+                pointRadius: 3.5,
+                pointHoverRadius: 5.5,
+                pointBackgroundColor: lineColor,
+                yAxisID: 'y',
+                order: 1,
+              },
+              {
+                type: 'line',
+                label: `Balance (${cur})`,
+                data: plotPoints.map((p) => p.balance),
+                borderColor: 'rgba(148, 163, 184, 0.75)',
+                borderDash: [5, 4],
+                borderWidth: 1.5,
+                fill: false,
+                tension: 0.14,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                yAxisID: 'y',
+                order: 2,
+              },
+              barDataset,
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: pal.legendColor, font: { size: 11 }, boxWidth: 12 } },
+              tooltip: getChartTooltipOptions({
+                title: (items) => {
+                  const idx = items && items[0] ? items[0].dataIndex : 0;
+                  const pt = plotPoints[idx];
+                  return pt ? (pt.date === 'เริ่มต้น' ? 'ทุนเริ่มต้นช่วงนี้' : `วันที่ ${pt.date}`) : '';
                 },
-                borderColor: (ctx) => {
-                  const v = ctx && ctx.raw != null ? Number(ctx.raw) : 0;
-                  return v >= 0 ? 'rgba(16, 185, 129, 0.8)' : 'rgba(244, 63, 94, 0.82)';
+                label: (ctx) => {
+                  if (state.stealthMode && ctx.datasetIndex < 2) return `${ctx.dataset.label}: ••• ${cur}`;
+                  const v = ctx.parsed.y;
+                  if (ctx.datasetIndex === 2 && barMode === 'trades') return `จำนวนไม้เข้า: ${v} ไม้`;
+                  return `${ctx.dataset.label}: ${Number(v || 0).toFixed(2)} ${cur}`;
                 },
-                borderWidth: 1,
-                borderRadius: 4,
-                maxBarThickness: 22,
-                yAxisID: 'y1',
-                order: 3,
-              };
-
-          const eqNums = plotPoints.flatMap((p) => [Number(p.equity || 0), Number(p.balance || 0)]).filter((v) => v > 0);
-          const minEq = eqNums.length ? Math.min(...eqNums) : 0;
-          const maxEq = eqNums.length ? Math.max(...eqNums) : 100;
-          const eqSpread = Math.max(maxEq - minEq, maxEq * 0.015 || 5);
-
-          const barMax = Math.max(
-            ...plotPoints.map((p) => Math.abs(barMode === 'trades' ? Number(p.trades_count || 0) : Number(p.daily_pnl || 0))),
-            barMode === 'trades' ? 3 : 10
-          );
-
-          state.charts.botAccountEquityChart = new Chart(canvas, {
-            type: 'line',
-            data: {
-              labels: plotPoints.map((p) => p.label),
-              datasets: [
-                {
-                  type: 'line',
-                  label: `Equity (${cur})`,
-                  data: plotPoints.map((p) => p.equity),
-                  borderColor: lineColor,
-                  backgroundColor: fillColor,
-                  borderWidth: 2.5,
-                  fill: true,
-                  tension: 0.12,
-                  pointRadius: 3.5,
-                  pointHoverRadius: 5.5,
-                  pointBackgroundColor: lineColor,
-                  yAxisID: 'y',
-                  order: 1,
+                afterBody: (items) => {
+                  const idx = items && items[0] ? items[0].dataIndex : 0;
+                  const pt = plotPoints[idx];
+                  if (!pt || pt.date === 'เริ่มต้น') return [];
+                  const pnlSign = pt.daily_pnl >= 0 ? '+' : '';
+                  const pctSign = pt.daily_pnl_pct >= 0 ? '+' : '';
+                  const pnlTxt = state.stealthMode ? `••• ${cur} (${pctSign}${Number(pt.daily_pnl_pct || 0).toFixed(2)}%)` : `${pnlSign}${Number(pt.daily_pnl || 0).toFixed(2)} ${cur} (${pctSign}${Number(pt.daily_pnl_pct || 0).toFixed(2)}%)`;
+                  const lines = [
+                    `กำไร/ขาดทุนวันนั้น: ${pnlTxt}`,
+                    `จำนวนไม้เข้าวันนั้น: ${Number(pt.trades_count || 0)} ไม้${(pt.wins || pt.losses) ? ` (ชนะ ${pt.wins} / แพ้ ${pt.losses})` : ''}`,
+                  ];
+                  if (pt.dd_pct > 0) lines.push(`Drawdown จาก Peak: -${pt.dd_pct.toFixed(2)}%`);
+                  return lines;
                 },
-                {
-                  type: 'line',
-                  label: `Balance (${cur})`,
-                  data: plotPoints.map((p) => p.balance),
-                  borderColor: 'rgba(148, 163, 184, 0.75)',
-                  borderDash: [5, 4],
-                  borderWidth: 1.5,
-                  fill: false,
-                  tension: 0.12,
-                  pointRadius: 0,
-                  pointHoverRadius: 4,
-                  yAxisID: 'y',
-                  order: 2,
-                },
-                barDataset,
-              ],
+              }),
             },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              interaction: { mode: 'index', intersect: false },
-              plugins: {
-                legend: { labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 } },
-                tooltip: {
-                  backgroundColor: 'rgba(15, 23, 42, 0.96)',
-                  borderColor: 'rgba(56, 189, 248, 0.35)',
-                  borderWidth: 1,
-                  titleColor: '#f8fafc',
-                  bodyColor: '#cbd5e1',
-                  padding: 10,
-                  callbacks: {
-                    title: (items) => {
-                      const idx = items && items[0] ? items[0].dataIndex : 0;
-                      const pt = plotPoints[idx];
-                      return pt ? (pt.date === 'เริ่มต้น' ? 'ทุนเริ่มต้นช่วงนี้' : `วันที่ ${pt.date}`) : '';
-                    },
-                    afterBody: (items) => {
-                      const idx = items && items[0] ? items[0].dataIndex : 0;
-                      const pt = plotPoints[idx];
-                      if (!pt || pt.date === 'เริ่มต้น') return [];
-                      const pnlSign = pt.daily_pnl >= 0 ? '+' : '';
-                      const pctSign = pt.daily_pnl_pct >= 0 ? '+' : '';
-                      const lines = [
-                        `กำไร/ขาดทุนวันนั้น: ${pnlSign}${Number(pt.daily_pnl || 0).toFixed(2)} ${cur} (${pctSign}${Number(pt.daily_pnl_pct || 0).toFixed(2)}%)`,
-                        `จำนวนไม้เข้าวันนั้น: ${Number(pt.trades_count || 0)} ไม้${(pt.wins || pt.losses) ? ` (ชนะ ${pt.wins} / แพ้ ${pt.losses})` : ''}`,
-                      ];
-                      if (pt.dd_pct > 0) lines.push(`Drawdown จาก Peak: -${pt.dd_pct.toFixed(2)}%`);
-                      return lines;
+            scales: {
+              x: { ticks: { color: pal.tickColor, maxTicksLimit: 10 }, grid: { display: false } },
+              y: {
+                position: 'left',
+                suggestedMin: Math.max(0, Number((minEq - eqSpread * 0.32).toFixed(2))),
+                suggestedMax: Number((maxEq + eqSpread * 0.16).toFixed(2)),
+                ticks: { color: pal.tickColor },
+                grid: { color: pal.gridColor },
+              },
+              y1: barMode === 'trades'
+                ? {
+                    position: 'right',
+                    beginAtZero: true,
+                    suggestedMax: Math.ceil(barMax * 3.0),
+                    ticks: { color: '#fbbf24', stepSize: 1, precision: 0 },
+                    grid: { drawOnChartArea: false },
+                  }
+                : {
+                    position: 'right',
+                    suggestedMin: -Number((barMax * 1.4).toFixed(2)),
+                    suggestedMax: Number((barMax * 4.2).toFixed(2)),
+                    ticks: { color: '#94a3b8', maxTicksLimit: 5 },
+                    grid: {
+                      drawOnChartArea: true,
+                      color: (ctx) => (ctx && ctx.tick && ctx.tick.value === 0 ? 'rgba(148, 163, 184, 0.28)' : 'transparent'),
                     },
                   },
-                },
-              },
-              scales: {
-                x: { ticks: { color: tickColor, maxTicksLimit: 10 }, grid: { display: false } },
-                y: {
-                  position: 'left',
-                  suggestedMin: Math.max(0, Number((minEq - eqSpread * 0.32).toFixed(2))),
-                  suggestedMax: Number((maxEq + eqSpread * 0.16).toFixed(2)),
-                  ticks: { color: tickColor },
-                  grid: { color: gridColor },
-                },
-                y1: barMode === 'trades'
-                  ? {
-                      position: 'right',
-                      beginAtZero: true,
-                      suggestedMax: Math.ceil(barMax * 3.0),
-                      ticks: { color: '#fbbf24', stepSize: 1, precision: 0 },
-                      grid: { drawOnChartArea: false },
-                    }
-                  : {
-                      position: 'right',
-                      suggestedMin: -Number((barMax * 1.4).toFixed(2)),
-                      suggestedMax: Number((barMax * 4.2).toFixed(2)),
-                      ticks: { color: '#94a3b8', maxTicksLimit: 5 },
-                      grid: {
-                        drawOnChartArea: true,
-                        color: (ctx) => (ctx && ctx.tick && ctx.tick.value === 0 ? 'rgba(148, 163, 184, 0.28)' : 'transparent'),
-                      },
-                    },
-              },
             },
-          });
-        }
+          },
+        }, 'botEq_' + barMode);
       }
     }
 
-    function renderAll() {
-      updateStatusUI();
-      syncPeriodSelectVisibility();
+    /* ------------------------------------------------------------------------
+       Dirty-Tab Aware Render Engine (Only renders visible tab immediately!)
+       ------------------------------------------------------------------------ */
+    function computeRenderContext() {
       const anchorDate = getSharedAnchorDate();
       const logs = filterByPeriod(state.data.lifeLogs || [], anchorDate);
       const allTxs = state.data.transactions || [];
@@ -2436,24 +3586,7 @@ const ALL_CATEGORIES = [
       const expenseItems = txs.filter((t) => t.type !== 'รายรับ');
       const net = income - expense;
       const topCatStat = catStats.length ? catStats[0] : null;
-
-      // MoM Expense Comparison
-      const prevYm = getPrevYearMonth(state.financeMonth);
-      const momEl = document.getElementById('fMoMText');
-      if (momEl) {
-        if (prevYm) {
-          const prevExp = allTxs.filter((t) => String(t.date || '').startsWith(prevYm) && t.type !== 'รายรับ' && (!state.hideInternalTransfers || !isInternalTx(t))).reduce((a, b) => a + (Number(b.amount) || 0), 0);
-          if (prevExp > 0) {
-            const diffPct = ((expense - prevExp) / prevExp) * 100;
-            momEl.textContent = `เทียบ ${formatThaiMonth(prevYm)}: ${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(0)}% (${formatBaht(prevExp)})`;
-            momEl.className = 'mt-0.5 text-[11px] ' + (diffPct > 10 ? 'text-rose-300' : (diffPct < -5 ? 'text-emerald-300' : 'text-slate-400'));
-          } else momEl.textContent = `เทียบ ${formatThaiMonth(prevYm)}: ไม่มีข้อมูล`;
-        } else momEl.textContent = 'กำลังแสดงรวมทุกเดือน';
-      }
-
-      document.getElementById('insightText').textContent = buildInsight(logs, txs, []);
-      const pTag = state.period === 'all' ? '(ทั้งหมด)' : `(${state.period} วัน)`;
-      document.getElementById('kpiPeriodTag1').textContent = pTag;
+      const hs = getActiveHealthSummary();
 
       const sleeps = logs.map((l) => Number(l.sleep_hours)).filter((n) => n > 0);
       const rhrs = logs.map((l) => Number(l.resting_hr)).filter((n) => n > 0);
@@ -2464,58 +3597,119 @@ const ALL_CATEGORIES = [
       const avgBb = bbs.length ? Math.round(bbs.reduce((a, b) => a + b, 0) / bbs.length) : '-';
       const avgSteps = stepsArr.length ? Math.round(stepsArr.reduce((a, b) => a + b, 0) / stepsArr.length).toLocaleString('th-TH') : '-';
 
-      document.getElementById('kpiSleep').textContent = avgSleep;
-      document.getElementById('kpiSleepSub').textContent = `บันทึก ${sleeps.length} วัน`;
-      const ovHrvs = logs.map((l) => Number(l.hrv_ms)).filter((n) => n > 0);
+      return {
+        logs, allTxs, bankBalance, monthLabel, txs, catStats, incomeItems, income,
+        expenseItems, expense, net, topCatStat, hs, sleeps, avgSleep, avgRhr, avgBb, avgSteps,
+      };
+    }
+
+    function renderOverviewTab(ctx) {
+      renderExecutiveGreeting(ctx);
+      const pTag = state.period === 'all' ? '(ทั้งหมด)' : `(${state.period} วัน)`;
+      document.getElementById('kpiPeriodTag1').textContent = pTag;
+
+      document.getElementById('kpiSleep').textContent = ctx.avgSleep;
+      document.getElementById('kpiSleepSub').textContent = `บันทึก ${ctx.sleeps.length} วัน`;
+      const ovHrvs = ctx.logs.map((l) => Number(l.hrv_ms)).filter((n) => n > 0);
       const ovAvgHrv = ovHrvs.length ? `${Math.round(ovHrvs.reduce((a, b) => a + b, 0) / ovHrvs.length)} ms` : '-';
-      document.getElementById('kpiHrBb').textContent = avgRhr;
+      document.getElementById('kpiHrBb').textContent = ctx.avgRhr;
       const ovHrvSubEl = document.getElementById('ovHrvSub');
       if (ovHrvSubEl) ovHrvSubEl.textContent = `HRV ${ovAvgHrv}`;
       const ovBbEl = document.getElementById('ovBbVal');
-      if (ovBbEl) ovBbEl.textContent = avgBb === '-' ? '-' : `${avgBb}/100`;
+      if (ovBbEl) ovBbEl.textContent = ctx.avgBb === '-' ? '-' : `${ctx.avgBb}/100`;
       const ovStepsEl = document.getElementById('ovStepsSub');
-      if (ovStepsEl) ovStepsEl.textContent = `${avgSteps} ก้าว/วัน`;
+      if (ovStepsEl) ovStepsEl.textContent = `${ctx.avgSteps} ก้าว/วัน`;
 
-      document.getElementById('kpiExpenseLabel').textContent = state.financeMonth === 'all' ? 'สรุปรวมทุกเดือน' : `ประจำเดือน ${monthLabel}`;
-      document.getElementById('kpiExpense').textContent = formatBahtExact(expense);
-      document.getElementById('kpiExpenseSub').textContent = topCatStat ? `${topCatStat.category} (${formatBaht(topCatStat.amount)})` : 'ยังไม่มีรายจ่าย';
-      document.getElementById('kpiNet').textContent = formatBahtExact(bankBalance);
-      document.getElementById('kpiNet').className = 'text-lg font-bold sm:text-xl ' + (bankBalance >= 0 ? 'text-emerald-400' : 'text-rose-400');
-      document.getElementById('kpiIncomeSub').textContent = formatBaht(income);
+      document.getElementById('kpiExpenseLabel').textContent = state.financeMonth === 'all' ? 'สรุปรวมทุกเดือน' : `ประจำเดือน ${ctx.monthLabel}`;
+      document.getElementById('kpiExpense').textContent = formatBahtExact(ctx.expense);
+      document.getElementById('kpiExpenseSub').textContent = ctx.topCatStat ? `${ctx.topCatStat.category} (${formatBaht(ctx.topCatStat.amount)})` : 'ยังไม่มีรายจ่าย';
+      const kpiNetEl = document.getElementById('kpiNet');
+      kpiNetEl.textContent = formatBahtExact(ctx.bankBalance);
+      kpiNetEl.className = 'num-display sensitive-val text-lg font-bold sm:text-xl ' + (ctx.bankBalance >= 0 ? 'text-emerald-400' : 'text-rose-400');
+      document.getElementById('kpiIncomeSub').textContent = formatBaht(ctx.income);
       const ovNetBadge = document.getElementById('ovFinNetBadge');
       if (ovNetBadge) {
-        ovNetBadge.textContent = `สุทธิ ${net >= 0 ? '+' : ''}${formatBaht(net)}`;
-        ovNetBadge.className = 'rounded-full px-2.5 py-0.5 text-[11px] font-semibold ' + (net >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300');
+        ovNetBadge.textContent = `สุทธิ ${ctx.net >= 0 ? '+' : ''}${formatBaht(ctx.net)}`;
+        ovNetBadge.className = 'sensitive-val num-display rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ' + (ctx.net >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300');
       }
 
-      // Sync Health, Calendar, Tasks, Budgets, Auto-Bot Overview & Schedules
-      renderSyncHealthStrip();
-      renderOverviewCalendarAndTasks();
-      renderBudgetsWidgets(txs);
-      renderOverviewBotAndSchedules();
-
-      // Health tab metrics + Overview Readiness/WHO mirror
-      const hs = getActiveHealthSummary();
-      const rd = hs.readiness || { score: null, grade: 'Unknown', label: 'รอซิงก์ Garmin' };
+      const rd = ctx.hs.readiness || { score: null, grade: 'Unknown', label: 'รอซิงก์ Garmin' };
       const ovRdPill = document.getElementById('ovReadinessPill');
       if (ovRdPill) {
-        const isRdAlert = hs.anomalyLevel === 'ALERT';
+        const isRdAlert = ctx.hs.anomalyLevel === 'ALERT';
         ovRdPill.textContent = rd.score != null ? `Readiness ${rd.score}/100` : 'รอซิงก์ Garmin';
-        ovRdPill.className = 'rounded-full px-2.5 py-0.5 text-[11px] font-semibold ' + (isRdAlert || rd.grade === 'Recovery' ? 'bg-rose-500/20 text-rose-300' : (rd.grade === 'Moderate' ? 'bg-amber-500/20 text-amber-300' : 'bg-teal-500/15 text-teal-300'));
+        ovRdPill.className = 'num-display rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ' + (isRdAlert || rd.grade === 'Recovery' ? 'bg-rose-500/20 text-rose-300' : (rd.grade === 'Moderate' ? 'bg-amber-500/20 text-amber-300' : 'bg-teal-500/15 text-teal-300'));
       }
-      const ovFit = hs.weeklyFitness || { intensityMin: 0, whoTargetMin: 150, progressPct: 0 };
+      const ovFit = ctx.hs.weeklyFitness || { intensityMin: 0, whoTargetMin: 150, progressPct: 0 };
       const ovWhoTxt = document.getElementById('ovWhoText');
       const ovWhoBar = document.getElementById('ovWhoBar');
       if (ovWhoTxt) ovWhoTxt.textContent = `${ovFit.intensityMin} / ${ovFit.whoTargetMin || 150} น. (${ovFit.progressPct}%)`;
       if (ovWhoBar) ovWhoBar.style.width = Math.min(100, Number(ovFit.progressPct || 0)) + '%';
-      document.getElementById('hReadinessScore').textContent = rd.score != null ? String(rd.score) : '--';
-      const badgeEl = document.getElementById('hReadinessBadge');
-      const ringEl = document.getElementById('hReadinessRing');
+
+      renderSyncHealthStrip();
+      renderOverviewCalendarAndTasks();
+      renderBudgetsWidgets(ctx.txs);
+      renderOverviewBotAndSchedules();
+      renderOverviewSparklines(ctx.logs, ctx.allTxs, state.data && state.data.botStatus);
+      state.dirtyTabs.overview = false;
+      refreshIcons(document.getElementById('tab-overview'));
+    }
+
+    function renderHealthTab(ctx) {
+      const hs = ctx.hs;
+      const rd = hs.readiness || { score: null, grade: 'Unknown', label: 'รอซิงก์ Garmin', breakdown: {} };
+      const scoreVal = rd.score != null ? Math.max(0, Math.min(100, Number(rd.score))) : null;
+      document.getElementById('hReadinessScore').textContent = scoreVal != null ? String(scoreVal) : '--';
+
+      // Update Animated SVG Circular Readiness Arc
+      const arcEl = document.getElementById('hReadinessArc');
+      const gStart = document.getElementById('readinessGradStart');
+      const gEnd = document.getElementById('readinessGradEnd');
+      const pal = getThemePalette();
       const isAlert = hs.anomalyLevel === 'ALERT';
+      if (gStart && gEnd) {
+        if (isAlert || rd.grade === 'Recovery') {
+          gStart.setAttribute('stop-color', '#fb7185');
+          gEnd.setAttribute('stop-color', '#f43f5e');
+        } else if (rd.grade === 'Moderate') {
+          gStart.setAttribute('stop-color', '#fbbf24');
+          gEnd.setAttribute('stop-color', '#f59e0b');
+        } else {
+          gStart.setAttribute('stop-color', pal.accent3);
+          gEnd.setAttribute('stop-color', pal.accent1);
+        }
+      }
+      if (arcEl) {
+        const circ = 2 * Math.PI * 48; // 301.59
+        const pct = scoreVal != null ? scoreVal / 100 : 0;
+        arcEl.style.strokeDasharray = circ.toFixed(2);
+        arcEl.style.strokeDashoffset = (circ * (1 - pct)).toFixed(2);
+      }
+
+      const badgeEl = document.getElementById('hReadinessBadge');
       badgeEl.textContent = rd.grade || 'Unknown';
       badgeEl.className = 'rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (isAlert || rd.grade === 'Recovery' ? 'bg-rose-500/20 text-rose-300' : (rd.grade === 'Moderate' ? 'bg-amber-500/20 text-amber-300' : 'bg-teal-500/20 text-teal-300'));
-      ringEl.className = 'flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl border-2 ' + (isAlert || rd.grade === 'Recovery' ? 'border-rose-500/60 bg-rose-500/15' : (rd.grade === 'Moderate' ? 'border-amber-500/60 bg-amber-500/15' : 'border-teal-500/50 bg-teal-500/15'));
       document.getElementById('hReadinessLabel').textContent = rd.label || '';
+
+      // Subtle Readiness Component Breakdown Pills (HRV / Sleep / BB / RHR / Stress)
+      const bdEl = document.getElementById('hReadinessBreakdown');
+      if (bdEl) {
+        const bd = rd.breakdown || {};
+        const defs = [
+          { key: 'hrv', label: 'HRV' },
+          { key: 'sleep', label: 'Sleep' },
+          { key: 'bb', label: 'BB' },
+          { key: 'rhr', label: 'RHR' },
+          { key: 'stress', label: 'Stress' },
+        ];
+        const pills = defs.filter((d) => bd[d.key] != null).map((d) => {
+          const v = Number(bd[d.key]);
+          const tone = v >= 75 ? 'text-emerald-300 border-emerald-500/25 bg-emerald-500/10' : (v >= 55 ? 'text-amber-300 border-amber-500/25 bg-amber-500/10' : 'text-rose-300 border-rose-500/25 bg-rose-500/10');
+          return `<span class="num-display rounded-full border px-2 py-0.5 font-medium ${tone}">${d.label} ${v}</span>`;
+        });
+        bdEl.innerHTML = pills.join('');
+      }
+
       const dH = hs.deltas && hs.deltas.hrvPct;
       const dR = hs.deltas && hs.deltas.rhrBpm;
       document.getElementById('hHrvDeltaChip').textContent = dH != null ? `HRV vs Base: ${dH >= 0 ? '+' : ''}${dH}%` : 'HRV vs Base: เก็บข้อมูล';
@@ -2523,7 +3717,7 @@ const ALL_CATEGORIES = [
       const debt = Number(hs.sleepDebt7d || 0);
       const debtChip = document.getElementById('hSleepDebtChip');
       debtChip.textContent = `หนี้นอน 7 วัน: ${debt.toFixed(1)} ชม.`;
-      debtChip.className = 'rounded-md px-2 py-0.5 ' + (debt >= 5 ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-300');
+      debtChip.className = 'rounded-md px-2 py-0.5 ' + (debt >= 5 ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800/90 text-slate-300');
       const fit = hs.weeklyFitness || { intensityMin: 0, whoTargetMin: 150, progressPct: 0 };
       document.getElementById('hWhoText').textContent = `${fit.intensityMin} / ${fit.whoTargetMin || 150} นาที (${fit.progressPct}%)`;
       document.getElementById('hWhoBar').style.width = Math.min(100, Number(fit.progressPct || 0)) + '%';
@@ -2534,51 +3728,97 @@ const ALL_CATEGORIES = [
         document.getElementById('hAnomalyText').textContent = (hs.anomalyLevel === 'ALERT' ? '🚨 เตือนป่วย/ล้าสะสม: ' : '👀 เฝ้าระวัง: ') + hs.anomalies.join(' • ');
       } else anomBanner.classList.add('hidden');
 
-      const deeps = logs.map((l) => Number(l.deep_min)).filter((n) => n > 0);
-      const rems = logs.map((l) => Number(l.rem_min)).filter((n) => n > 0);
-      const hrvs = logs.map((l) => Number(l.hrv_ms)).filter((n) => n > 0);
-      const latestLog = logs.length ? logs[logs.length - 1] : null;
-      document.getElementById('hSleep').textContent = avgSleep;
+      const deeps = ctx.logs.map((l) => Number(l.deep_min)).filter((n) => n > 0);
+      const rems = ctx.logs.map((l) => Number(l.rem_min)).filter((n) => n > 0);
+      const hrvs = ctx.logs.map((l) => Number(l.hrv_ms)).filter((n) => n > 0);
+      const latestLog = ctx.logs.length ? ctx.logs[ctx.logs.length - 1] : null;
+      document.getElementById('hSleep').textContent = ctx.avgSleep;
       document.getElementById('hSleepSub').textContent = (deeps.length && rems.length) ? `Deep ${Math.round(deeps.reduce((a, b) => a + b, 0) / deeps.length)}m / REM ${Math.round(rems.reduce((a, b) => a + b, 0) / rems.length)}m` : 'Deep / REM: รอซิงก์';
       document.getElementById('hHrv').textContent = hrvs.length ? `${Math.round(hrvs.reduce((a, b) => a + b, 0) / hrvs.length)} ms` : '-';
       document.getElementById('hHrvSub').textContent = 'สถานะล่าสุด: ' + ((latestLog && latestLog.hrv_status) || '-');
-      document.getElementById('hRhr').textContent = avgRhr;
-      const validStresses = logs.filter((l) => l.stress_avg != null && l.stress_avg !== '').map((l) => Number(l.stress_avg)).filter((n) => !isNaN(n) && n >= 0);
+      document.getElementById('hRhr').textContent = ctx.avgRhr;
+      const validStresses = ctx.logs.filter((l) => l.stress_avg != null && l.stress_avg !== '').map((l) => Number(l.stress_avg)).filter((n) => !isNaN(n) && n >= 0);
       document.getElementById('hStressSub').textContent = 'ความเครียดเฉลี่ย: ' + (validStresses.length ? Math.round(validStresses.reduce((a, b) => a + b, 0) / validStresses.length) : '-');
-      document.getElementById('hBb').textContent = avgBb === '-' ? '-' : `${avgBb} / 100`;
-      document.getElementById('hSteps').textContent = 'ก้าวเฉลี่ย: ' + avgSteps;
+      document.getElementById('hBb').textContent = ctx.avgBb === '-' ? '-' : `${ctx.avgBb} / 100`;
+      document.getElementById('hSteps').textContent = 'ก้าวเฉลี่ย: ' + ctx.avgSteps;
 
-      // Finance KPIs & tables
+      renderHealthTable(ctx.logs);
+      state.dirtyTabs.health = false;
+      refreshIcons(document.getElementById('tab-health'));
+    }
+
+    function renderFinanceTab(ctx) {
+      const prevYm = getPrevYearMonth(state.financeMonth);
+      const momEl = document.getElementById('fMoMText');
+      if (momEl) {
+        if (prevYm) {
+          const prevExp = ctx.allTxs.filter((t) => String(t.date || '').startsWith(prevYm) && t.type !== 'รายรับ' && (!state.hideInternalTransfers || !isInternalTx(t))).reduce((a, b) => a + (Number(b.amount) || 0), 0);
+          if (prevExp > 0) {
+            const diffPct = ((ctx.expense - prevExp) / prevExp) * 100;
+            momEl.textContent = `เทียบ ${formatThaiMonth(prevYm)}: ${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(0)}% (${formatBaht(prevExp)})`;
+            momEl.className = 'sensitive-val mt-0.5 text-xs ' + (diffPct > 10 ? 'text-rose-300' : (diffPct < -5 ? 'text-emerald-300' : 'text-slate-400'));
+          } else momEl.textContent = `เทียบ ${formatThaiMonth(prevYm)}: ไม่มีข้อมูล`;
+        } else momEl.textContent = 'กำลังแสดงรวมทุกเดือน';
+      }
+
       const fBankEl = document.getElementById('fBankBalance');
-      fBankEl.textContent = formatBahtExact(bankBalance);
-      fBankEl.className = 'mt-0.5 text-2xl font-bold tracking-tight ' + (bankBalance >= 0 ? 'text-white' : 'text-rose-400');
-      document.getElementById('fIncome').textContent = formatBahtExact(income);
-      document.getElementById('fIncomeSub').textContent = incomeItems.length + ' รายการ';
-      document.getElementById('fExpense').textContent = formatBahtExact(expense);
-      document.getElementById('fExpenseSub').textContent = expenseItems.length + ' รายการ';
-      document.getElementById('fNet').textContent = `${net >= 0 ? '+' : ''}${formatBahtExact(net)}`;
-      document.getElementById('fNet').className = 'mt-1.5 text-xl font-bold sm:text-2xl ' + (net >= 0 ? 'text-sky-300' : 'text-rose-400');
-      document.getElementById('fNetSub').textContent = state.financeMonth === 'all' ? 'รวมทุกเดือน' : 'ประจำเดือน ' + monthLabel;
-      document.getElementById('fTopCat').textContent = topCatStat ? topCatStat.category : '-';
-      document.getElementById('fTopCatSub').textContent = topCatStat ? `${topCatStat.count} รายการ • ${formatBahtExact(topCatStat.amount)}` : 'ยังไม่มีรายจ่าย';
-      renderFinanceCatStats(catStats, expense, monthLabel);
-      renderPaymentBreakdown(txs);
+      fBankEl.textContent = formatBahtExact(ctx.bankBalance);
+      fBankEl.className = 'num-display sensitive-val mt-0.5 text-2xl font-bold tracking-tight ' + (ctx.bankBalance >= 0 ? 'text-white' : 'text-rose-400');
+      document.getElementById('fIncome').textContent = formatBahtExact(ctx.income);
+      document.getElementById('fIncomeSub').textContent = ctx.incomeItems.length + ' รายการ';
+      document.getElementById('fExpense').textContent = formatBahtExact(ctx.expense);
+      document.getElementById('fExpenseSub').textContent = ctx.expenseItems.length + ' รายการ';
+      const fNetEl = document.getElementById('fNet');
+      fNetEl.textContent = `${ctx.net >= 0 ? '+' : ''}${formatBahtExact(ctx.net)}`;
+      fNetEl.className = 'num-display sensitive-val mt-1.5 text-xl font-bold sm:text-2xl ' + (ctx.net >= 0 ? 'accent-text' : 'text-rose-400');
+      document.getElementById('fNetSub').textContent = state.financeMonth === 'all' ? 'รวมทุกเดือน' : 'ประจำเดือน ' + ctx.monthLabel;
+      document.getElementById('fTopCat').textContent = ctx.topCatStat ? ctx.topCatStat.category : '-';
+      document.getElementById('fTopCatSub').textContent = ctx.topCatStat ? `${ctx.topCatStat.count} รายการ • ${formatBahtExact(ctx.topCatStat.amount)}` : 'ยังไม่มีรายจ่าย';
+
+      renderBudgetsWidgets(ctx.txs);
+      renderFinanceCatStats(ctx.catStats, ctx.expense, ctx.monthLabel);
+      renderPaymentBreakdown(ctx.txs);
 
       const catSelect = document.getElementById('catFilter');
-      const allCats = Array.from(new Set(txs.map((t) => t.category || 'อื่นๆ')));
+      const allCats = Array.from(new Set(ctx.txs.map((t) => t.category || 'อื่นๆ')));
       const prevCat = state.categoryFilter;
       catSelect.innerHTML = '<option value="all">ทุกหมวดหมู่</option>' + allCats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       catSelect.value = allCats.includes(prevCat) ? prevCat : 'all';
       state.categoryFilter = catSelect.value;
 
-      renderAutobotSection(state.data.botStatus || null, state.data.botDecisions || []);
-      renderHealthTable(logs);
-      renderTxTable(txs);
-      renderActiveTabCharts();
-      refreshIcons();
+      renderTxTable(ctx.txs);
+      state.dirtyTabs.finance = false;
+      refreshIcons(document.getElementById('tab-finance'));
     }
 
-    function switchTab(tabName) {
+    function renderAutobotTab() {
+      renderAutobotSection(state.data.botStatus || null, state.data.botDecisions || []);
+      state.dirtyTabs.autobot = false;
+      refreshIcons(document.getElementById('tab-autobot'));
+    }
+
+    function renderTabIfDirty(tabName, ctxOverride) {
+      if (!state.dirtyTabs[tabName]) return;
+      const ctx = ctxOverride || state.renderCtx || computeRenderContext();
+      state.renderCtx = ctx;
+      if (tabName === 'overview') renderOverviewTab(ctx);
+      else if (tabName === 'health') renderHealthTab(ctx);
+      else if (tabName === 'finance') renderFinanceTab(ctx);
+      else if (tabName === 'autobot') renderAutobotTab();
+    }
+
+    function renderAll() {
+      updateStatusUI();
+      syncPeriodSelectVisibility();
+      const ctx = computeRenderContext();
+      state.renderCtx = ctx;
+      document.getElementById('insightText').textContent = buildInsight(ctx.logs);
+      state.dirtyTabs = { overview: true, health: true, finance: true, autobot: true };
+      renderTabIfDirty(state.activeTab, ctx);
+      renderActiveTabCharts();
+    }
+
+    function switchTab(tabName, opts = {}) {
       if (!['overview', 'health', 'finance', 'autobot'].includes(tabName)) tabName = 'overview';
       state.activeTab = tabName;
       document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -2586,20 +3826,46 @@ const ALL_CATEGORIES = [
         btn.classList.toggle('tab-btn-active', active);
         btn.classList.toggle('bg-slate-900/90', !active);
         btn.classList.toggle('text-slate-300', !active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
       });
       document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
         const active = btn.dataset.tab === tabName;
         btn.classList.toggle('bottom-nav-active', active);
         btn.classList.toggle('text-slate-400', !active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
       });
       ['overview', 'health', 'finance', 'autobot'].forEach((t) => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
+        const sec = document.getElementById('tab-' + t);
+        if (sec) sec.classList.toggle('hidden', state.isInitialLoading || t !== tabName);
       });
       syncPeriodSelectVisibility();
-      // Only re-render charts for the newly active tab (avoid full DOM/table rebuild!)
-      renderActiveTabCharts();
+
+      if (!opts.skipHistory && window.location.hash !== '#' + tabName) {
+        try {
+          history.pushState({ tab: tabName }, '', '#' + tabName);
+        } catch (e) {}
+      }
+
+      if (!state.isInitialLoading) {
+        renderTabIfDirty(tabName);
+        renderActiveTabCharts();
+      }
       if (tabName === 'autobot' && state.data.botStatus) updateBotHeartbeatBanner(state.data.botStatus);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!opts.silentHaptic) hapticTap(8);
+      if (!opts.noScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setInitialLoading(loading) {
+      const isInit = Boolean(loading);
+      state.isInitialLoading = isInit;
+      const skel = document.getElementById('loadingSkeleton');
+      const insight = document.getElementById('insightBanner');
+      if (skel) skel.classList.toggle('hidden', !isInit);
+      if (insight) insight.classList.toggle('hidden', isInit);
+      ['overview', 'health', 'finance', 'autobot'].forEach((t) => {
+        const sec = document.getElementById('tab-' + t);
+        if (sec) sec.classList.toggle('hidden', isInit || t !== state.activeTab);
+      });
     }
 
     function showErrorBanner(msg) {
@@ -2614,17 +3880,17 @@ const ALL_CATEGORIES = [
 
     async function fetchLiveData(silent = false) {
       if (!state.apiUrl || !state.secret) {
-        if (!silent) showToast('กรุณากรอก URL และรหัสลับในเมนูตั้งค่าก่อนครับ');
+        if (!silent) showToast('กรุณากรอก URL และรหัสลับในเมนูตั้งค่าก่อนครับ', { type: 'warn' });
         return;
       }
       if (state.isLoading) return;
       state.isLoading = true;
       const btn = document.getElementById('refreshBtn');
       const icon = document.getElementById('refreshIcon');
-      const skel = document.getElementById('loadingSkeleton');
+      const showInitialSkeleton = state.mode === 'demo' && !silent;
       if (btn) btn.disabled = true;
       if (icon) icon.classList.add('animate-spin');
-      if (state.mode === 'demo' && skel && !silent) skel.classList.remove('hidden');
+      if (showInitialSkeleton) setInitialLoading(true);
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 18000);
@@ -2642,64 +3908,193 @@ const ALL_CATEGORIES = [
         state.data = json;
         safeRemoveStorage('flower_force_demo');
         safeSetStorage('flower_last_live_snapshot', JSON.stringify(json));
+        replayOfflineQueueLocally();
         hideErrorBanner();
+        if (showInitialSkeleton) setInitialLoading(false);
         renderAll();
-        if (!silent) showToast('อัปเดตข้อมูลจริงเรียบร้อย!');
+        if (!silent) showToast('อัปเดตข้อมูลจริงเรียบร้อย!', { type: 'success' });
       } catch (err) {
         const msg = err && err.name === 'AbortError'
           ? 'หมดเวลาเชื่อมต่อ (18 วิ)'
           : ('ดึงข้อมูลไม่สำเร็จ: ' + (err.message || 'ตรวจสอบ URL / สิทธิ์ Deploy'));
         if (state.mode === 'cached') showErrorBanner('ออฟไลน์: แสดงแคชล่าสุด (' + msg + ')');
         else showErrorBanner(msg);
-        if (!silent) showToast(msg);
+        if (!silent) showToast(msg, { type: 'error' });
       } finally {
         clearTimeout(timeoutId);
         state.isLoading = false;
         if (btn) btn.disabled = false;
         if (icon) icon.classList.remove('animate-spin');
-        if (skel) skel.classList.add('hidden');
+        if (state.isInitialLoading) setInitialLoading(false);
       }
     }
 
-    // Modal Helpers
+    /* ------------------------------------------------------------------------
+       Stack-Aware Modal & Drawer Lifecycle
+       ------------------------------------------------------------------------ */
     function openModal(id) {
       const m = document.getElementById(id);
-      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      state.modalStack = state.modalStack.filter((x) => x !== id);
+      state.modalStack.push(id);
+      refreshIcons(m);
     }
+
     function closeModal(id) {
+      if (id === 'flowerDrawer') {
+        closeFlowerDrawer();
+        return;
+      }
       const m = document.getElementById(id);
-      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+      state.modalStack = state.modalStack.filter((x) => x !== id);
+      if (id === 'confirmModal' && confirmResolver) {
+        const fn = confirmResolver;
+        confirmResolver = null;
+        fn(false);
+      }
     }
+
+    function closeTopOverlay() {
+      if (!state.modalStack.length) return false;
+      const top = state.modalStack[state.modalStack.length - 1];
+      closeModal(top);
+      return true;
+    }
+
     function populateCategorySelects() {
       const opts = ALL_CATEGORIES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      ['qTxCategory', 'eTxCategory', 'bCategory'].forEach((id) => {
+      ['qTxCategory', 'eTxCategory', 'bCategory', 'rCategory'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = opts;
+      });
+    }
+
+    /* ------------------------------------------------------------------------
+       Smart Quick-Tx: Frequent Presets + Amount Nudges + Auto-Category Hint
+       ------------------------------------------------------------------------ */
+    const CATEGORY_KEYWORDS = [
+      { cat: 'อาหาร', re: /กาแฟ|ข้าว|อาหาร|ก๋วยเตี๋ยว|ชา|ขนม|มื้อ|เบียร์|น้ำดื่ม|บุฟเฟต์|ส้มตำ|cafe|coffee|food|lunch|dinner/i },
+      { cat: 'เดินทาง', re: /น้ำมัน|ทางด่วน|แกร็บ|grab|bolt|รถไฟฟ้า|bts|mrt|จอดรถ|ตั๋ว|เครื่องบิน|แท็กซี่|taxi/i },
+      { cat: 'กีฬา', re: /กอล์ฟ|บอล|ฟิตเนส|วิ่ง|ว่ายน้ำ|สนาม|gym|golf|sport/i },
+      { cat: 'ที่พัก', re: /ค่าไฟ|ค่าน้ำ|ค่าเช่า|เน็ต|อินเทอร์เน็ต|ส่วนกลาง|คอนโด|บ้าน|wifi/i },
+      { cat: 'แอป/สมัครสมาชิก', re: /netflix|spotify|youtube|icloud|chatgpt|gemini|apple|google one|subscription|แอป/i },
+      { cat: 'หนี้สิน/บัตรเครดิต', re: /บัตรเครดิต|ผ่อน|ค่างวด|สินเชื่อ|ดอกเบี้ย|credit/i },
+      { cat: 'ประกันรถ', re: /ประกัน|พ\.ร\.บ|ต่อภาษี|ซ่อมรถ|ยาง|ล้างรถ/i },
+      { cat: 'ครอบครัว', re: /ครอบครัว|แม่|พ่อ|ที่บ้าน|ลูก/i },
+      { cat: 'ของใช้', re: /ของใช้|สบู่|แชมพู|เซเว่น|7-11|โลตัส|บิ๊กซี|ซุปเปอร์|shopee|lazada/i },
+      { cat: 'เงินเดือน', re: /เงินเดือน|โบนัส|ค่าตอบแทน|รายได้|salary/i },
+      { cat: 'เทรด/ลงทุน', re: /เทรด|หุ้น|ทอง|คริปโต|กองทุน|exness|mt5|dca/i },
+    ];
+
+    function suggestCategoryForItem(text) {
+      const q = String(text || '').trim().toLowerCase();
+      if (q.length < 2) return null;
+      // 1. Check historical transactions first
+      const txs = Array.isArray(state.data.transactions) ? state.data.transactions : [];
+      for (let i = txs.length - 1; i >= 0; i--) {
+        const it = String((txs[i] && txs[i].item) || '').toLowerCase();
+        if (it && (it === q || it.includes(q) || q.includes(it)) && txs[i].category && ALL_CATEGORIES.includes(txs[i].category)) {
+          return txs[i].category;
+        }
+      }
+      // 2. Keyword match
+      for (let i = 0; i < CATEGORY_KEYWORDS.length; i++) {
+        if (CATEGORY_KEYWORDS[i].re.test(q)) return CATEGORY_KEYWORDS[i].cat;
+      }
+      return null;
+    }
+
+    function renderSmartQuickTxPresets() {
+      const wrap = document.getElementById('qTxSmartPresetsWrap');
+      const box = document.getElementById('qTxSmartPresets');
+      if (!wrap || !box) return;
+      const txs = (Array.isArray(state.data.transactions) ? state.data.transactions : []).filter((t) => t && t.item && !isInternalTx(t));
+      const freqMap = {};
+      txs.forEach((t) => {
+        const key = String(t.item).trim();
+        if (!key) return;
+        if (!freqMap[key]) {
+          freqMap[key] = { item: key, count: 0, amount: Number(t.amount || 0), category: t.category || 'อื่นๆ', payment: t.payment || 'โอนเงิน', type: t.type || 'รายจ่าย' };
+        }
+        freqMap[key].count += 1;
+        freqMap[key].amount = Number(t.amount || freqMap[key].amount);
+      });
+      const presets = Object.values(freqMap).sort((a, b) => b.count - a.count || a.amount - b.amount).slice(0, 5);
+      // Fill with recurring bills if fewer than 4
+      if (presets.length < 4) {
+        (state.data.recurringBills || []).forEach((b) => {
+          if (presets.length < 5 && !presets.some((p) => p.item === b.name)) {
+            presets.push({ item: b.name, amount: Number(b.amount || 0), category: b.category || 'อื่นๆ', payment: b.payment_method || 'โอนเงิน', type: 'รายจ่าย' });
+          }
+        });
+      }
+      if (!presets.length) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      box.innerHTML = presets.map((p, idx) => `<button type="button" data-tx-preset="${idx}" class="accent-chip rounded-full px-2.5 py-1 text-[11.5px] font-medium">⚡ ${escapeHtml(p.item)} <span class="num-display accent-text">${formatBaht(p.amount)}</span></button>`).join('');
+      box.querySelectorAll('[data-tx-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = presets[Number(btn.getAttribute('data-tx-preset'))];
+          if (!p) return;
+          hapticTap(10);
+          setQuickTxTypeUI(p.type || 'รายจ่าย');
+          document.getElementById('qTxItem').value = p.item;
+          document.getElementById('qTxAmount').value = p.amount;
+          const catSel = document.getElementById('qTxCategory');
+          if (catSel && ALL_CATEGORIES.includes(p.category)) catSel.value = p.category;
+          const paySel = document.getElementById('qTxPayment');
+          if (paySel && Array.from(paySel.options).some((o) => o.value === p.payment)) paySel.value = p.payment;
+          state.quickTxCatManual = true;
+          const hint = document.getElementById('qTxCatHint');
+          if (hint) { hint.textContent = `เลือกหมวด "${p.category}" ให้แล้ว`; hint.classList.remove('hidden'); }
+        });
+      });
+    }
+
+    function setQuickTxTypeUI(type) {
+      state.quickTxType = type;
+      document.querySelectorAll('.tx-type-btn').forEach((x) => {
+        const act = x.dataset.txType === state.quickTxType;
+        x.className = 'tx-type-btn rounded-xl border py-2 text-xs font-semibold ' + (act ? (state.quickTxType === 'รายรับ' ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200' : 'border-rose-500/50 bg-rose-500/20 text-rose-200') : 'border-slate-700 bg-slate-900 text-slate-300');
       });
     }
 
     function switchQuickTab(tab) {
       document.querySelectorAll('.qtab-btn').forEach((b) => {
         const act = b.dataset.quickTab === tab;
-        b.className = 'qtab-btn rounded-lg px-2 py-1.5 text-xs font-semibold ' + (act ? 'bg-sky-500 text-slate-950' : 'text-slate-300 hover:text-white');
+        b.className = 'qtab-btn rounded-lg px-2 py-2 text-xs font-semibold ' + (act ? 'btn-theme-primary' : 'text-slate-300 hover:text-white');
       });
       ['tx', 'task', 'event'].forEach((k) => {
         const f = document.getElementById('quick' + k.charAt(0).toUpperCase() + k.slice(1) + 'Form');
         if (f) f.classList.toggle('hidden', k !== tab);
       });
     }
+
     function openQuickModal(tab = 'tx') {
       document.getElementById('qTxDate').value = getTodayIso();
       document.getElementById('qTaskDate').value = getTodayIso();
-      const now = new Date();
-      now.setMinutes(0, 0, 0);
-      now.setHours(now.getHours() + 1);
-      const localIso = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}T${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
-      document.getElementById('qEvStart').value = localIso(now);
-      const end = new Date(now.getTime() + 3600000);
-      document.getElementById('qEvEnd').value = localIso(end);
+      state.quickTxCatManual = false;
+      const hint = document.getElementById('qTxCatHint');
+      if (hint) hint.classList.add('hidden');
+      renderSmartQuickTxPresets();
+
+      const nextHourMs = (Math.floor(Date.now() / 3600000) + 1) * 3600000;
+      const startDt = new Date(nextHourMs);
+      const endDt = new Date(nextHourMs + 3600000);
+      const bkkIso = (dt) => `${formatBangkokYmd(dt)}T${formatBangkokHm(dt)}`;
+      document.getElementById('qEvStart').value = bkkIso(startDt);
+      document.getElementById('qEvEnd').value = bkkIso(endDt);
       switchQuickTab(tab);
       openModal('quickModal');
+      hapticTap(10);
     }
 
     function openEditTxModal(tx) {
@@ -2724,6 +4119,358 @@ const ALL_CATEGORIES = [
       const resBox = document.getElementById('connTestResult');
       if (resBox) { resBox.classList.add('hidden'); resBox.textContent = ''; }
       openModal('settingsModal');
+    }
+
+    /* ------------------------------------------------------------------------
+       Persistent Slide-Over Ask Flower Concierge Drawer
+       ------------------------------------------------------------------------ */
+    function renderFlowerDrawerMessages() {
+      const box = document.getElementById('flowerChatMessages');
+      if (!box) return;
+      if (!state.chatHistory.length) {
+        box.innerHTML = `<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-center">
+          <span class="accent-icon-badge mx-auto mb-2 inline-flex h-10 w-10 items-center justify-center rounded-xl">
+            <i data-lucide="sparkles" class="h-5 w-5"></i>
+          </span>
+          <p class="text-sm font-bold text-white">สวัสดีครับ ผม Flower Concierge</p>
+          <p class="mt-1 text-xs leading-relaxed text-slate-400">พิมพ์หรือพูดสั่งงานได้ทันที เช่น บันทึกรายจ่าย นัดหมาย เช็กสุขภาพ Garmin หรือถามสถานะ Auto-Bot โดยไม่เสียโควตา LINE Push</p>
+        </div>`;
+        refreshIcons(box);
+        return;
+      }
+      box.innerHTML = state.chatHistory.map((m, idx) => {
+        if (m.role === 'user') {
+          return `<div class="flex justify-end">
+            <div class="flower-msg-user max-w-[85%] rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs leading-relaxed">
+              ${escapeHtml(m.text)}
+            </div>
+          </div>`;
+        }
+        if (m.thinking) {
+          return `<div class="flex justify-start">
+            <div class="flower-msg-ai inline-flex items-center gap-2 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs text-slate-300">
+              <span>Flower กำลังคิด</span>
+              <span class="thinking-dots"><span></span><span></span><span></span></span>
+            </div>
+          </div>`;
+        }
+        return `<div class="flex justify-start">
+          <div class="flower-msg-ai max-w-[92%] rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs leading-relaxed">
+            <div class="flower-md">${formatFlowerMarkdown(m.text)}</div>
+            <div class="mt-2 flex items-center justify-end gap-2 border-t border-slate-800/80 pt-1.5">
+              <button type="button" data-copy-chat="${idx}" class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-slate-400 hover:bg-slate-800 hover:text-white">
+                <i data-lucide="copy" class="h-3 w-3"></i>
+                <span>คัดลอก</span>
+              </button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      box.querySelectorAll('[data-copy-chat]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const item = state.chatHistory[Number(btn.getAttribute('data-copy-chat'))];
+          if (!item || !item.text) return;
+          try {
+            await navigator.clipboard.writeText(item.text);
+            showToast('คัดลอกคำตอบเรียบร้อย 📋', { type: 'success', duration: 1800 });
+          } catch (e) {
+            showToast('ไม่สามารถคัดลอกได้ในเบราว์เซอร์นี้', { type: 'warn' });
+          }
+        });
+      });
+
+      refreshIcons(box);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderFlowerDrawerChips() {
+      const wrap = document.getElementById('flowerDrawerChips');
+      if (!wrap) return;
+      const chips = (state.drawerQuickChips || []).slice(0, 5);
+      wrap.innerHTML = chips.map((c) => {
+        const label = typeof c === 'string' ? c : (c.label || c.text || '');
+        const text = typeof c === 'string' ? c : (c.text || c.command || c.label || '');
+        if (!label) return '';
+        return `<button type="button" data-drawer-chip="${escapeHtml(text)}" class="accent-chip rounded-full px-2.5 py-1 text-[11.5px]">${escapeHtml(label)}</button>`;
+      }).join('');
+      wrap.querySelectorAll('[data-drawer-chip]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendFlowerConciergeMessage(btn.getAttribute('data-drawer-chip'), { openDrawer: true });
+        });
+      });
+    }
+
+    function openFlowerDrawer() {
+      const drawer = document.getElementById('flowerDrawer');
+      if (!drawer) return;
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => drawer.classList.add('is-open'));
+      state.modalStack = state.modalStack.filter((x) => x !== 'flowerDrawer');
+      state.modalStack.push('flowerDrawer');
+      renderFlowerDrawerMessages();
+      renderFlowerDrawerChips();
+      refreshIcons(drawer);
+      setTimeout(() => {
+        const inp = document.getElementById('flowerDrawerInput');
+        if (inp) inp.focus();
+      }, 150);
+    }
+
+    function closeFlowerDrawer() {
+      const drawer = document.getElementById('flowerDrawer');
+      if (!drawer) return;
+      drawer.classList.remove('is-open');
+      state.modalStack = state.modalStack.filter((x) => x !== 'flowerDrawer');
+      if (state.isListening && state.speechRec) {
+        try { state.speechRec.stop(); } catch (e) {}
+      }
+      setTimeout(() => {
+        if (!drawer.classList.contains('is-open')) drawer.classList.add('hidden');
+      }, 280);
+    }
+
+    async function sendFlowerConciergeMessage(rawText, opts = {}) {
+      const text = String(rawText || '').trim();
+      if (!text) return null;
+      if (opts.openDrawer) openFlowerDrawer();
+
+      state.chatHistory.push({ role: 'user', text });
+      state.chatHistory.push({ role: 'ai', text: '', thinking: true });
+      renderFlowerDrawerMessages();
+
+      const ovBox = document.getElementById('askFlowerReplyBox');
+      const ovReply = document.getElementById('askFlowerReplyText');
+      if (opts.updateOverviewBox && ovBox && ovReply) {
+        ovBox.classList.remove('hidden');
+        ovReply.innerHTML = '<span class="inline-flex items-center gap-2 text-slate-300">Flower กำลังคิด<span class="thinking-dots"><span></span><span></span><span></span></span></span>';
+      }
+
+      const sendBtn = document.getElementById('flowerDrawerSendBtn');
+      const ovBtn = document.getElementById('askFlowerBtn');
+      if (sendBtn) sendBtn.disabled = true;
+      if (ovBtn) ovBtn.disabled = true;
+
+      const res = await sendDashboardAction('ask_flower', { text }, { timeoutMs: 45000 });
+
+      if (sendBtn) sendBtn.disabled = false;
+      if (ovBtn) ovBtn.disabled = false;
+
+      // Replace thinking placeholder
+      state.chatHistory = state.chatHistory.filter((m) => !m.thinking);
+      const replyText = res.status === 'ok'
+        ? (res.reply || 'ดำเนินการเรียบร้อยครับ')
+        : ('เกิดข้อผิดพลาด: ' + (res.error || res.status));
+      state.chatHistory.push({ role: 'ai', text: replyText });
+
+      if (Array.isArray(res.quick_actions) && res.quick_actions.length) {
+        state.drawerQuickChips = res.quick_actions;
+        renderFlowerDrawerChips();
+      }
+      renderFlowerDrawerMessages();
+
+      if (opts.updateOverviewBox && ovBox && ovReply) {
+        ovReply.innerHTML = formatFlowerMarkdown(replyText);
+      }
+      if (res.status === 'ok' && !res.demo) fetchLiveData(true);
+      return res;
+    }
+
+    function setupVoiceInput() {
+      const voiceBtn = document.getElementById('flowerVoiceBtn');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!voiceBtn || !SpeechRec) return;
+      voiceBtn.classList.remove('hidden');
+      voiceBtn.classList.add('inline-flex');
+
+      const rec = new SpeechRec();
+      rec.lang = 'th-TH';
+      rec.interimResults = true;
+      rec.continuous = false;
+      state.speechRec = rec;
+
+      rec.onstart = () => {
+        state.isListening = true;
+        voiceBtn.classList.add('is-listening');
+      };
+      rec.onend = () => {
+        state.isListening = false;
+        voiceBtn.classList.remove('is-listening');
+      };
+      rec.onerror = () => {
+        state.isListening = false;
+        voiceBtn.classList.remove('is-listening');
+        showToast('ไม่สามารถรับเสียงได้ กรุณาตรวจสอบสิทธิ์ไมโครโฟน', { type: 'warn' });
+      };
+      rec.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        const inp = document.getElementById('flowerDrawerInput');
+        if (inp) inp.value = transcript;
+      };
+
+      voiceBtn.addEventListener('click', () => {
+        hapticTap(12);
+        if (state.isListening) {
+          try { rec.stop(); } catch (e) {}
+        } else {
+          try { rec.start(); } catch (e) {}
+        }
+      });
+    }
+
+    /* ------------------------------------------------------------------------
+       Global Command Palette (Cmd/Ctrl + K or /)
+       ------------------------------------------------------------------------ */
+    function getCommandPaletteItems() {
+      const items = [
+        { id: 'tab-overview', title: 'ไปที่แท็บ ภาพรวม (Overview)', hint: '1', icon: 'layout-dashboard', keywords: 'overview ภาพรวม หน้าแรก home 1', run: () => switchTab('overview') },
+        { id: 'tab-health', title: 'ไปที่แท็บ สุขภาพ Garmin', hint: '2', icon: 'heart-pulse', keywords: 'health garmin สุขภาพ นอน hrv readiness 2', run: () => switchTab('health') },
+        { id: 'tab-finance', title: 'ไปที่แท็บ รายรับ-รายจ่าย (Finance)', hint: '3', icon: 'wallet', keywords: 'finance การเงิน รายรับ รายจ่าย งบ บิล ttb 3', run: () => switchTab('finance') },
+        { id: 'tab-autobot', title: 'ไปที่แท็บ Auto-Bot (XAU + EUR)', hint: '4', icon: 'bot', keywords: 'autobot bot เทรด ทอง xau eur mt5 equity 4', run: () => switchTab('autobot') },
+        { id: 'ask-flower', title: 'เปิด Flower Concierge (ถาม AI)', hint: 'AI', icon: 'sparkles', keywords: 'ask flower ai chat แชต ถาม ผู้ช่วย', run: () => openFlowerDrawer() },
+        { id: 'quick-tx', title: '+ บันทึกรายรับ-รายจ่ายด่วน', hint: 'N', icon: 'plus-circle', keywords: 'quick add tx เงิน บันทึก รายจ่าย รายรับ', run: () => openQuickModal('tx') },
+        { id: 'quick-task', title: '+ เพิ่มงานที่ต้องทำ (Task)', hint: '', icon: 'check-square', keywords: 'task งาน เพิ่มงาน todo', run: () => openQuickModal('task') },
+        { id: 'quick-event', title: '+ สร้างนัดหมาย Google Calendar', hint: '', icon: 'calendar-plus', keywords: 'event calendar นัดหมาย ปฏิทิน', run: () => openQuickModal('event') },
+        { id: 'open-budget', title: 'ตั้งงบประมาณรายเดือน', hint: '', icon: 'pie-chart', keywords: 'budget งบ งบประมาณ', run: () => { switchTab('finance'); openModal('budgetModal'); } },
+        { id: 'open-recurring', title: 'เพิ่มบิลประจำ / Subscription', hint: '', icon: 'repeat', keywords: 'recurring bill บิลประจำ subscription', run: () => { switchTab('finance'); openModal('recurringModal'); } },
+        { id: 'toggle-stealth', title: state.stealthMode ? 'ปิดโหมดส่วนตัว (แสดงตัวเลขการเงิน)' : 'เปิดโหมดส่วนตัว (ซ่อนตัวเลขการเงิน)', hint: 'P', icon: state.stealthMode ? 'eye' : 'eye-off', keywords: 'stealth privacy hide ซ่อน เงิน ส่วนตัว p', run: () => applyStealthMode(!state.stealthMode, true) },
+        { id: 'refresh-data', title: 'รีเฟรชข้อมูลล่าสุด', hint: 'R', icon: 'refresh-cw', keywords: 'refresh sync รีเฟรช อัปเดต โหลด r', run: () => document.getElementById('refreshBtn').click() },
+        { id: 'open-settings', title: 'ตั้งค่าเชื่อมต่อ Google Sheets', hint: '', icon: 'settings', keywords: 'settings connect ตั้งค่า เชื่อมต่อ api url secret', run: () => openSettings() },
+        { id: 'export-csv', title: 'Export CSV รายรับ-รายจ่าย', hint: '', icon: 'download', keywords: 'export csv ดาวน์โหลด excel', run: () => { switchTab('finance'); document.getElementById('exportTxCsvBtn').click(); } },
+        { id: 'backup-drive', title: 'สำรองข้อมูลลง Google Drive ตอนนี้', hint: '', icon: 'hard-drive', keywords: 'backup drive สำรองข้อมูล json', run: () => document.getElementById('backupDriveBtn').click() },
+        { id: 'offline-queue', title: 'ตรวจสอบคิวรายการออฟไลน์', hint: '', icon: 'cloud-upload', keywords: 'offline queue คิว ออฟไลน์ ซิงก์', run: () => { renderOfflineQueueModal(); openModal('offlineQueueModal'); } },
+      ];
+      // Theme items
+      const themeDefs = [
+        { key: 'obsidian', label: 'ธีม: Obsidian Gold (ทองคำแชมเปญ)' },
+        { key: 'aurora', label: 'ธีม: Cyber Aurora (ไซเบอร์ออโรร่า)' },
+        { key: 'quantum', label: 'ธีม: Gold Quantum (ทองคำควอนตัม)' },
+        { key: 'emerald', label: 'ธีม: Matrix Emerald (เมทริกซ์มรกต)' },
+        { key: 'nebula', label: 'ธีม: Crimson Nebula (เนบิวลา)' },
+      ];
+      themeDefs.forEach((td) => {
+        items.push({
+          id: 'theme-' + td.key,
+          title: td.label,
+          hint: 'Theme',
+          icon: 'palette',
+          keywords: `theme ธีม สี ${td.key} ${td.label}`,
+          run: () => { if (window.FlowerFX) window.FlowerFX.applyTheme(td.key, true); },
+        });
+      });
+      return items;
+    }
+
+    function fuzzyScoreCommand(item, query) {
+      if (!query) return 1;
+      const hay = (item.title + ' ' + item.keywords).toLowerCase();
+      const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      for (let i = 0; i < tokens.length; i++) {
+        if (!hay.includes(tokens[i])) return 0;
+      }
+      return item.title.toLowerCase().includes(tokens[0]) ? 2 : 1;
+    }
+
+    function renderCommandPaletteList(query = '') {
+      const listEl = document.getElementById('cmdPaletteList');
+      if (!listEl) return;
+      const all = getCommandPaletteItems();
+      const matched = all
+        .map((it) => ({ it, sc: fuzzyScoreCommand(it, query) }))
+        .filter((x) => x.sc > 0)
+        .sort((a, b) => b.sc - a.sc)
+        .map((x) => x.it);
+
+      state.cmdFiltered = matched;
+      if (state.cmdSelectedIdx >= matched.length) state.cmdSelectedIdx = 0;
+
+      if (!matched.length) {
+        listEl.innerHTML = `<div class="px-4 py-6 text-center text-slate-400">ไม่พบคำสั่งที่ตรงกับ "${escapeHtml(query)}"</div>`;
+        return;
+      }
+      listEl.innerHTML = matched.map((it, idx) => `
+        <button type="button" data-cmd-idx="${idx}" class="cmd-item flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left ${idx === state.cmdSelectedIdx ? 'is-selected' : ''}">
+          <span class="flex min-w-0 items-center gap-2.5">
+            <i data-lucide="${escapeHtml(it.icon)}" class="accent-text h-4 w-4 shrink-0"></i>
+            <span class="truncate font-medium text-slate-100">${escapeHtml(it.title)}</span>
+          </span>
+          ${it.hint ? `<span class="shrink-0 rounded bg-slate-800/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-400">${escapeHtml(it.hint)}</span>` : ''}
+        </button>
+      `).join('');
+
+      listEl.querySelectorAll('[data-cmd-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = state.cmdFiltered[Number(btn.getAttribute('data-cmd-idx'))];
+          closeModal('cmdPaletteModal');
+          if (item && item.run) item.run();
+        });
+      });
+      refreshIcons(listEl);
+    }
+
+    function openCommandPalette() {
+      const inp = document.getElementById('cmdPaletteInput');
+      if (inp) inp.value = '';
+      state.cmdSelectedIdx = 0;
+      renderCommandPaletteList('');
+      openModal('cmdPaletteModal');
+      setTimeout(() => { if (inp) inp.focus(); }, 30);
+    }
+
+    /* ------------------------------------------------------------------------
+       Bottom-Sheet Vertical Swipe-Down Gesture for #quickModal
+       ------------------------------------------------------------------------ */
+    function setupQuickSheetSwipeDown() {
+      const sheet = document.getElementById('quickSheetCard');
+      const dragZone = document.getElementById('quickSheetDragZone');
+      if (!sheet) return;
+      let startY = 0;
+      let deltaY = 0;
+      let dragging = false;
+
+      const onStart = (e) => {
+        if (window.innerWidth >= 640) return;
+        const touch = e.touches && e.touches[0];
+        if (!touch) return;
+        // Start swipe only when touching drag zone or scrolled to very top
+        if (sheet.scrollTop > 4 && (!dragZone || !dragZone.contains(e.target))) return;
+        startY = touch.clientY;
+        deltaY = 0;
+        dragging = true;
+        sheet.style.transition = 'none';
+      };
+      const onMove = (e) => {
+        if (!dragging) return;
+        const touch = e.touches && e.touches[0];
+        if (!touch) return;
+        deltaY = touch.clientY - startY;
+        if (deltaY > 0) {
+          sheet.style.transform = `translate3d(0, ${Math.min(deltaY, 260)}px, 0)`;
+        }
+      };
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+        if (deltaY > 90) {
+          sheet.style.transform = 'translate3d(0, 100%, 0)';
+          setTimeout(() => {
+            closeModal('quickModal');
+            sheet.style.transform = '';
+            sheet.style.transition = '';
+          }, 180);
+        } else {
+          sheet.style.transform = '';
+          setTimeout(() => { sheet.style.transition = ''; }, 220);
+        }
+      };
+
+      sheet.addEventListener('touchstart', onStart, { passive: true });
+      sheet.addEventListener('touchmove', onMove, { passive: true });
+      sheet.addEventListener('touchend', onEnd, { passive: true });
     }
 
     function isValidAppsScriptUrl(url) {
@@ -2751,13 +4498,22 @@ const ALL_CATEGORIES = [
       }
     }
 
+    function showSwUpdateBanner() {
+      const b = document.getElementById('swUpdateBanner');
+      if (b) {
+        b.classList.remove('hidden');
+        b.classList.add('flex');
+      }
+    }
+
     function registerServiceWorkerWithUpdatePrompt() {
       if (!('serviceWorker' in navigator)) return;
+      const hadController = Boolean(navigator.serviceWorker.controller);
+
       navigator.serviceWorker.register('./sw.js').then((reg) => {
         if (reg.waiting) {
           state.swWaitingWorker = reg.waiting;
-          const b = document.getElementById('swUpdateBanner');
-          if (b) { b.classList.remove('hidden'); b.classList.add('flex'); }
+          showSwUpdateBanner();
         }
         reg.addEventListener('updatefound', () => {
           const nw = reg.installing;
@@ -2765,19 +4521,68 @@ const ALL_CATEGORIES = [
           nw.addEventListener('statechange', () => {
             if (nw.state === 'installed' && navigator.serviceWorker.controller) {
               state.swWaitingWorker = nw;
-              const b = document.getElementById('swUpdateBanner');
-              if (b) { b.classList.remove('hidden'); b.classList.add('flex'); }
+              showSwUpdateBanner();
             }
           });
         });
       }).catch(() => {});
+
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        const data = event && event.data;
+        if (!data || data.type !== 'SW_UPDATED') return;
+        const newCache = String(data.cache || '');
+        if (newCache) safeSetStorage('flower_sw_cache_version', newCache);
+        if (state.swWaitingWorker && state.swWaitingWorker.state === 'activated') {
+          state.swWaitingWorker = null;
+        }
+        if (registerServiceWorkerWithUpdatePrompt._reloading || state.swUserRequestedReload) return;
+        if (!hadController) return;
+        if (!newCache || newCache !== APP_CACHE_VERSION) {
+          showSwUpdateBanner();
+        }
+      });
+
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (registerServiceWorkerWithUpdatePrompt._reloading) return;
-        registerServiceWorkerWithUpdatePrompt._reloading = true;
-        window.location.reload();
+        if (!hadController) return;
+        if (state.swWaitingWorker && state.swWaitingWorker.state === 'activated') {
+          state.swWaitingWorker = null;
+        }
+        if (state.swUserRequestedReload) {
+          if (registerServiceWorkerWithUpdatePrompt._reloading) return;
+          registerServiceWorkerWithUpdatePrompt._reloading = true;
+          window.location.reload();
+          return;
+        }
+        showSwUpdateBanner();
       });
     }
 
+    /* ------------------------------------------------------------------------
+       URL Query / Hash Routing & PWA App Shortcuts Handler
+       ------------------------------------------------------------------------ */
+    function handleInitialRouteAndShortcuts() {
+      const params = new URLSearchParams(window.location.search || '');
+      const hashTab = String(window.location.hash || '').replace(/^#/, '').toLowerCase();
+      const queryTab = String(params.get('tab') || '').toLowerCase();
+      const targetTab = ['overview', 'health', 'finance', 'autobot'].includes(queryTab)
+        ? queryTab
+        : (['overview', 'health', 'finance', 'autobot'].includes(hashTab) ? hashTab : 'overview');
+
+      if (targetTab !== 'overview') {
+        switchTab(targetTab, { skipHistory: true, silentHaptic: true, noScroll: true });
+      }
+
+      const quickParam = String(params.get('quick') || '').toLowerCase();
+      if (['tx', 'task', 'event'].includes(quickParam)) {
+        setTimeout(() => openQuickModal(quickParam), 120);
+      } else if (params.get('ask') === '1') {
+        setTimeout(() => openFlowerDrawer(), 120);
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       Main App Boot
+       ------------------------------------------------------------------------ */
     function init() {
       populateCategorySelects();
       refreshIcons();
@@ -2785,6 +4590,23 @@ const ALL_CATEGORIES = [
       state.apiUrl = safeGetStorage('flower_api_url');
       state.secret = safeGetStorage('flower_secret');
       const forceDemo = safeGetStorage('flower_force_demo') === '1';
+
+      // Restore Stealth / Privacy Mode
+      applyStealthMode(safeGetStorage(STORAGE_STEALTH) === '1', false);
+
+      // Toast action button (Undo)
+      const toastActBtn = document.getElementById('toastActionBtn');
+      if (toastActBtn) {
+        toastActBtn.addEventListener('click', () => {
+          const cb = toastActionCallback;
+          hideToast();
+          if (typeof cb === 'function') cb();
+        });
+      }
+
+      // Confirmation modal buttons
+      document.getElementById('confirmOkBtn').addEventListener('click', () => resolveConfirmModal(true));
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => resolveConfirmModal(false));
 
       // Navigation tabs (desktop + mobile bottom nav + overview pillar jump buttons)
       document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach((btn) => {
@@ -2794,8 +4616,86 @@ const ALL_CATEGORIES = [
         btn.addEventListener('click', () => switchTab(btn.getAttribute('data-jump-tab')));
       });
 
-      // Header controls
+      // Delegated clicks for empty-state CTAs ([data-open-quick], [data-trigger-click])
+      document.addEventListener('click', (e) => {
+        const quickTrigger = e.target.closest('[data-open-quick]');
+        if (quickTrigger) {
+          openQuickModal(quickTrigger.getAttribute('data-open-quick'));
+          return;
+        }
+        const clickTrigger = e.target.closest('[data-trigger-click]');
+        if (clickTrigger) {
+          const targetBtn = document.getElementById(clickTrigger.getAttribute('data-trigger-click'));
+          if (targetBtn) targetBtn.click();
+        }
+      });
+
+      // Header Controls: Stealth Mode, Command Palette, Flower Concierge Drawer
+      document.getElementById('stealthToggleBtn').addEventListener('click', () => applyStealthMode(!state.stealthMode, true));
+      document.getElementById('openCmdPaletteBtn').addEventListener('click', openCommandPalette);
+      document.getElementById('closeCmdPaletteBtn').addEventListener('click', () => closeModal('cmdPaletteModal'));
+      document.getElementById('openFlowerDrawerBtn').addEventListener('click', openFlowerDrawer);
+      document.getElementById('execAskConciergeBtn').addEventListener('click', openFlowerDrawer);
+      document.getElementById('closeFlowerDrawerBtn').addEventListener('click', closeFlowerDrawer);
+      document.getElementById('flowerDrawerBackdrop').addEventListener('click', closeFlowerDrawer);
+      document.getElementById('flowerClearChatBtn').addEventListener('click', () => {
+        state.chatHistory = [];
+        renderFlowerDrawerMessages();
+        showToast('ล้างประวัติแชตแล้ว', { type: 'info', duration: 1600 });
+      });
+
+      document.getElementById('flowerDrawerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('flowerDrawerInput');
+        const text = inp.value.trim();
+        if (!text) return;
+        inp.value = '';
+        await sendFlowerConciergeMessage(text);
+      });
+      setupVoiceInput();
+
+      // Command Palette live search & keyboard navigation
+      const cmdInp = document.getElementById('cmdPaletteInput');
+      if (cmdInp) {
+        cmdInp.addEventListener('input', (e) => {
+          state.cmdSelectedIdx = 0;
+          renderCommandPaletteList(e.target.value);
+        });
+        cmdInp.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (state.cmdFiltered.length) {
+              state.cmdSelectedIdx = (state.cmdSelectedIdx + 1) % state.cmdFiltered.length;
+              renderCommandPaletteList(cmdInp.value);
+            }
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (state.cmdFiltered.length) {
+              state.cmdSelectedIdx = (state.cmdSelectedIdx - 1 + state.cmdFiltered.length) % state.cmdFiltered.length;
+              renderCommandPaletteList(cmdInp.value);
+            }
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const item = state.cmdFiltered[state.cmdSelectedIdx];
+            closeModal('cmdPaletteModal');
+            if (item && item.run) item.run();
+          }
+        });
+      }
+
+      // Period selector
       document.getElementById('periodSelect').addEventListener('change', (e) => { state.period = e.target.value; renderAll(); });
+
+      // Task Filter Pills
+      const taskFilterEl = document.getElementById('taskFilterPills');
+      if (taskFilterEl) {
+        taskFilterEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-task-filter]');
+          if (!btn) return;
+          state.taskFilter = btn.getAttribute('data-task-filter') || 'all';
+          renderOverviewCalendarAndTasks();
+        });
+      }
 
       // Trading Account Equity range & bar-mode switchers + Audit Log symbol filter
       const eqRangeEl = document.getElementById('eqRangeTabs');
@@ -2827,18 +4727,24 @@ const ALL_CATEGORIES = [
           renderBotDecisionsTable(state.data.botDecisions || []);
         });
       }
+
       document.getElementById('refreshBtn').addEventListener('click', () => {
+        hapticTap(10);
         if (state.apiUrl && state.secret && state.mode !== 'demo') fetchLiveData();
         else if (state.apiUrl && state.secret && safeGetStorage('flower_force_demo') !== '1') fetchLiveData();
-        else { renderAll(); showToast('รีเฟรชโหมดตัวอย่างแล้ว'); }
+        else { renderAll(); showToast('รีเฟรชโหมดตัวอย่างแล้ว', { type: 'info' }); }
       });
       document.getElementById('errorRetryBtn').addEventListener('click', () => fetchLiveData());
       document.getElementById('swReloadBtn').addEventListener('click', () => {
-        if (state.swWaitingWorker) state.swWaitingWorker.postMessage({ type: 'SKIP_WAITING' });
-        else window.location.reload();
+        state.swUserRequestedReload = true;
+        if (state.swWaitingWorker && state.swWaitingWorker.state !== 'activated' && state.swWaitingWorker.state !== 'redundant') {
+          state.swWaitingWorker.postMessage({ type: 'SKIP_WAITING' });
+        } else {
+          window.location.reload();
+        }
       });
 
-      // Ask Flower command bar
+      // Ask Flower Overview Command Bar (wired to shared Concierge engine!)
       document.querySelectorAll('[data-ask-chip]').forEach((chip) => {
         chip.addEventListener('click', () => {
           document.getElementById('askFlowerInput').value = chip.getAttribute('data-ask-chip');
@@ -2846,43 +4752,33 @@ const ALL_CATEGORIES = [
         });
       });
       document.getElementById('askFlowerCloseBtn').addEventListener('click', () => document.getElementById('askFlowerReplyBox').classList.add('hidden'));
+      document.getElementById('askFlowerExpandDrawerBtn').addEventListener('click', openFlowerDrawer);
       document.getElementById('askFlowerForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const input = document.getElementById('askFlowerInput');
         const text = input.value.trim();
         if (!text) return;
-        const btn = document.getElementById('askFlowerBtn');
-        const box = document.getElementById('askFlowerReplyBox');
-        const replyEl = document.getElementById('askFlowerReplyText');
-        btn.disabled = true;
-        box.classList.remove('hidden');
-        replyEl.textContent = 'Flower กำลังคิดและดำเนินการ...';
-        const res = await sendDashboardAction('ask_flower', { text }, { timeoutMs: 45000 });
-        btn.disabled = false;
-        if (res.status === 'ok') {
-          replyEl.textContent = res.reply || 'ดำเนินการเรียบร้อยครับ';
-          input.value = '';
-          if (!res.demo) fetchLiveData(true);
-        } else {
-          replyEl.textContent = 'เกิดข้อผิดพลาด: ' + (res.error || res.status);
-        }
+        input.value = '';
+        await sendFlowerConciergeMessage(text, { updateOverviewBox: true });
       });
 
-      // Inline quick task add
+      // Inline quick task add (True Optimistic UI)
       document.getElementById('inlineTaskForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const inp = document.getElementById('inlineTaskInput');
         const title = inp.value.trim();
         if (!title) return;
-        const res = await sendDashboardAction('task_add', { title, priority: 'Medium', category: 'personal' });
-        if (res.status === 'ok') {
+        await withSubmitLock(e.currentTarget, async () => {
           inp.value = '';
-          showToast(res.queued ? `เก็บงานเข้าคิวออฟไลน์แล้ว (${res.queueCount})` : ('เพิ่มงานเรียบร้อย ✅' + (res.demo ? ' (ตัวอย่าง)' : '')));
-          if (!res.demo && !res.queued) fetchLiveData(true); else renderAll();
-        } else showToast('เพิ่มงานไม่สำเร็จ: ' + (res.error || res.status));
+          hapticTap(10);
+          const res = await sendOptimisticAction('task_add', { title, priority: 'Medium', category: 'personal' });
+          if (res && res.status === 'ok') {
+            showToast(res.queued ? `เก็บงานเข้าคิวออฟไลน์แล้ว (${res.queueCount})` : ('เพิ่มงานเรียบร้อย ✅' + (res.demo ? ' (ตัวอย่าง)' : '')), { type: res.queued ? 'warn' : 'success' });
+          } else showToast('เพิ่มงานไม่สำเร็จ: ' + ((res && (res.error || res.status)) || 'error'), { type: 'error' });
+        }, 'กำลังเพิ่ม...');
       });
 
-      // Finance controls (NO full renderAll on search/filter!)
+      // Finance controls
       document.getElementById('financeMonthSelect').addEventListener('change', (e) => {
         state.financeMonth = e.target.value; state.categoryFilter = 'all'; renderAll();
       });
@@ -2904,37 +4800,98 @@ const ALL_CATEGORIES = [
         const list = state.filteredTxCache || [];
         const rows = list.map((t) => [t.date, t.type, t.category, t.item, t.amount, t.payment, t.note || '']);
         downloadCsv(`flower_transactions_${state.financeMonth || 'all'}.csv`, ['วันที่', 'ประเภท', 'หมวดหมู่', 'รายการ', 'จำนวนเงิน', 'ช่องทาง', 'หมายเหตุ'], rows);
-        showToast(`Export CSV รายรับ-รายจ่ายแล้ว (${rows.length} รายการ)`);
+        showToast(`Export CSV รายรับ-รายจ่ายแล้ว (${rows.length} รายการ)`, { type: 'success' });
       });
 
-      // Quick Action Sheet
+      // Quick Action Sheet & Smart Controls
       document.getElementById('fabQuickBtn').addEventListener('click', () => openQuickModal('tx'));
-      document.querySelectorAll('[data-open-quick]').forEach((b) => b.addEventListener('click', () => openQuickModal(b.getAttribute('data-open-quick'))));
       document.getElementById('closeQuickBtn').addEventListener('click', () => closeModal('quickModal'));
       document.querySelectorAll('.qtab-btn').forEach((b) => b.addEventListener('click', () => switchQuickTab(b.dataset.quickTab)));
+      setupQuickSheetSwipeDown();
 
       document.querySelectorAll('.tx-type-btn').forEach((b) => {
-        b.addEventListener('click', () => {
-          state.quickTxType = b.dataset.txType;
-          document.querySelectorAll('.tx-type-btn').forEach((x) => {
-            const act = x.dataset.txType === state.quickTxType;
-            x.className = 'tx-type-btn rounded-xl border py-2 text-xs font-semibold ' + (act ? (state.quickTxType === 'รายรับ' ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200' : 'border-rose-500/50 bg-rose-500/20 text-rose-200') : 'border-slate-700 bg-slate-900 text-slate-300');
-          });
+        b.addEventListener('click', () => setQuickTxTypeUI(b.dataset.txType));
+      });
+
+      // Quick Amount Nudge Buttons (+50, +100, +500)
+      document.querySelectorAll('[data-amt-nudge]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('qTxAmount');
+          const cur = Number(inp.value || 0);
+          const add = Number(btn.getAttribute('data-amt-nudge') || 0);
+          inp.value = String(cur + add);
+          hapticTap(8);
         });
       });
+
+      // Live Category Auto-Suggestion while typing item name
+      const qTxItemEl = document.getElementById('qTxItem');
+      const qTxCatEl = document.getElementById('qTxCategory');
+      const qTxHintEl = document.getElementById('qTxCatHint');
+      if (qTxCatEl) {
+        qTxCatEl.addEventListener('change', () => { state.quickTxCatManual = true; });
+      }
+      if (qTxItemEl) {
+        qTxItemEl.addEventListener('input', debounce(() => {
+          const suggested = suggestCategoryForItem(qTxItemEl.value);
+          if (suggested && qTxCatEl && ALL_CATEGORIES.includes(suggested)) {
+            if (!state.quickTxCatManual) qTxCatEl.value = suggested;
+            if (qTxHintEl) {
+              qTxHintEl.textContent = `แนะนำหมวด: ${suggested}`;
+              qTxHintEl.classList.remove('hidden');
+            }
+          } else if (qTxHintEl) {
+            qTxHintEl.classList.add('hidden');
+          }
+        }, 160));
+      }
+
+      // Quick Task Date Chips
+      document.querySelectorAll('[data-task-date-chip]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-task-date-chip');
+          const today = getTodayIso();
+          const target = key === 'today' ? today : (key === 'tomorrow' ? addDaysIso(today, 1) : addDaysIso(today, 3));
+          document.getElementById('qTaskDate').value = target;
+          hapticTap(8);
+        });
+      });
+
+      // Quick Event Time Chips
+      document.querySelectorAll('[data-ev-time-chip]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-ev-time-chip');
+          const bkkIso = (dt) => `${formatBangkokYmd(dt)}T${formatBangkokHm(dt)}`;
+          if (key === '+1h') {
+            const startMs = Date.now() + 3600000;
+            document.getElementById('qEvStart').value = bkkIso(new Date(startMs));
+            document.getElementById('qEvEnd').value = bkkIso(new Date(startMs + 3600000));
+          } else if (key === 'today') {
+            const d = getTodayIso();
+            document.getElementById('qEvStart').value = `${d}T19:00`;
+            document.getElementById('qEvEnd').value = `${d}T20:00`;
+          } else if (key === 'tomorrow') {
+            const d = addDaysIso(getTodayIso(), 1);
+            document.getElementById('qEvStart').value = `${d}T10:00`;
+            document.getElementById('qEvEnd').value = `${d}T11:00`;
+          }
+          hapticTap(8);
+        });
+      });
+
       document.querySelectorAll('.ev-cat-btn').forEach((b) => {
         b.addEventListener('click', () => {
           state.quickEvCat = b.dataset.evCat;
           document.querySelectorAll('.ev-cat-btn').forEach((x) => {
             const act = x.dataset.evCat === state.quickEvCat;
-            x.className = 'ev-cat-btn rounded-xl border py-2 text-[11px] font-semibold ' + (act ? (state.quickEvCat === 'work' ? 'border-blue-500/50 bg-blue-500/20 text-blue-200' : 'border-purple-500/50 bg-purple-500/20 text-purple-200') : 'border-slate-700 bg-slate-900 text-slate-300');
+            x.className = 'ev-cat-btn rounded-xl border py-2 text-[11.5px] font-semibold ' + (act ? (state.quickEvCat === 'work' ? 'border-blue-500/50 bg-blue-500/20 text-blue-200' : 'border-purple-500/50 bg-purple-500/20 text-purple-200') : 'border-slate-700 bg-slate-900 text-slate-300');
           });
         });
       });
       const updateQuickEvPriorityUi = () => {
         document.querySelectorAll('.ev-pri-btn').forEach((x) => {
           const act = x.dataset.evPri === state.quickEvPriority;
-          x.className = 'ev-pri-btn rounded-xl border py-2 text-[11px] font-semibold ' + (act ? (state.quickEvPriority === 'high' ? 'border-amber-400/70 bg-gradient-to-r from-amber-500/25 to-rose-500/25 text-amber-200 shadow-lg shadow-amber-500/20' : 'border-slate-500/60 bg-slate-800/90 text-white') : 'border-slate-700 bg-slate-900 text-slate-300');
+          x.className = 'ev-pri-btn rounded-xl border py-2 text-[11.5px] font-semibold ' + (act ? (state.quickEvPriority === 'high' ? 'border-amber-400/70 bg-gradient-to-r from-amber-500/25 to-rose-500/25 text-amber-200 shadow-lg shadow-amber-500/20' : 'border-slate-500/60 bg-slate-800/90 text-white') : 'border-slate-700 bg-slate-900 text-slate-300');
         });
       };
       document.querySelectorAll('.ev-pri-btn').forEach((b) => {
@@ -2943,90 +4900,164 @@ const ALL_CATEGORIES = [
           updateQuickEvPriorityUi();
         });
       });
+
+      // Quick Tx Form Submit (Optimistic UI)
       document.getElementById('quickTxForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const payload = {
-          date: document.getElementById('qTxDate').value || getTodayIso(),
-          type: state.quickTxType,
-          category: document.getElementById('qTxCategory').value,
-          item: document.getElementById('qTxItem').value.trim(),
-          amount: Number(document.getElementById('qTxAmount').value),
-          payment: document.getElementById('qTxPayment').value,
-          note: document.getElementById('qTxNote').value.trim(),
-        };
-        const r = await sendDashboardAction('tx_add', payload);
-        if (r.status === 'ok') {
-          closeModal('quickModal'); e.target.reset();
-          showToast(r.queued ? `เก็บรายการเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : ('บันทึกรายการเรียบร้อย ✅' + (r.budget_warning ? ' • ' + r.budget_warning : '')));
-          if (!r.demo && !r.queued) fetchLiveData(true); else renderAll();
-        } else showToast('บันทึกไม่สำเร็จ: ' + (r.error || r.status));
+        const form = e.currentTarget;
+        await withSubmitLock(form, async () => {
+          const payload = {
+            date: document.getElementById('qTxDate').value || getTodayIso(),
+            type: state.quickTxType,
+            category: document.getElementById('qTxCategory').value,
+            item: document.getElementById('qTxItem').value.trim(),
+            amount: Number(document.getElementById('qTxAmount').value),
+            payment: document.getElementById('qTxPayment').value,
+            note: document.getElementById('qTxNote').value.trim(),
+          };
+          hapticTap(12);
+          closeModal('quickModal');
+          form.reset();
+          const r = await sendOptimisticAction('tx_add', payload);
+          if (r && r.status === 'ok') {
+            showToast(r.queued ? `เก็บรายการเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : ('บันทึกรายการเรียบร้อย ✅' + (r.budget_warning ? ' • ' + r.budget_warning : '')), { type: r.queued ? 'warn' : 'success' });
+          } else showToast('บันทึกไม่สำเร็จ: ' + ((r && (r.error || r.status)) || 'error'), { type: 'error' });
+        });
       });
+
+      // Quick Task Form Submit (Optimistic UI)
       document.getElementById('quickTaskForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const payload = {
-          title: document.getElementById('qTaskTitle').value.trim(),
-          due_date: document.getElementById('qTaskDate').value,
-          due_time: document.getElementById('qTaskTime').value,
-          priority: document.getElementById('qTaskPriority').value,
-          category: document.getElementById('qTaskCategory').value,
-          notes: document.getElementById('qTaskNotes').value.trim(),
-        };
-        const r = await sendDashboardAction('task_add', payload);
-        if (r.status === 'ok') {
-          closeModal('quickModal'); e.target.reset();
-          showToast(r.queued ? `เก็บงานเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'เพิ่มงานเรียบร้อย ✅');
-          if (!r.demo && !r.queued) fetchLiveData(true); else renderAll();
-        } else showToast('เพิ่มงานไม่สำเร็จ: ' + (r.error || r.status));
+        const form = e.currentTarget;
+        await withSubmitLock(form, async () => {
+          const payload = {
+            title: document.getElementById('qTaskTitle').value.trim(),
+            due_date: document.getElementById('qTaskDate').value,
+            due_time: document.getElementById('qTaskTime').value,
+            priority: document.getElementById('qTaskPriority').value,
+            category: document.getElementById('qTaskCategory').value,
+            notes: document.getElementById('qTaskNotes').value.trim(),
+          };
+          hapticTap(12);
+          closeModal('quickModal');
+          form.reset();
+          const r = await sendOptimisticAction('task_add', payload);
+          if (r && r.status === 'ok') {
+            showToast(r.queued ? `เก็บงานเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'เพิ่มงานเรียบร้อย ✅', { type: r.queued ? 'warn' : 'success' });
+          } else showToast('เพิ่มงานไม่สำเร็จ: ' + ((r && (r.error || r.status)) || 'error'), { type: 'error' });
+        }, 'กำลังเพิ่ม...');
       });
+
+      // Quick Event Form Submit
       document.getElementById('quickEventForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const startRaw = document.getElementById('qEvStart').value;
-        const endRaw = document.getElementById('qEvEnd').value;
-        const payload = {
-          title: document.getElementById('qEvTitle').value.trim(),
-          start_time: startRaw ? startRaw + ':00+07:00' : '',
-          end_time: endRaw ? endRaw + ':00+07:00' : '',
-          category: state.quickEvCat,
-          priority: state.quickEvPriority,
-          description: document.getElementById('qEvDesc').value.trim(),
-        };
-        const r = await sendDashboardAction('event_add', payload);
-        if (r.status === 'ok') {
-          closeModal('quickModal'); e.target.reset();
-          state.quickEvPriority = 'normal';
-          updateQuickEvPriorityUi();
-          showToast(r.queued ? `เก็บนัดหมายเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : (payload.priority === 'high' ? 'สร้างนัดสำคัญมากลง Calendar แล้ว 🚨' : 'สร้างนัดหมาย Calendar แล้ว 📅'));
-          if (!r.demo && !r.queued) fetchLiveData(true); else renderAll();
-        } else showToast('สร้างนัดไม่สำเร็จ: ' + (r.error || r.status));
+        const form = e.currentTarget;
+        await withSubmitLock(form, async () => {
+          const startRaw = document.getElementById('qEvStart').value;
+          const endRaw = document.getElementById('qEvEnd').value;
+          const payload = {
+            title: document.getElementById('qEvTitle').value.trim(),
+            start_time: startRaw ? startRaw + ':00+07:00' : '',
+            end_time: endRaw ? endRaw + ':00+07:00' : '',
+            category: state.quickEvCat,
+            priority: state.quickEvPriority,
+            description: document.getElementById('qEvDesc').value.trim(),
+          };
+          hapticTap(12);
+          const r = await sendDashboardAction('event_add', payload);
+          if (r.status === 'ok') {
+            closeModal('quickModal'); form.reset();
+            state.quickEvPriority = 'normal';
+            updateQuickEvPriorityUi();
+            showToast(r.queued ? `เก็บนัดหมายเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : (payload.priority === 'high' ? 'สร้างนัดสำคัญมากลง Calendar แล้ว 🚨' : 'สร้างนัดหมาย Calendar แล้ว 📅'), { type: r.queued ? 'warn' : 'success' });
+            if (!r.demo && !r.queued) fetchLiveData(true); else renderAll();
+          } else showToast('สร้างนัดไม่สำเร็จ: ' + (r.error || r.status), { type: 'error' });
+        }, 'กำลังสร้าง...');
       });
+
+      // Edit Task Modal
+      document.getElementById('closeEditTaskBtn').addEventListener('click', () => closeModal('editTaskModal'));
+      document.getElementById('editTaskForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        await withSubmitLock(form, async () => {
+          const payload = {
+            task_id: document.getElementById('eTaskId').value,
+            title: document.getElementById('eTaskTitle').value.trim(),
+            due_date: document.getElementById('eTaskDate').value,
+            due_time: document.getElementById('eTaskTime').value,
+            priority: document.getElementById('eTaskPriority').value,
+            category: document.getElementById('eTaskCategory').value,
+            status: document.getElementById('eTaskStatus').value,
+            notes: document.getElementById('eTaskNotes').value.trim(),
+          };
+          hapticTap(10);
+          closeModal('editTaskModal');
+          const r = await sendOptimisticAction('task_update', payload);
+          if (r && r.status === 'ok') {
+            showToast(r.queued ? `เก็บการแก้ไขงานเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'บันทึกการแก้ไขงานเรียบร้อย ✅', { type: r.queued ? 'warn' : 'success' });
+          } else showToast('แก้ไขงานไม่สำเร็จ: ' + ((r && (r.error || r.status)) || 'error'), { type: 'error' });
+        });
+      });
+      document.getElementById('deleteTaskModalBtn').addEventListener('click', async () => {
+        const id = document.getElementById('eTaskId').value;
+        if (!id) return;
+        const ok = await showConfirmModal({
+          title: 'ลบงานนี้?',
+          message: 'งานนี้จะถูกลบออกจากรายการที่ต้องทำ',
+          confirmLabel: 'ลบงาน',
+          danger: true,
+        });
+        if (!ok) return;
+        closeModal('editTaskModal');
+        const r = await sendOptimisticAction('task_delete', { task_id: id });
+        if (r && r.status === 'ok') {
+          showToast(r.queued ? `เก็บคำสั่งลบงานเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'ลบงานแล้ว', { type: r.queued ? 'warn' : 'info' });
+        } else showToast('ลบไม่สำเร็จ', { type: 'error' });
+      });
+
       // Edit Tx modal
       document.getElementById('closeEditTxBtn').addEventListener('click', () => closeModal('editTxModal'));
       document.getElementById('editTxForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const payload = {
-          row_number: Number(document.getElementById('eTxRow').value),
-          type: document.getElementById('eTxType').value,
-          date: document.getElementById('eTxDate').value,
-          amount: Number(document.getElementById('eTxAmount').value),
-          category: document.getElementById('eTxCategory').value,
-          item: document.getElementById('eTxItem').value.trim(),
-          payment: document.getElementById('eTxPayment').value.trim(),
-          note: document.getElementById('eTxNote').value.trim(),
-        };
-        const r = await sendDashboardAction('tx_update', payload);
-        if (r.status === 'ok') {
-          closeModal('editTxModal'); showToast('แก้ไขรายการเรียบร้อย ✅');
-          if (!r.demo) fetchLiveData(true); else renderAll();
-        } else showToast('แก้ไขไม่สำเร็จ: ' + (r.error || r.status));
+        const form = e.currentTarget;
+        await withSubmitLock(form, async () => {
+          const payload = {
+            row_number: Number(document.getElementById('eTxRow').value),
+            type: document.getElementById('eTxType').value,
+            date: document.getElementById('eTxDate').value,
+            amount: Number(document.getElementById('eTxAmount').value),
+            category: document.getElementById('eTxCategory').value,
+            item: document.getElementById('eTxItem').value.trim(),
+            payment: document.getElementById('eTxPayment').value.trim(),
+            note: document.getElementById('eTxNote').value.trim(),
+          };
+          const r = await sendDashboardAction('tx_update', payload);
+          if (r.status === 'ok') {
+            closeModal('editTxModal');
+            showToast(r.queued ? `เก็บการแก้ไขเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'แก้ไขรายการเรียบร้อย ✅', { type: r.queued ? 'warn' : 'success' });
+            if (!r.demo && !r.queued) fetchLiveData(true); else renderAll();
+          } else showToast('แก้ไขไม่สำเร็จ: ' + (r.error || r.status), { type: 'error' });
+        });
       });
-      document.getElementById('deleteTxBtn').addEventListener('click', async () => {
+      document.getElementById('deleteTxBtn').addEventListener('click', async (e) => {
         const row = Number(document.getElementById('eTxRow').value);
-        if (!row || !confirm('ยืนยันลบรายการนี้ถาวร?')) return;
-        const r = await sendDashboardAction('tx_delete', { row_number: row });
-        if (r.status === 'ok') {
-          closeModal('editTxModal'); showToast('ลบรายการแล้ว');
-          if (!r.demo) fetchLiveData(true); else renderAll();
-        } else showToast('ลบไม่สำเร็จ: ' + (r.error || r.status));
+        if (!row) return;
+        const ok = await showConfirmModal({
+          title: 'ลบรายการนี้ถาวร?',
+          message: 'รายการรายรับ-รายจ่ายนี้จะถูกลบออกจาก Google Sheets',
+          confirmLabel: 'ลบรายการ',
+          danger: true,
+        });
+        if (!ok) return;
+        await withSubmitLock(e.currentTarget, async () => {
+          const r = await sendDashboardAction('tx_delete', { row_number: row });
+          if (r.status === 'ok') {
+            closeModal('editTxModal');
+            showToast(r.queued ? `เก็บคำสั่งลบเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'ลบรายการแล้ว', { type: r.queued ? 'warn' : 'info' });
+            if (!r.demo && !r.queued) fetchLiveData(true); else renderAll();
+          } else showToast('ลบไม่สำเร็จ: ' + (r.error || r.status), { type: 'error' });
+        }, 'กำลังลบ...');
       });
 
       // Budget modal
@@ -3034,30 +5065,27 @@ const ALL_CATEGORIES = [
       document.getElementById('closeBudgetBtn').addEventListener('click', () => closeModal('budgetModal'));
       document.getElementById('budgetForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const r = await sendDashboardAction('budget_upsert', {
-          category: document.getElementById('bCategory').value,
-          monthly_limit: Number(document.getElementById('bLimit').value),
+        const form = e.currentTarget;
+        await withSubmitLock(form, async () => {
+          const r = await sendDashboardAction('budget_upsert', {
+            category: document.getElementById('bCategory').value,
+            monthly_limit: Number(document.getElementById('bLimit').value),
+          });
+          if (r.status === 'ok') {
+            closeModal('budgetModal');
+            showToast(r.queued ? `เก็บเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'บันทึกงบประมาณแล้ว ✅', { type: r.queued ? 'warn' : 'success' });
+            if (!r.demo && !r.queued) fetchLiveData(true); else renderAll();
+          } else showToast('บันทึกไม่สำเร็จ: ' + (r.error || r.status), { type: 'error' });
         });
-        if (r.status === 'ok') {
-          closeModal('budgetModal');
-          showToast(r.queued ? `เก็บเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'บันทึกงบประมาณแล้ว ✅');
-          if (!r.demo && !r.queued) fetchLiveData(true); else renderAll();
-        } else showToast('บันทึกไม่สำเร็จ: ' + (r.error || r.status));
       });
 
       // Recurring Bill modal
-      const rCatSel = document.getElementById('rCategory');
-      if (rCatSel) {
-        rCatSel.innerHTML = ALL_CATEGORIES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      }
-      const openRecBtn = document.getElementById('openRecurringModalBtn');
-      if (openRecBtn) openRecBtn.addEventListener('click', () => openModal('recurringModal'));
-      const closeRecBtn = document.getElementById('closeRecurringBtn');
-      if (closeRecBtn) closeRecBtn.addEventListener('click', () => closeModal('recurringModal'));
-      const recForm = document.getElementById('recurringForm');
-      if (recForm) {
-        recForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
+      document.getElementById('openRecurringModalBtn').addEventListener('click', () => openModal('recurringModal'));
+      document.getElementById('closeRecurringBtn').addEventListener('click', () => closeModal('recurringModal'));
+      document.getElementById('recurringForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const recForm = e.currentTarget;
+        await withSubmitLock(recForm, async () => {
           const r = await sendDashboardAction('recurring_upsert', {
             name: document.getElementById('rName').value.trim(),
             amount: Number(document.getElementById('rAmount').value),
@@ -3068,44 +5096,71 @@ const ALL_CATEGORIES = [
           if (r.status === 'ok') {
             closeModal('recurringModal');
             recForm.reset();
-            showToast(r.queued ? `เก็บเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'บันทึกบิลประจำแล้ว ✅');
+            showToast(r.queued ? `เก็บเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : 'บันทึกบิลประจำแล้ว ✅', { type: r.queued ? 'warn' : 'success' });
             if (!r.demo && !r.queued) fetchLiveData(true); else renderAll();
-          } else showToast('บันทึกไม่สำเร็จ: ' + (r.error || r.status));
+          } else showToast('บันทึกไม่สำเร็จ: ' + (r.error || r.status), { type: 'error' });
         });
-      }
+      });
 
-      // Offline Queue sync & Online auto-flush
-      const oqBtn = document.getElementById('offlineQueueBtn');
-      if (oqBtn) oqBtn.addEventListener('click', () => flushOfflineQueue(false));
+      // Offline Queue Inspector Modal
+      document.getElementById('offlineQueueBtn').addEventListener('click', () => {
+        renderOfflineQueueModal();
+        openModal('offlineQueueModal');
+      });
+      document.getElementById('closeOfflineQueueBtn').addEventListener('click', () => closeModal('offlineQueueModal'));
+      document.getElementById('offlineQueueSyncAllBtn').addEventListener('click', async () => {
+        closeModal('offlineQueueModal');
+        await flushOfflineQueue(false);
+      });
+      document.getElementById('offlineQueueClearAllBtn').addEventListener('click', async () => {
+        if (!window.FlowerOfflineQueue || !window.FlowerOfflineQueue.getCount()) return;
+        const ok = await showConfirmModal({
+          title: 'ล้างคิวออฟไลน์ทั้งหมด?',
+          message: 'รายการที่รอซิงก์ทั้งหมดในเครื่องนี้จะถูกลบออกและไม่ส่งขึ้นเซิร์ฟเวอร์',
+          confirmLabel: 'ล้างทั้งหมด',
+          danger: true,
+        });
+        if (!ok) return;
+        window.FlowerOfflineQueue.clear();
+        updateOfflineQueueUI();
+        renderOfflineQueueModal();
+        showToast('ล้างคิวออฟไลน์เรียบร้อย', { type: 'info' });
+      });
       window.addEventListener('online', () => flushOfflineQueue(false));
 
-      // Manual Drive Backup button inside Settings
-      const bkBtn = document.getElementById('backupDriveBtn');
-      if (bkBtn) {
-        bkBtn.addEventListener('click', async () => {
-          bkBtn.disabled = true;
-          bkBtn.textContent = 'กำลังสำรอง...';
-          const r = await sendDashboardAction('backup_now', {});
-          bkBtn.disabled = false;
-          bkBtn.textContent = 'สำรองข้อมูลตอนนี้';
-          if (r.status === 'ok') {
-            showToast(`สำรองข้อมูลลง Drive แล้ว (${r.file_name || 'JSON'}) ✅`);
-            if (!r.demo) fetchLiveData(true);
-          } else showToast('สำรองข้อมูลไม่สำเร็จ: ' + (r.error || r.status));
-        });
-      }
+      // Manual Drive Backup button
+      document.getElementById('backupDriveBtn').addEventListener('click', async () => {
+        const bkBtn = document.getElementById('backupDriveBtn');
+        bkBtn.disabled = true;
+        bkBtn.textContent = 'กำลังสำรอง...';
+        const r = await sendDashboardAction('backup_now', {});
+        bkBtn.disabled = false;
+        bkBtn.textContent = 'สำรองข้อมูลตอนนี้';
+        if (r.status === 'ok') {
+          showToast(`สำรองข้อมูลลง Drive แล้ว (${r.file_name || 'JSON'}) ✅`, { type: 'success' });
+          if (!r.demo) fetchLiveData(true);
+        } else showToast('สำรองข้อมูลไม่สำเร็จ: ' + (r.error || r.status), { type: 'error' });
+      });
 
-      // Auto-Bot controls
+      // Auto-Bot controls (using Glassmorphic Confirm Modal!)
       document.getElementById('botAutoRefreshToggle').addEventListener('change', setupBotTimers);
       document.querySelectorAll('[data-bot-cmd]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const action = btn.getAttribute('data-bot-cmd');
-          if (!confirm(`ยืนยันส่งคำสั่ง "${action}" ไปยัง XAU Auto-Bot?`)) return;
-          const r = await sendDashboardAction('bot_command', { action, confirm: true });
-          if (r.status === 'ok') {
-            showToast(`ส่งคำสั่ง ${action} แล้ว (บอทจะรับในรอบถัดไป)`);
-            if (!r.demo) fetchLiveData(true); else renderAll();
-          } else showToast(r.message || r.error || r.status);
+          const ok = await showConfirmModal({
+            title: `ยืนยันส่งคำสั่ง "${action}"?`,
+            message: `ส่งคำสั่งควบคุมระยะไกล "${action}" ไปยัง Multi-Pair Auto-Bot (จะมีผลในรอบถัดไป)`,
+            confirmLabel: `ส่งคำสั่ง ${action}`,
+            danger: action === 'CLOSE_ALL',
+          });
+          if (!ok) return;
+          await withSubmitLock(btn, async () => {
+            const r = await sendDashboardAction('bot_command', { action, confirm: true });
+            if (r.status === 'ok') {
+              showToast(`ส่งคำสั่ง ${action} แล้ว (บอทจะรับในรอบถัดไป)`, { type: 'success' });
+              if (!r.demo) fetchLiveData(true); else renderAll();
+            } else showToast(r.message || r.error || r.status, { type: 'error' });
+          }, 'กำลังส่ง...');
         });
       });
 
@@ -3145,16 +5200,16 @@ const ALL_CATEGORIES = [
         hideErrorBanner();
         closeModal('settingsModal');
         renderAll();
-        showToast('สลับเป็นโหมดตัวอย่างแล้ว (รีโหลดก็จะยังอยู่โหมดนี้)');
+        showToast('สลับเป็นโหมดตัวอย่างแล้ว (รีโหลดก็จะยังอยู่โหมดนี้)', { type: 'info' });
       });
       document.getElementById('saveConnectBtn').addEventListener('click', () => {
         const url = document.getElementById('inputApiUrl').value.trim();
         const sec = document.getElementById('inputSecret').value.trim();
         if (!isValidAppsScriptUrl(url)) {
-          showToast('URL ไม่ถูกต้อง ต้องเป็น https://script.google.com/.../exec');
+          showToast('URL ไม่ถูกต้อง ต้องเป็น https://script.google.com/.../exec', { type: 'warn' });
           return;
         }
-        if (!sec) { showToast('กรุณากรอกรหัสลับ'); return; }
+        if (!sec) { showToast('กรุณากรอกรหัสลับ', { type: 'warn' }); return; }
         state.apiUrl = url;
         state.secret = sec;
         safeSetStorage('flower_api_url', url);
@@ -3163,8 +5218,14 @@ const ALL_CATEGORIES = [
         closeModal('settingsModal');
         fetchLiveData();
       });
-      document.getElementById('logoutClearBtn').addEventListener('click', () => {
-        if (!confirm('ลบ URL, รหัสลับ และแคชข้อมูลทั้งหมดออกจากเบราว์เซอร์เครื่องนี้?')) return;
+      document.getElementById('logoutClearBtn').addEventListener('click', async () => {
+        const ok = await showConfirmModal({
+          title: 'ออกจากระบบและล้างข้อมูล?',
+          message: 'ลบ URL, รหัสลับ, แคช และคิวออฟไลน์ทั้งหมดออกจากเบราว์เซอร์เครื่องนี้',
+          confirmLabel: 'ล้างข้อมูลทั้งหมด',
+          danger: true,
+        });
+        if (!ok) return;
         ['flower_api_url', 'flower_secret', 'flower_last_live_snapshot', 'flower_force_demo'].forEach(safeRemoveStorage);
         if (window.FlowerOfflineQueue) window.FlowerOfflineQueue.clear();
         updateOfflineQueueUI();
@@ -3172,21 +5233,80 @@ const ALL_CATEGORIES = [
         hideErrorBanner();
         closeModal('settingsModal');
         renderAll();
-        showToast('ล้างข้อมูลและออกจากระบบเรียบร้อยแล้ว');
+        showToast('ล้างข้อมูลและออกจากระบบเรียบร้อยแล้ว', { type: 'success' });
       });
 
-      // Backdrop & ESC close for all modals
-      ['quickModal', 'editTxModal', 'budgetModal', 'recurringModal', 'settingsModal'].forEach((id) => {
+      // Backdrop click close for all modals
+      ['quickModal', 'editTxModal', 'editTaskModal', 'budgetModal', 'recurringModal', 'settingsModal', 'confirmModal', 'offlineQueueModal', 'cmdPaletteModal'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('click', (e) => { if (e.target.id === id) closeModal(id); });
       });
+
+      // Global Keyboard Shortcuts & Command Palette
       document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const modal = document.getElementById('cmdPaletteModal');
+          if (modal && !modal.classList.contains('hidden')) closeModal('cmdPaletteModal');
+          else openCommandPalette();
+          return;
+        }
         if (e.key === 'Escape') {
-          ['quickModal', 'editTxModal', 'budgetModal', 'recurringModal', 'settingsModal'].forEach(closeModal);
+          if (closeTopOverlay()) e.preventDefault();
+          return;
+        }
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+        if (isTyping || e.metaKey || e.ctrlKey || e.altKey || state.modalStack.length > 0) return;
+
+        if (e.key === '/') {
+          e.preventDefault();
+          openCommandPalette();
+        } else if (e.key === '1') {
+          switchTab('overview');
+        } else if (e.key === '2') {
+          switchTab('health');
+        } else if (e.key === '3') {
+          switchTab('finance');
+        } else if (e.key === '4') {
+          switchTab('autobot');
+        } else if (e.key.toLowerCase() === 'n') {
+          e.preventDefault();
+          openQuickModal('tx');
+        } else if (e.key.toLowerCase() === 'p') {
+          e.preventDefault();
+          applyStealthMode(!state.stealthMode, true);
+        } else if (e.key.toLowerCase() === 'r') {
+          e.preventDefault();
+          document.getElementById('refreshBtn').click();
         }
       });
 
-      // Register SW with update prompt
+      // Refresh charts, sparklines & readiness gauge smoothly on Theme Change
+      window.addEventListener('flower:themechange', () => {
+        renderActiveTabCharts();
+        if (state.activeTab === 'overview' && state.renderCtx) {
+          renderOverviewSparklines(state.renderCtx.logs, state.renderCtx.allTxs, state.data && state.data.botStatus);
+        } else if (state.activeTab === 'health' && state.renderCtx) {
+          state.dirtyTabs.health = true;
+          renderTabIfDirty('health', state.renderCtx);
+        }
+      });
+
+      // Responsive chart layout update (moves financeCatChart legend to bottom on narrow screens)
+      window.addEventListener('resize', debounce(() => {
+        if (state.activeTab === 'finance') renderActiveTabCharts();
+      }, 220), { passive: true });
+
+      // Popstate / Hash navigation: close top modal before switching tab
+      window.addEventListener('popstate', () => {
+        if (closeTopOverlay()) return;
+        const hashTab = String(window.location.hash || '').replace(/^#/, '').toLowerCase();
+        if (['overview', 'health', 'finance', 'autobot'].includes(hashTab) && hashTab !== state.activeTab) {
+          switchTab(hashTab, { skipHistory: true, silentHaptic: true });
+        }
+      });
+
       registerServiceWorkerWithUpdatePrompt();
       setupBotTimers();
       updateOfflineQueueUI();
@@ -3200,11 +5320,13 @@ const ALL_CATEGORIES = [
             if (parsed && parsed.status === 'ok') {
               state.mode = 'cached';
               state.data = parsed;
+              replayOfflineQueueLocally();
             }
           } catch (e) {}
         }
       }
 
+      handleInitialRouteAndShortcuts();
       renderAll();
       if (state.apiUrl && state.secret && !forceDemo) {
         flushOfflineQueue(true);

@@ -8,12 +8,18 @@
   const STORAGE_KEY = 'flower_offline_write_queue_v1';
   const QUEUEABLE_ACTIONS = new Set([
     'tx_add',
+    'tx_update',
+    'tx_delete',
     'task_add',
+    'task_update',
     'task_toggle',
+    'task_delete',
     'event_add',
+    'event_delete',
     'budget_upsert',
     'recurring_upsert',
     'recurring_toggle',
+    'recurring_pay',
     'recurring_delete',
   ]);
 
@@ -53,6 +59,16 @@
 
   function getCount() {
     return loadQueue().length;
+  }
+
+  function removeById(id) {
+    if (!id) return false;
+    const q = loadQueue();
+    const target = String(id);
+    const next = q.filter((item) => String(item && item.id) !== target);
+    if (next.length === q.length) return false;
+    saveQueue(next);
+    return true;
   }
 
   function clear() {
@@ -104,6 +120,7 @@
     isQueueable,
     enqueue,
     loadQueue,
+    removeById,
     getCount,
     clear,
     flush,

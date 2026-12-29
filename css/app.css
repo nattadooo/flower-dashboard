@@ -1,8 +1,38 @@
 /* ==========================================================================
-   Flower Personal Dashboard — Futuristic Command Center Theme System
+   Flower Personal Dashboard — Obsidian Luxury Command Center Theme System
+   Wave 2: Obsidian + Champagne Gold Flagship + 100% Theme Unification
    ========================================================================== */
 
 :root,
+html[data-theme="obsidian"] {
+  color-scheme: dark;
+  --bg-void: #070A12;
+  --bg-deep: #0B1120;
+  --accent-1: #e5c07b;       /* Champagne Gold */
+  --accent-2: #d4a373;       /* Warm Bronze / Platinum */
+  --accent-3: #34d399;       /* Bio Emerald */
+  --accent-rgb: 229, 192, 123;
+  --accent-2-rgb: 212, 163, 115;
+  --accent-3-rgb: 52, 211, 153;
+  --btn-ink: #070A12;
+  --orb-1: rgba(229, 192, 123, 0.14);
+  --orb-2: rgba(212, 163, 115, 0.11);
+  --orb-3: rgba(52, 211, 153, 0.09);
+  --grid-color: rgba(229, 192, 123, 0.08);
+  --glass-bg: rgba(15, 20, 34, 0.80);
+  --glass-bg-hover: rgba(20, 27, 45, 0.88);
+  --glass-border: rgba(229, 192, 123, 0.18);
+  --glass-border-hover: rgba(229, 192, 123, 0.44);
+  --header-bg: rgba(7, 10, 18, 0.86);
+  --tooltip-bg: rgba(11, 17, 32, 0.94);
+  --tab-grad: linear-gradient(135deg, #f3d5a5 0%, #e5c07b 52%, #c89b59 100%);
+  --tab-glow: rgba(229, 192, 123, 0.36);
+  --fab-grad: linear-gradient(135deg, #f3d5a5 0%, #e5c07b 55%, #c89b59 100%);
+  --cursor-core: #f3d5a5;
+  --cursor-ring: rgba(229, 192, 123, 0.88);
+  --cursor-glow: rgba(229, 192, 123, 0.30);
+}
+
 html[data-theme="aurora"] {
   color-scheme: dark;
   --bg-void: #040814;
@@ -13,17 +43,19 @@ html[data-theme="aurora"] {
   --accent-rgb: 56, 189, 248;
   --accent-2-rgb: 129, 140, 248;
   --accent-3-rgb: 45, 212, 191;
+  --btn-ink: #ffffff;
   --orb-1: rgba(14, 165, 233, 0.22);
   --orb-2: rgba(99, 102, 241, 0.20);
   --orb-3: rgba(20, 184, 166, 0.16);
   --grid-color: rgba(56, 189, 248, 0.11);
-  --glass-bg: rgba(11, 18, 36, 0.68);
-  --glass-bg-hover: rgba(14, 23, 46, 0.78);
+  --glass-bg: rgba(11, 18, 36, 0.72);
+  --glass-bg-hover: rgba(14, 23, 46, 0.82);
   --glass-border: rgba(148, 163, 184, 0.16);
   --glass-border-hover: rgba(56, 189, 248, 0.45);
-  --header-bg: rgba(5, 10, 24, 0.76);
+  --header-bg: rgba(5, 10, 24, 0.80);
+  --tooltip-bg: rgba(9, 15, 32, 0.94);
   --tab-grad: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
-  --tab-glow: rgba(56, 189, 248, 0.55);
+  --tab-glow: rgba(56, 189, 248, 0.48);
   --fab-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 55%, #2dd4bf 100%);
   --cursor-core: #7dd3fc;
   --cursor-ring: rgba(56, 189, 248, 0.85);
@@ -39,17 +71,19 @@ html[data-theme="quantum"] {
   --accent-rgb: 251, 191, 36;
   --accent-2-rgb: 249, 115, 22;
   --accent-3-rgb: 56, 189, 248;
-  --orb-1: rgba(245, 158, 11, 0.22);
-  --orb-2: rgba(234, 88, 12, 0.16);
-  --orb-3: rgba(56, 189, 248, 0.14);
-  --grid-color: rgba(251, 191, 36, 0.11);
-  --glass-bg: rgba(18, 14, 24, 0.72);
-  --glass-bg-hover: rgba(26, 20, 34, 0.82);
-  --glass-border: rgba(251, 191, 36, 0.16);
+  --btn-ink: #07060b;
+  --orb-1: rgba(245, 158, 11, 0.20);
+  --orb-2: rgba(234, 88, 12, 0.15);
+  --orb-3: rgba(56, 189, 248, 0.13);
+  --grid-color: rgba(251, 191, 36, 0.10);
+  --glass-bg: rgba(18, 14, 24, 0.76);
+  --glass-bg-hover: rgba(26, 20, 34, 0.85);
+  --glass-border: rgba(251, 191, 36, 0.18);
   --glass-border-hover: rgba(251, 191, 36, 0.50);
-  --header-bg: rgba(9, 7, 14, 0.80);
-  --tab-grad: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-  --tab-glow: rgba(245, 158, 11, 0.52);
+  --header-bg: rgba(9, 7, 14, 0.84);
+  --tooltip-bg: rgba(15, 11, 22, 0.94);
+  --tab-grad: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%);
+  --tab-glow: rgba(245, 158, 11, 0.46);
   --fab-grad: linear-gradient(135deg, #fbbf24 0%, #f97316 60%, #fb7185 100%);
   --cursor-core: #fde68a;
   --cursor-ring: rgba(251, 191, 36, 0.90);
@@ -65,17 +99,19 @@ html[data-theme="emerald"] {
   --accent-rgb: 52, 211, 153;
   --accent-2-rgb: 6, 182, 212;
   --accent-3-rgb: 163, 230, 53;
-  --orb-1: rgba(16, 185, 129, 0.22);
-  --orb-2: rgba(6, 182, 212, 0.18);
-  --orb-3: rgba(132, 204, 22, 0.12);
-  --grid-color: rgba(52, 211, 153, 0.11);
-  --glass-bg: rgba(7, 22, 19, 0.70);
-  --glass-bg-hover: rgba(10, 30, 26, 0.80);
-  --glass-border: rgba(52, 211, 153, 0.16);
-  --glass-border-hover: rgba(52, 211, 153, 0.50);
-  --header-bg: rgba(4, 15, 13, 0.80);
-  --tab-grad: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
-  --tab-glow: rgba(16, 185, 129, 0.52);
+  --btn-ink: #031511;
+  --orb-1: rgba(16, 185, 129, 0.20);
+  --orb-2: rgba(6, 182, 212, 0.16);
+  --orb-3: rgba(132, 204, 22, 0.11);
+  --grid-color: rgba(52, 211, 153, 0.10);
+  --glass-bg: rgba(7, 22, 19, 0.76);
+  --glass-bg-hover: rgba(10, 30, 26, 0.85);
+  --glass-border: rgba(52, 211, 153, 0.18);
+  --glass-border-hover: rgba(52, 211, 153, 0.48);
+  --header-bg: rgba(4, 15, 13, 0.84);
+  --tooltip-bg: rgba(5, 18, 15, 0.94);
+  --tab-grad: linear-gradient(135deg, #34d399 0%, #0891b2 100%);
+  --tab-glow: rgba(16, 185, 129, 0.46);
   --fab-grad: linear-gradient(135deg, #34d399 0%, #06b6d4 100%);
   --cursor-core: #a7f3d0;
   --cursor-ring: rgba(52, 211, 153, 0.90);
@@ -91,17 +127,19 @@ html[data-theme="nebula"] {
   --accent-rgb: 244, 114, 182;
   --accent-2-rgb: 168, 85, 247;
   --accent-3-rgb: 56, 189, 248;
-  --orb-1: rgba(236, 72, 153, 0.22);
-  --orb-2: rgba(147, 51, 234, 0.22);
-  --orb-3: rgba(56, 189, 248, 0.15);
-  --grid-color: rgba(232, 121, 249, 0.11);
-  --glass-bg: rgba(19, 10, 34, 0.70);
-  --glass-bg-hover: rgba(27, 14, 48, 0.80);
-  --glass-border: rgba(217, 70, 239, 0.18);
-  --glass-border-hover: rgba(244, 114, 182, 0.52);
-  --header-bg: rgba(11, 6, 22, 0.80);
+  --btn-ink: #ffffff;
+  --orb-1: rgba(236, 72, 153, 0.20);
+  --orb-2: rgba(147, 51, 234, 0.20);
+  --orb-3: rgba(56, 189, 248, 0.14);
+  --grid-color: rgba(232, 121, 249, 0.10);
+  --glass-bg: rgba(19, 10, 34, 0.76);
+  --glass-bg-hover: rgba(27, 14, 48, 0.85);
+  --glass-border: rgba(217, 70, 239, 0.20);
+  --glass-border-hover: rgba(244, 114, 182, 0.50);
+  --header-bg: rgba(11, 6, 22, 0.84);
+  --tooltip-bg: rgba(15, 8, 28, 0.94);
   --tab-grad: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
-  --tab-glow: rgba(236, 72, 153, 0.52);
+  --tab-glow: rgba(236, 72, 153, 0.48);
   --fab-grad: linear-gradient(135deg, #f472b6 0%, #9333ea 55%, #38bdf8 100%);
   --cursor-core: #fbcfe8;
   --cursor-ring: rgba(244, 114, 182, 0.90);
@@ -112,49 +150,140 @@ html, body {
   font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
   background-color: var(--bg-void);
   color: #e2e8f0;
+  line-height: 1.55;
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.45s ease;
+  transition: background-color 0.4s ease;
 }
 
-button, a, select, input, label {
+::selection {
+  background: rgba(var(--accent-rgb), 0.28);
+  color: #ffffff;
+}
+
+button, a, select, input, label, textarea {
   touch-action: manipulation;
 }
 
-/* Crisp tabular numbers & futuristic display numerals */
-#kpiSleep, #kpiHrBb, #kpiExpense, #kpiNet,
-#hReadinessScore, #hSleep, #hHrv, #hRhr, #hBb,
-#fBankBalance, #fIncome, #fExpense, #fNet,
+/* Accessible Focus Rings (Theme-Aware Champagne Gold) */
+*:focus-visible {
+  outline: 2px solid var(--accent-1);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Typography & Micro-Hierarchy (.num-display + Thai legibility)
+   ========================================================================== */
+.num-display,
+h1,
+#kpiSleep, #kpiHrBb, #kpiExpense, #kpiNet, #ovBbVal, #ovBotBalance, #ovBotDaily,
+#hReadinessScore, #hSleep, #hHrv, #hRhr, #hBb, #hSteps,
+#fBankBalance, #fIncome, #fExpense, #fNet, #fTopCat,
 #botBalance, #botDailyPnl, #botPrice, #botScore,
+#eqKpiStrip, #botSymbolCards .price-num {
+  font-family: 'Space Grotesk', 'Inter', 'Noto Sans Thai', sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
 table td {
   font-variant-numeric: tabular-nums;
 }
 
-h1, #kpiSleep, #kpiHrBb, #kpiExpense, #kpiNet,
-#hReadinessScore, #fBankBalance, #botBalance, #botDailyPnl, #botPrice, #botScore {
-  font-family: 'Space Grotesk', 'Inter', 'Noto Sans Thai', sans-serif;
-  letter-spacing: -0.02em;
+.thai-micro {
+  font-size: 0.72rem;
+  line-height: 1.5;
 }
 
-/* Custom Neon Scrollbar */
+/* ==========================================================================
+   100% Theme Cohesion Utility Classes
+   ========================================================================== */
+.btn-theme-primary {
+  background: var(--tab-grad) !important;
+  color: var(--btn-ink, #070A12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: 0 6px 20px -6px var(--tab-glow);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, box-shadow 0.22s ease;
+}
+
+.btn-theme-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 26px -6px var(--tab-glow), 0 0 18px -4px rgba(var(--accent-rgb), 0.42);
+}
+
+.btn-theme-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-theme-soft {
+  background: rgba(var(--accent-rgb), 0.13);
+  color: var(--accent-1);
+  border: 1px solid rgba(var(--accent-rgb), 0.32);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-theme-soft:hover:not(:disabled) {
+  background: rgba(var(--accent-rgb), 0.22);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  color: #ffffff;
+}
+
+.pill-theme-active {
+  background: rgba(var(--accent-rgb), 0.20) !important;
+  color: var(--accent-1) !important;
+  border: 1px solid rgba(var(--accent-rgb), 0.36);
+}
+
+.accent-text {
+  color: var(--accent-1) !important;
+}
+
+.accent-text-2 {
+  color: var(--accent-2) !important;
+}
+
+.accent-border {
+  border-color: rgba(var(--accent-rgb), 0.34) !important;
+}
+
+.accent-icon-badge {
+  background: rgba(var(--accent-rgb), 0.15);
+  color: var(--accent-1);
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
+}
+
+.accent-chip {
+  border: 1px solid rgba(var(--accent-rgb), 0.22);
+  background: rgba(15, 20, 34, 0.72);
+  color: #cbd5e1;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.accent-chip:hover {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: rgba(var(--accent-rgb), 0.14);
+  color: #ffffff;
+}
+
+/* Custom Theme-Aware Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: var(--bg-void);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(var(--accent-rgb), 0.25);
+  background: rgba(var(--accent-rgb), 0.24);
   border-radius: 999px;
   border: 2px solid var(--bg-void);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(var(--accent-rgb), 0.55);
+  background: rgba(var(--accent-rgb), 0.52);
 }
 
 /* ==========================================================================
-   Living Futuristic Background Layers (Aurora + Interactive Grid + Canvas)
+   Living Obsidian Ambient Background Layers
    ========================================================================== */
 #fx-bg-layer {
   position: fixed;
@@ -164,8 +293,8 @@ h1, #kpiSleep, #kpiHrBb, #kpiExpense, #kpiNet,
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(var(--accent-rgb), 0.14), transparent 70%),
-    radial-gradient(ellipse 60% 45% at 90% 100%, rgba(var(--accent-2-rgb), 0.12), transparent 65%),
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(var(--accent-rgb), 0.12), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 90% 100%, rgba(var(--accent-2-rgb), 0.10), transparent 65%),
     var(--bg-void);
   transition: background 0.5s ease;
 }
@@ -174,7 +303,7 @@ h1, #kpiSleep, #kpiHrBb, #kpiExpense, #kpiNet,
   position: absolute;
   border-radius: 9999px;
   filter: blur(88px);
-  opacity: 0.9;
+  opacity: 0.85;
   will-change: transform;
 }
 
@@ -213,21 +342,20 @@ h1, #kpiSleep, #kpiHrBb, #kpiExpense, #kpiNet,
 
 @keyframes fx-float-1 {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
-  50%  { transform: translate3d(5vw, 4vh, 0) scale(1.08); }
-  100% { transform: translate3d(2vw, 9vh, 0) scale(0.95); }
+  50%  { transform: translate3d(5vw, 4vh, 0) scale(1.06); }
+  100% { transform: translate3d(2vw, 8vh, 0) scale(0.96); }
 }
 @keyframes fx-float-2 {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
-  50%  { transform: translate3d(-6vw, -5vh, 0) scale(1.1); }
+  50%  { transform: translate3d(-6vw, -5vh, 0) scale(1.08); }
   100% { transform: translate3d(-3vw, 6vh, 0) scale(0.96); }
 }
 @keyframes fx-float-3 {
   0%   { transform: translate3d(0, 0, 0) scale(0.96); }
-  50%  { transform: translate3d(4vw, -6vh, 0) scale(1.08); }
+  50%  { transform: translate3d(4vw, -6vh, 0) scale(1.06); }
   100% { transform: translate3d(-4vw, -2vh, 0) scale(1); }
 }
 
-/* Interactive Cyber Grid illuminated around pointer */
 .fx-grid {
   position: absolute;
   inset: 0;
@@ -235,24 +363,23 @@ h1, #kpiSleep, #kpiHrBb, #kpiExpense, #kpiNet,
     linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
   background-size: 44px 44px;
-  mask-image: radial-gradient(460px circle at var(--gx, 50%) var(--gy, 25%), rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0.06) 100%);
-  -webkit-mask-image: radial-gradient(460px circle at var(--gx, 50%) var(--gy, 25%), rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0.06) 100%);
+  mask-image: radial-gradient(460px circle at var(--gx, 50%) var(--gy, 25%), rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.22) 55%, rgba(0, 0, 0, 0.05) 100%);
+  -webkit-mask-image: radial-gradient(460px circle at var(--gx, 50%) var(--gy, 25%), rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.22) 55%, rgba(0, 0, 0, 0.05) 100%);
 }
 
-/* Subtle horizontal HUD scanline shimmer */
 .fx-scanline {
   position: absolute;
   left: 0;
   right: 0;
-  height: 160px;
-  top: -160px;
-  background: linear-gradient(180deg, transparent 0%, rgba(var(--accent-rgb), 0.055) 50%, transparent 100%);
-  animation: fx-scan-sweep 11s linear infinite;
+  height: 150px;
+  top: -150px;
+  background: linear-gradient(180deg, transparent 0%, rgba(var(--accent-rgb), 0.045) 50%, transparent 100%);
+  animation: fx-scan-sweep 12s linear infinite;
 }
 
 @keyframes fx-scan-sweep {
   0%   { transform: translateY(0); }
-  100% { transform: translateY(calc(100vh + 320px)); }
+  100% { transform: translateY(calc(100vh + 300px)); }
 }
 
 #fx-particles {
@@ -262,14 +389,12 @@ h1, #kpiSleep, #kpiHrBb, #kpiExpense, #kpiNet,
   height: 100%;
 }
 
-/* Ensure main content sits cleanly above fixed background layer
-   NOTE: Never override position on sticky <header>, fixed mobile <nav>, or fixed #fabQuickBtn! */
 main {
   position: relative;
   z-index: 10;
 }
 
-/* Futuristic styling for Mobile Sticky Bottom Navigation Bar (keeps Tailwind fixed bottom-0 z-30) */
+/* Mobile Sticky Bottom Navigation Bar */
 nav[aria-label="เมนูหลักมือถือ"] {
   background: var(--header-bg) !important;
   border-top: 1px solid rgba(var(--accent-rgb), 0.22) !important;
@@ -282,14 +407,14 @@ nav[aria-label="เมนูหลักมือถือ"] {
 }
 
 /* ==========================================================================
-   Futuristic Glass Header & Brand Logo Aura
+   Obsidian Glass Header & Brand Logo Aura
    ========================================================================== */
 .cyber-header {
   background: var(--header-bg) !important;
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   border-bottom: 1px solid rgba(var(--accent-rgb), 0.16) !important;
-  box-shadow: 0 12px 36px -18px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 12px 36px -18px rgba(0, 0, 0, 0.88);
   z-index: 30;
 }
 
@@ -303,11 +428,11 @@ nav[aria-label="เมนูหลักมือถือ"] {
   background: linear-gradient(90deg,
     transparent 0%,
     rgba(var(--accent-rgb), 0.12) 15%,
-    rgba(var(--accent-rgb), 0.78) 50%,
-    rgba(var(--accent-2-rgb), 0.45) 75%,
+    rgba(var(--accent-rgb), 0.72) 50%,
+    rgba(var(--accent-2-rgb), 0.42) 75%,
     transparent 100%);
   background-size: 200% 100%;
-  animation: fx-energy-beam 6s linear infinite;
+  animation: fx-energy-beam 7s linear infinite;
   pointer-events: none;
 }
 
@@ -330,7 +455,7 @@ nav[aria-label="เมนูหลักมือถือ"] {
   background: conic-gradient(from 0deg, var(--accent-1), var(--accent-2), var(--accent-3), var(--accent-1));
   opacity: 0.55;
   filter: blur(4px);
-  animation: fx-spin-slow 8s linear infinite;
+  animation: fx-spin-slow 9s linear infinite;
   z-index: -1;
   transition: opacity 0.3s ease, filter 0.3s ease;
 }
@@ -344,11 +469,35 @@ nav[aria-label="เมนูหลักมือถือ"] {
   to { transform: rotate(360deg); }
 }
 
-/* Live Status Radar Ping Dot */
+.header-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(var(--accent-rgb), 0.22);
+  background: rgba(15, 20, 34, 0.78);
+  color: #cbd5e1;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.header-icon-btn:hover {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  color: #ffffff;
+  box-shadow: 0 0 16px -5px rgba(var(--accent-rgb), 0.4);
+}
+
+.header-icon-btn.is-active {
+  border-color: rgba(var(--accent-rgb), 0.65);
+  background: rgba(var(--accent-rgb), 0.18);
+  color: var(--accent-1);
+  box-shadow: 0 0 16px -4px rgba(var(--accent-rgb), 0.45);
+}
+
 #statusBadge {
   position: relative;
   border: 1px solid rgba(var(--accent-rgb), 0.25);
-  box-shadow: 0 0 16px -4px rgba(var(--accent-rgb), 0.35);
+  box-shadow: 0 0 14px -4px rgba(var(--accent-rgb), 0.3);
 }
 
 #statusBadge > span {
@@ -362,7 +511,7 @@ nav[aria-label="เมนูหลักมือถือ"] {
   border-radius: 9999px;
   background: inherit;
   opacity: 0.75;
-  animation: fx-radar-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation: fx-radar-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 @keyframes fx-radar-ping {
@@ -370,13 +519,12 @@ nav[aria-label="เมนูหลักมือถือ"] {
   75%, 100% { transform: scale(2.8); opacity: 0; }
 }
 
-/* Sync health dots pulse */
 #syncHealthStrip .bg-emerald-400 {
   box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
 }
 
 /* ==========================================================================
-   Theme Switcher & FX Controls Pill
+   Theme Switcher Dock (5 Luxury Themes)
    ========================================================================== */
 .theme-dock {
   display: inline-flex;
@@ -385,7 +533,7 @@ nav[aria-label="เมนูหลักมือถือ"] {
   padding: 0.28rem 0.45rem;
   border-radius: 0.75rem;
   border: 1px solid rgba(var(--accent-rgb), 0.24);
-  background: rgba(10, 17, 34, 0.78);
+  background: rgba(11, 17, 32, 0.82);
   backdrop-filter: blur(12px);
 }
 
@@ -394,7 +542,7 @@ nav[aria-label="เมนูหลักมือถือ"] {
   width: 1.15rem;
   height: 1.15rem;
   border-radius: 9999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
@@ -405,13 +553,14 @@ nav[aria-label="เมนูหลักมือถือ"] {
 .theme-swatch.is-active {
   border-color: #ffffff;
   transform: scale(1.16);
-  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.4), 0 0 14px var(--accent-1);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.42), 0 0 14px var(--accent-1);
 }
 
-.theme-swatch[data-set-theme="aurora"]  { background: linear-gradient(135deg, #38bdf8, #6366f1); }
-.theme-swatch[data-set-theme="quantum"] { background: linear-gradient(135deg, #fbbf24, #ea580c); }
-.theme-swatch[data-set-theme="emerald"] { background: linear-gradient(135deg, #34d399, #06b6d4); }
-.theme-swatch[data-set-theme="nebula"]  { background: linear-gradient(135deg, #f472b6, #8b5cf6); }
+.theme-swatch[data-set-theme="obsidian"] { background: linear-gradient(135deg, #f3d5a5 0%, #e5c07b 50%, #3b2d18 100%); }
+.theme-swatch[data-set-theme="aurora"]   { background: linear-gradient(135deg, #38bdf8, #6366f1); }
+.theme-swatch[data-set-theme="quantum"]  { background: linear-gradient(135deg, #fbbf24, #ea580c); }
+.theme-swatch[data-set-theme="emerald"]  { background: linear-gradient(135deg, #34d399, #06b6d4); }
+.theme-swatch[data-set-theme="nebula"]   { background: linear-gradient(135deg, #f472b6, #8b5cf6); }
 
 .cursor-toggle-btn {
   display: inline-flex;
@@ -434,11 +583,11 @@ nav[aria-label="เมนูหลักมือถือ"] {
   color: var(--accent-1);
   border-color: rgba(var(--accent-rgb), 0.38);
   background: rgba(var(--accent-rgb), 0.14);
-  box-shadow: 0 0 12px -3px rgba(var(--accent-rgb), 0.55);
+  box-shadow: 0 0 12px -3px rgba(var(--accent-rgb), 0.5);
 }
 
 /* ==========================================================================
-   Next-Gen Glass Cards + Mouse-Tracking Spotlight Border & Sheen
+   Obsidian Glass Cards + Mouse-Tracking Spotlight Border
    ========================================================================== */
 .glass-card {
   position: relative;
@@ -447,16 +596,15 @@ nav[aria-label="เมนูหลักมือถือ"] {
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 14px 36px -16px rgba(2, 6, 23, 0.85);
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 14px 36px -16px rgba(2, 6, 23, 0.88);
   transition:
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.28s ease,
-    box-shadow 0.28s ease,
-    background-color 0.28s ease;
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.26s ease,
+    box-shadow 0.26s ease,
+    background-color 0.26s ease;
 }
 
-/* Inner radial spotlight following cursor inside each card */
 main .glass-card::before {
   content: "";
   position: absolute;
@@ -464,17 +612,16 @@ main .glass-card::before {
   border-radius: inherit;
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(var(--accent-rgb), 0.13),
-    rgba(var(--accent-2-rgb), 0.05) 40%,
+    rgba(var(--accent-rgb), 0.11),
+    rgba(var(--accent-2-rgb), 0.04) 40%,
     transparent 70%
   );
   opacity: 0;
-  transition: opacity 0.32s ease;
+  transition: opacity 0.3s ease;
   pointer-events: none;
   z-index: 0;
 }
 
-/* Glowing border edge spotlight following cursor */
 main .glass-card::after {
   content: "";
   position: absolute;
@@ -483,15 +630,15 @@ main .glass-card::after {
   padding: 1px;
   background: radial-gradient(
     260px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(var(--accent-rgb), 0.82),
-    rgba(var(--accent-2-rgb), 0.35) 45%,
+    rgba(var(--accent-rgb), 0.78),
+    rgba(var(--accent-2-rgb), 0.32) 45%,
     transparent 72%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   opacity: 0;
-  transition: opacity 0.32s ease;
+  transition: opacity 0.3s ease;
   pointer-events: none;
   z-index: 2;
 }
@@ -507,9 +654,9 @@ main .glass-card > * {
     background: var(--glass-bg-hover);
     border-color: var(--glass-border-hover);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 20px 44px -18px rgba(0, 0, 0, 0.9),
-      0 0 28px -12px rgba(var(--accent-rgb), 0.38);
+      inset 0 1px 0 rgba(255, 255, 255, 0.11),
+      0 20px 44px -18px rgba(0, 0, 0, 0.92),
+      0 0 26px -12px rgba(var(--accent-rgb), 0.32);
   }
 
   main .glass-card:hover::before,
@@ -518,7 +665,6 @@ main .glass-card > * {
   }
 }
 
-/* On touch / iPhone devices: disable mouse-only spotlight pseudo-layers & keep GPU light */
 @media (hover: none), (pointer: coarse) {
   main .glass-card::before,
   main .glass-card::after {
@@ -530,7 +676,7 @@ main .glass-card > * {
   }
   .fx-orb {
     filter: blur(60px);
-    opacity: 0.72;
+    opacity: 0.65;
   }
   #cyber-cursor-dot,
   #cyber-cursor-ring,
@@ -539,50 +685,227 @@ main .glass-card > * {
   }
 }
 
-/* Prevent iOS Safari auto-zoom when focusing form inputs */
+/* Prevent iOS Safari auto-zoom on ALL interactive inputs/selects/textareas */
 @media (max-width: 767px) {
-  main input[type="text"],
-  main input[type="number"],
-  main input[type="url"],
-  main input[type="password"],
-  main input[type="search"],
-  [id$="Modal"] input[type="text"],
-  [id$="Modal"] input[type="number"],
-  [id$="Modal"] input[type="url"],
-  [id$="Modal"] input[type="password"],
-  [id$="Modal"] select {
+  input[type="text"],
+  input[type="number"],
+  input[type="url"],
+  input[type="password"],
+  input[type="search"],
+  input[type="email"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  select,
+  textarea {
     font-size: 16px;
   }
 }
 
-/* Subtle breathing highlight on the daily insight banner */
-#insightBanner {
-  border-color: rgba(var(--accent-rgb), 0.34) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 12px 32px -14px rgba(var(--accent-rgb), 0.25);
+/* Executive Greeting Strip & Insight Banner */
+.exec-greeting-strip {
+  border-color: rgba(var(--accent-rgb), 0.26) !important;
+  background: linear-gradient(120deg, rgba(var(--accent-rgb), 0.10) 0%, rgba(15, 20, 34, 0.85) 55%, rgba(var(--accent-3-rgb), 0.06) 100%) !important;
 }
 
-/* Snappy card entrance animation when switching tabs (never hides cards at opacity 0) */
+#insightBanner {
+  border-color: rgba(var(--accent-rgb), 0.30) !important;
+  background: linear-gradient(95deg, rgba(var(--accent-rgb), 0.10) 0%, rgba(15, 20, 34, 0.86) 55%, rgba(var(--accent-2-rgb), 0.08) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 32px -14px rgba(var(--accent-rgb), 0.22);
+}
+
 .fx-card-enter {
-  animation: fx-card-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fx-card-rise 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--stagger, 0ms);
 }
 
 @keyframes fx-card-rise {
-  0%   { opacity: 0.72; transform: translate3d(0, 8px, 0); }
+  0%   { opacity: 0.72; transform: translate3d(0, 7px, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 /* ==========================================================================
-   Futuristic Navigation Tabs, Buttons & Liquid Sheen
+   Premium Data Visualizations (Readiness Gauge, Position Track, Pace, Heatmap)
+   ========================================================================== */
+
+/* Animated Circular SVG Readiness Gauge */
+.readiness-gauge-wrap {
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.readiness-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  filter: drop-shadow(0 0 12px rgba(var(--accent-rgb), 0.28));
+}
+
+.readiness-arc-track {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.16);
+  stroke-width: 8;
+}
+
+.readiness-arc-fill {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease;
+}
+
+.readiness-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* SL -> Entry -> Live -> TP Position Track */
+.pos-track-wrap {
+  position: relative;
+  padding-top: 0.55rem;
+  padding-bottom: 0.35rem;
+}
+
+.pos-track-rail {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(244, 63, 94, 0.26) 0%, rgba(148, 163, 184, 0.20) 40%, rgba(52, 211, 153, 0.28) 100%);
+  overflow: visible;
+}
+
+.pos-track-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  transition: left 0.35s ease, width 0.35s ease;
+}
+
+.pos-tick-entry {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 14px;
+  background: #cbd5e1;
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+.pos-dot-live {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #070A12;
+  transition: left 0.35s ease;
+}
+
+.pos-dot-live::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  background: inherit;
+  opacity: 0.55;
+  animation: fx-radar-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Budget Month-Pace Marker */
+.budget-bar-wrap {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  overflow: visible;
+}
+
+.budget-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.budget-pace-marker {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  border-radius: 999px;
+  background: #fef3c7;
+  box-shadow: 0 0 8px rgba(229, 192, 123, 0.95), 0 0 2px #ffffff;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  z-index: 3;
+}
+
+/* Daily PnL Calendar Heatmap */
+.pnl-heat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 0.375rem;
+}
+
+.pnl-heat-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.25rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  cursor: pointer;
+}
+
+.pnl-heat-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.75);
+}
+
+/* 7-Day Mini Sparklines */
+.pillar-sparkline {
+  width: 100%;
+  height: 28px;
+  display: block;
+}
+
+/* ==========================================================================
+   Privacy / Stealth Mode
+   ========================================================================== */
+.sensitive-val {
+  transition: filter 0.22s ease, opacity 0.22s ease;
+}
+
+body.stealth-mode .sensitive-val {
+  filter: blur(8px);
+  user-select: none;
+}
+
+/* ==========================================================================
+   Navigation Tabs, Buttons & Liquid Sheen
    ========================================================================== */
 .tab-btn {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(var(--accent-rgb), 0.14);
   backdrop-filter: blur(10px);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease, color 0.22s ease;
 }
 
 .tab-btn::after {
@@ -599,7 +922,7 @@ main .glass-card > * {
 
 .tab-btn:hover {
   border-color: rgba(var(--accent-rgb), 0.45);
-  box-shadow: 0 6px 20px -8px rgba(var(--accent-rgb), 0.42);
+  box-shadow: 0 6px 20px -8px rgba(var(--accent-rgb), 0.38);
 }
 
 .tab-btn:hover::after {
@@ -608,12 +931,12 @@ main .glass-card > * {
 
 .tab-btn.tab-btn-active {
   background: var(--tab-grad) !important;
-  color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: var(--btn-ink, #070A12) !important;
+  border-color: rgba(255, 255, 255, 0.26) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 8px 26px -6px var(--tab-glow),
-    0 0 18px -4px rgba(var(--accent-rgb), 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 8px 24px -6px var(--tab-glow),
+    0 0 16px -4px rgba(var(--accent-rgb), 0.45);
 }
 
 .bottom-nav-btn {
@@ -623,75 +946,68 @@ main .glass-card > * {
   transform: scale(0.92);
 }
 .bottom-nav-active {
-  color: var(--accent-1);
+  color: var(--accent-1) !important;
 }
 .bottom-nav-active .nav-pill {
   background: rgba(var(--accent-rgb), 0.18);
-  box-shadow: 0 0 14px -4px rgba(var(--accent-rgb), 0.6);
+  box-shadow: 0 0 14px -4px rgba(var(--accent-rgb), 0.55);
 }
 
-/* Primary Buttons Holographic Glow & Sweep (keep #fabQuickBtn fixed!) */
 #openSettingsBtn,
 #askFlowerBtn {
   position: relative;
   overflow: hidden;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.25s ease;
-}
-
-#fabQuickBtn {
-  overflow: hidden;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.25s ease;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
-}
-
-#openSettingsBtn {
   background: var(--tab-grad) !important;
-  color: #ffffff !important;
+  color: var(--btn-ink, #070A12) !important;
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 6px 20px -6px var(--tab-glow);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, filter 0.22s ease;
 }
 
 #openSettingsBtn:hover,
 #askFlowerBtn:hover {
-  filter: brightness(1.1);
-  box-shadow: 0 10px 28px -6px var(--tab-glow), 0 0 20px -4px rgba(var(--accent-rgb), 0.5);
+  filter: brightness(1.08);
+  box-shadow: 0 10px 26px -6px var(--tab-glow), 0 0 18px -4px rgba(var(--accent-rgb), 0.46);
 }
 
 #refreshBtn {
   border-color: rgba(var(--accent-rgb), 0.24) !important;
-  background: rgba(11, 18, 36, 0.78) !important;
+  background: rgba(15, 20, 34, 0.80) !important;
   backdrop-filter: blur(10px);
 }
 #refreshBtn:hover {
-  border-color: rgba(var(--accent-rgb), 0.65) !important;
-  box-shadow: 0 0 18px -5px rgba(var(--accent-rgb), 0.45);
+  border-color: rgba(var(--accent-rgb), 0.62) !important;
+  box-shadow: 0 0 16px -5px rgba(var(--accent-rgb), 0.42);
 }
 
 #fabQuickBtn {
+  overflow: hidden;
   background: var(--fab-grad) !important;
+  color: var(--btn-ink, #070A12) !important;
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
     0 12px 30px -6px var(--tab-glow),
-    0 0 24px -4px rgba(var(--accent-rgb), 0.55);
-  animation: fx-fab-breathe 3.6s ease-in-out infinite;
+    0 0 22px -4px rgba(var(--accent-rgb), 0.48);
+  animation: fx-fab-breathe 3.8s ease-in-out infinite;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, filter 0.22s ease;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 
 #fabQuickBtn:hover {
   animation: none;
   box-shadow:
-    0 16px 38px -6px var(--tab-glow),
-    0 0 34px 0 rgba(var(--accent-rgb), 0.72);
+    0 16px 36px -6px var(--tab-glow),
+    0 0 32px 0 rgba(var(--accent-rgb), 0.68);
 }
 
 @keyframes fx-fab-breathe {
-  0%, 100% { box-shadow: 0 12px 30px -6px var(--tab-glow), 0 0 18px -4px rgba(var(--accent-rgb), 0.42); }
-  50%      { box-shadow: 0 14px 36px -4px var(--tab-glow), 0 0 30px 0 rgba(var(--accent-rgb), 0.72); }
+  0%, 100% { box-shadow: 0 12px 30px -6px var(--tab-glow), 0 0 16px -4px rgba(var(--accent-rgb), 0.38); }
+  50%      { box-shadow: 0 14px 34px -4px var(--tab-glow), 0 0 28px 0 rgba(var(--accent-rgb), 0.65); }
 }
 
-/* Interactive Table Row Cyber Highlight (hover-capable pointers only) */
 tbody tr {
-  transition: background-color 0.2s ease;
+  transition: background-color 0.18s ease;
 }
 @media (hover: hover) and (pointer: fine) {
   tbody tr:hover {
@@ -699,32 +1015,236 @@ tbody tr {
   }
 }
 
-/* Futuristic Input Focus Glow */
 input:focus, select:focus, textarea:focus {
   border-color: var(--accent-1) !important;
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18), 0 0 16px -4px rgba(var(--accent-rgb), 0.45);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18), 0 0 14px -4px rgba(var(--accent-rgb), 0.4);
 }
 
-/* Modal Pop-in Feel */
+/* Modal Pop-in Feel (All Modals) */
 #quickModal.flex > .glass-card,
 #editTxModal.flex > .glass-card,
+#editTaskModal.flex > .glass-card,
 #budgetModal.flex > .glass-card,
 #recurringModal.flex > .glass-card,
-#settingsModal.flex > .glass-card {
-  animation: fx-modal-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-  border-color: rgba(var(--accent-rgb), 0.32);
+#settingsModal.flex > .glass-card,
+#confirmModal.flex > .glass-card,
+#offlineQueueModal.flex > .glass-card,
+#cmdPaletteModal.flex > .glass-card {
+  animation: fx-modal-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  border-color: rgba(var(--accent-rgb), 0.30);
   box-shadow:
-    0 24px 64px -16px rgba(0, 0, 0, 0.92),
-    0 0 36px -12px rgba(var(--accent-rgb), 0.35);
+    0 24px 64px -16px rgba(0, 0, 0, 0.94),
+    0 0 34px -12px rgba(var(--accent-rgb), 0.30);
 }
 
 @keyframes fx-modal-pop {
-  0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
+  0%   { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.97); }
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
+/* Bottom Sheet Drag Handle */
+.sheet-drag-handle {
+  width: 2.75rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.35);
+  margin: 0 auto 0.75rem;
+}
+
 /* ==========================================================================
-   Signature Futuristic Custom Cursor (Desktop Pointer: Fine)
+   Command Palette & Slide-Over Flower Concierge Drawer
+   ========================================================================== */
+.cmd-item {
+  border-left: 2px solid transparent;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.cmd-item:hover,
+.cmd-item.is-selected {
+  background: rgba(var(--accent-rgb), 0.14);
+  border-left-color: var(--accent-1);
+}
+
+#flowerDrawerPanel {
+  width: min(440px, 100vw);
+  background: rgba(11, 17, 32, 0.96);
+  border-left: 1px solid rgba(var(--accent-rgb), 0.24);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: -20px 0 60px -12px rgba(0, 0, 0, 0.92);
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#flowerDrawer.is-open #flowerDrawerPanel {
+  transform: translateX(0);
+}
+
+.flower-msg-user {
+  background: rgba(var(--accent-rgb), 0.16);
+  border: 1px solid rgba(var(--accent-rgb), 0.34);
+  color: #f8fafc;
+}
+
+.flower-msg-ai {
+  background: rgba(15, 20, 34, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: #e2e8f0;
+}
+
+.flower-md p + p {
+  margin-top: 0.45rem;
+}
+.flower-md ul {
+  margin-top: 0.35rem;
+  padding-left: 1.1rem;
+  list-style-type: disc;
+}
+.flower-md li + li {
+  margin-top: 0.2rem;
+}
+.flower-md code {
+  border-radius: 0.3rem;
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent-1);
+  padding: 0.08rem 0.32rem;
+  font-size: 0.88em;
+}
+.flower-md strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.thinking-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.thinking-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent-1);
+  animation: flower-dot-bounce 1.2s ease-in-out infinite;
+}
+.thinking-dots span:nth-child(2) { animation-delay: 0.18s; }
+.thinking-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes flower-dot-bounce {
+  0%, 80%, 100% { transform: scale(0.65); opacity: 0.4; }
+  40% { transform: scale(1.1); opacity: 1; }
+}
+
+#flowerVoiceBtn.is-listening {
+  background: rgba(244, 63, 94, 0.24) !important;
+  border-color: rgba(251, 113, 133, 0.7) !important;
+  color: #fda4af !important;
+  animation: fx-fab-breathe 1.4s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Semantic Obsidian Glass Toast with Interactive Action / Undo
+   ========================================================================== */
+#toast {
+  background: rgba(11, 17, 32, 0.95);
+  border: 1px solid rgba(var(--accent-rgb), 0.32);
+  border-left-width: 3px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.92), 0 0 22px -8px rgba(var(--accent-rgb), 0.35);
+  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#toast.toast-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+#toast.toast-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+}
+
+#toast.toast-success { border-left-color: #34d399; }
+#toast.toast-info    { border-left-color: var(--accent-1); }
+#toast.toast-warn    { border-left-color: #fbbf24; }
+#toast.toast-error   { border-left-color: #fb7185; }
+
+/* ==========================================================================
+   Mobile Responsive Card Tables (< 640px)
+   ========================================================================== */
+@media (max-width: 639px) {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  table.mobile-cards thead {
+    display: none;
+  }
+
+  table.mobile-cards,
+  table.mobile-cards tbody,
+  table.mobile-cards tr,
+  table.mobile-cards td {
+    display: block;
+    width: 100%;
+  }
+
+  table.mobile-cards tbody {
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  table.mobile-cards tr {
+    border-radius: 0.9rem;
+    border: 1px solid rgba(var(--accent-rgb), 0.16);
+    background: rgba(11, 17, 32, 0.72);
+    padding: 0.55rem 0.75rem;
+  }
+
+  table.mobile-cards tr.empty-row {
+    border: none;
+    background: transparent;
+    padding: 0.5rem 0;
+  }
+
+  table.mobile-cards td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.25rem 0 !important;
+    text-align: right !important;
+    white-space: normal !important;
+    border: none !important;
+  }
+
+  table.mobile-cards td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #94a3b8;
+    text-align: left;
+  }
+
+  table.mobile-cards tr.empty-row td {
+    display: block;
+    text-align: center !important;
+  }
+
+  table.mobile-cards tr.empty-row td::before {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Signature Custom Cursor (Desktop Pointer: Fine)
    ========================================================================== */
 body.custom-cursor-active,
 body.custom-cursor-active * {
@@ -756,18 +1276,16 @@ body.custom-cursor-active.cursor-hidden #cyber-cursor-aura {
   opacity: 0;
 }
 
-/* Soft Ambient Spotlight Aura following cursor */
 #cyber-cursor-aura {
   width: 240px;
   height: 240px;
   margin-left: -120px;
   margin-top: -120px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.12) 0%, rgba(var(--accent-2-rgb), 0.04) 42%, transparent 70%);
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.11) 0%, rgba(var(--accent-2-rgb), 0.04) 42%, transparent 70%);
   z-index: 99990;
 }
 
-/* Precision Inner Core */
 #cyber-cursor-dot {
   width: 7px;
   height: 7px;
@@ -785,7 +1303,6 @@ body.custom-cursor-active.cursor-hidden #cyber-cursor-aura {
     opacity 0.2s ease;
 }
 
-/* Trailing Orbital HUD Ring with 4 Reticle Corner Brackets */
 #cyber-cursor-ring {
   width: 34px;
   height: 34px;
@@ -806,7 +1323,6 @@ body.custom-cursor-active.cursor-hidden #cyber-cursor-aura {
     opacity 0.2s ease;
 }
 
-/* 4 Sci-Fi HUD Corner Brackets inside the Ring */
 #cyber-cursor-ring .c-bracket {
   position: absolute;
   width: 7px;
@@ -820,7 +1336,6 @@ body.custom-cursor-active.cursor-hidden #cyber-cursor-aura {
 #cyber-cursor-ring .c-bl { bottom: -3px; left: -3px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 4px; transform: translate(4px, -4px); }
 #cyber-cursor-ring .c-br { bottom: -3px; right: -3px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 4px; transform: translate(-4px, -4px); }
 
-/* --- Cursor State: Hovering Button / Interactive Action (Targeting Reticle) --- */
 body.cursor-state-button #cyber-cursor-ring {
   width: 48px;
   height: 48px;
@@ -844,7 +1359,6 @@ body.cursor-state-button #cyber-cursor-dot {
   box-shadow: 0 0 12px #ffffff, 0 0 24px var(--accent-1);
 }
 
-/* --- Cursor State: Hovering Glass Card (Scanner Halo) --- */
 body.cursor-state-card #cyber-cursor-ring {
   width: 42px;
   height: 42px;
@@ -854,7 +1368,6 @@ body.cursor-state-card #cyber-cursor-ring {
   background: rgba(var(--accent-rgb), 0.04);
 }
 
-/* --- Cursor State: Hovering Text Input (Laser I-Beam) --- */
 body.cursor-state-text #cyber-cursor-dot {
   width: 2.5px;
   height: 22px;
@@ -879,7 +1392,6 @@ body.cursor-state-text #cyber-cursor-ring {
   50%      { opacity: 0.45; }
 }
 
-/* --- Cursor State: Hovering Select / Checkbox / Swatch (Diamond Node) --- */
 body.cursor-state-control #cyber-cursor-ring {
   width: 30px;
   height: 30px;
@@ -895,7 +1407,6 @@ body.cursor-state-control #cyber-cursor-ring .c-bracket {
   transform: translate(0, 0);
 }
 
-/* --- Cursor State: Pointer Down (Crisp Energy Snap) --- */
 body.cursor-pressed #cyber-cursor-ring {
   width: 24px !important;
   height: 24px !important;
@@ -912,7 +1423,6 @@ body.cursor-pressed #cyber-cursor-dot {
   background: #ffffff !important;
 }
 
-/* Click Shockwave Pulse Ripple */
 .cyber-click-ripple {
   position: fixed;
   top: 0;
@@ -935,10 +1445,10 @@ body.cursor-pressed #cyber-cursor-dot {
 }
 
 /* ==========================================================================
-   Skeleton, Safe Areas & Existing PWA Layout Rules (Preserved)
+   Skeleton, Safe Areas & PWA Layout Rules
    ========================================================================== */
 .skeleton {
-  background: linear-gradient(90deg, rgba(30, 41, 59, 0.75) 25%, rgba(var(--accent-rgb), 0.22) 50%, rgba(30, 41, 59, 0.75) 75%);
+  background: linear-gradient(90deg, rgba(30, 41, 59, 0.75) 25%, rgba(var(--accent-rgb), 0.20) 50%, rgba(30, 41, 59, 0.75) 75%);
   background-size: 200% 100%;
   animation: flower-shimmer 1.3s ease-in-out infinite;
   border-radius: 0.5rem;
@@ -998,7 +1508,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   background: linear-gradient(125deg, rgba(245, 158, 11, 0.16) 0%, rgba(244, 63, 94, 0.10) 55%, rgba(15, 23, 42, 0.75) 100%);
   box-shadow:
     inset 0 1px 0 rgba(254, 243, 199, 0.18),
-    0 0 22px -6px rgba(245, 158, 11, 0.45);
+    0 0 22px -6px rgba(245, 158, 11, 0.42);
   animation: cal-urgent-glow 3.2s ease-in-out infinite;
 }
 
@@ -1021,7 +1531,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   }
   50% {
     border-color: rgba(251, 113, 133, 0.75);
-    box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.25), 0 0 28px -4px rgba(244, 63, 94, 0.55);
+    box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.25), 0 0 28px -4px rgba(244, 63, 94, 0.52);
   }
 }
 
@@ -1061,7 +1571,8 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 @media (prefers-reduced-motion: reduce) {
   .fx-orb, .fx-scanline, .brand-logo-wrap::before, .cyber-header::after,
   #statusBadge > span::after, #fabQuickBtn, .fx-card-enter,
-  .cal-item-urgent, .cal-item-urgent::after, .cal-urgent-beacon::after {
+  .cal-item-urgent, .cal-item-urgent::after, .cal-urgent-beacon::after,
+  .pos-dot-live::after, .thinking-dots span {
     animation: none !important;
   }
   main .glass-card:hover {
