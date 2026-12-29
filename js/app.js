@@ -92,8 +92,38 @@
         { row_number: 8, date: '2026-12-24', pair: 'EURUSD', side: 'Sell', lot: 0.04, pnl_usd: 0.212, outcome: 'Win', setup: '[AutoBot] london_ny_reversion | score=85 | Cent (USC)', notes: 'TradeID: #182330218', is_cent: true, currency: 'USC' },
         { row_number: 9, date: '2026-12-25', pair: 'XAUUSD', side: 'Buy', lot: 0.01, pnl_usd: -0.110, outcome: 'Loss', setup: '[AutoBot] trend_pullback | score=77 | Cent (USC)', notes: 'TradeID: #182336540', is_cent: true, currency: 'USC' },
         { row_number: 10, date: '2026-12-26', pair: 'XAUUSD', side: 'Buy', lot: 0.01, pnl_usd: 0.260, outcome: 'Win', setup: '[AutoBot] micro_bos_continuation | score=88 | Cent (USC)', notes: 'TradeID: #182340118', is_cent: true, currency: 'USC' },
-        { row_number: 11, date: '2026-12-28', pair: 'EURUSD', side: 'Sell', lot: 0.04, pnl_usd: 0.075, outcome: 'Win', setup: '[AutoBot] eur_auto | score=80 | Cent (USC)', notes: 'TradeID: #182345210', is_cent: true, currency: 'USC' },
+        { row_number: 11, date: '2026-12-28', pair: 'EURUSD', side: 'Sell', lot: 0.04, pnl_usd: 0.075, outcome: 'Win', setup: '[AutoBot] eur_london_short | Cent (USC)', notes: 'TradeID: #182345210', is_cent: true, currency: 'USC' },
+        { row_number: 12, date: '2026-12-29', pair: 'USDJPY', side: 'Buy', lot: 0.02, pnl_usd: 0.148, outcome: 'Win', setup: '[AutoBot] gotobi_me_long | Cent (USC)', notes: 'TradeID: #182349015', is_cent: true, currency: 'USC' },
       ],
+      latestDailySummary: {
+        session_date: '2026-12-29',
+        saved_at: '2026-12-29 06:00:05',
+        summary: {
+          window: '06:00-06:00 น. (24h รวม Gotobi + EUR + XAU)',
+          symbol: 'XAUUSDc+USDJPYc+EURUSDc',
+          account_mode: 'REAL',
+          currency: 'USC',
+          start_equity: 1017.00,
+          end_balance: 1039.30,
+          end_equity: 1046.60,
+          total_pnl: 29.60,
+          daily_pnl_pct: 2.91,
+          closed_count: 3,
+          wins: 3,
+          losses: 0,
+          breakdown: {
+            technical_count: 1,
+            technical_pnl: 14.80,
+            structural_count: 2,
+            structural_pnl: 14.80,
+          },
+          structural_journal: {
+            live_trades: 24,
+            live_avg_pips: 11.4,
+            baseline_avg_pips: 9.8,
+          },
+        },
+      },
       botEquityHistory: [
         { date: '2026-12-16', updated_at: '2026-12-16 05:30:00', account_type: 'REAL', currency: 'USC', start_equity: 950.00, balance: 964.20, equity: 964.20, floating_pnl: 0.00, daily_pnl: 14.20, daily_pnl_pct: 1.49, trades_count: 2, wins: 2, losses: 0, realized_pnl: 14.20 },
         { date: '2026-12-17', updated_at: '2026-12-17 05:30:00', account_type: 'REAL', currency: 'USC', start_equity: 964.20, balance: 975.70, equity: 975.70, floating_pnl: 0.00, daily_pnl: 11.50, daily_pnl_pct: 1.19, trades_count: 3, wins: 2, losses: 1, realized_pnl: 11.50 },
@@ -110,19 +140,19 @@
       botRemoteControlEnabled: false,
       botPendingCommands: [],
       botStatus: {
-        updated_at: '2026-12-28 16:58:00',
-        state: 'ENTRY_OPEN',
+        updated_at: '2026-12-29 21:20:00',
+        state: 'RUNNING',
         mode: 'REAL_LIVE',
         account_type: 'REAL',
         currency: 'USC',
-        balance: 1024.50,
-        equity: 1031.80,
+        balance: 1039.30,
+        equity: 1046.60,
         floating_pnl: 7.30,
-        daily_pnl: 14.80,
-        daily_pnl_pct: 1.44,
+        daily_pnl: 29.60,
+        daily_pnl_pct: 2.91,
         max_daily_loss_pct: 8.0,
         open_positions_count: 2,
-        max_open_positions: 6,
+        max_open_positions: 3,
         symbol: 'XAUUSDc',
         price: 3636.98,
         spread_usd: 0.20,
@@ -131,47 +161,92 @@
         h4_trend: 'Bullish',
         h1_trend: 'Bullish',
         m15_signal: 'WAIT',
-        confluence_score: 72,
+        confluence_score: 78,
         news_status: 'CLEAR',
         news_risk_level: 'NORMAL',
         macro_bias: 'Gold-Bullish',
+        execution_slippage_avg_usd: 0.042,
+        strategy_scorecard: {
+          micro_bos_continuation: { trades: 18, win_rate_pct: 66.7, profit_factor: 1.94, total_pnl: 42.6, effective_min_score: 65, score_offset: 3, avg_slippage_usd: 0.04, muted: false },
+          trend_pullback: { trades: 12, win_rate_pct: 58.3, profit_factor: 1.52, total_pnl: 19.4, effective_min_score: 68, score_offset: 0, avg_slippage_usd: 0.05, muted: false },
+        },
         symbol_snapshots: [
           {
-            symbol: 'XAUUSDc', digits: 3, price: 3636.98, spread: 0.20, spread_label: '$0.20',
-            strategy: 'micro_bos_continuation', regime: 'Trending', h4_trend: 'Bullish', h1_trend: 'Bullish',
-            signal: 'WAIT', score: 72, open_count: 1, max_open: 4, risk_pct: 2.0, max_hold_hours: 0,
+            symbol: 'XAUUSDc', digits: 2, price: 3636.98, spread: 0.20, spread_label: '$0.20',
+            strategy: 'micro_bos_continuation', regime: 'Trending', volatility: 'Normal (ATR 4.8)', h4_trend: 'Bullish', h1_trend: 'Bullish',
+            signal: 'WAIT', score: 78, open_count: 1, max_open: 1, risk_pct: 2.0, max_hold_hours: 0,
             news_status: 'CLEAR', news_currencies: ['USD'], is_stale: false,
-            reason: 'H4/H1 Bullish ชัดเจน — รอจังหวะ Micro BOS หรือ Pullback บน M15',
+            spark: [3628.4, 3630.1, 3629.5, 3632.0, 3634.8, 3633.9, 3636.98],
+            reason: 'H4/H1 Bullish ชัดเจน — ถือ Buy 1/1 ไม้ พร้อม TOM +5 Boost',
           },
           {
             symbol: 'EURUSDc', digits: 5, price: 1.07045, spread: 0.00008, spread_label: '0.8 pips',
-            strategy: 'eur_auto', regime: 'Range', h4_trend: 'Sideway', h1_trend: 'Bullish',
-            signal: 'WAIT', score: 68, open_count: 1, max_open: 2, risk_pct: 1.25, max_hold_hours: 36,
+            strategy: 'eur_london_short', regime: 'Range', h4_trend: 'Sideway', h1_trend: 'Bearish',
+            signal: 'WAIT', score: 68, open_count: 0, max_open: 1, risk_pct: 1.25, max_hold_hours: 4,
             news_status: 'CLEAR', news_currencies: ['USD', 'EUR'], is_stale: false,
-            reason: 'รอ Sweep ขอบ BB (16:00–23:45) หรือ NY Overlap Breakout (19:00–21:45)',
+            reason: 'รอจังหวะ EUR London Short (16:00–20:00 น. อังคาร–ศุกร์)',
           },
         ],
+        structural_desk: {
+          enabled: true,
+          mode: 'LIVE',
+          exit_mode: 'JPY:AUTO/EUR:MANUAL',
+          today_gotobi: 'MONTH_END_GOTOBI',
+          next_gotobi_date: '2026-12-30',
+          next_gotobi_type: 'MONTH_END_GOTOBI',
+          is_tom_active: true,
+          xau_tom_boost_points: 5,
+          quotes: {
+            USDJPYc: { symbol: 'USDJPYc', price: 154.425, digits: 3, spread: 0.011, spread_pips: 1.1, spread_label: '1.1 pips', spark: [154.12, 154.18, 154.25, 154.21, 154.34, 154.39, 154.425] },
+            EURUSDc: { symbol: 'EURUSDc', price: 1.07045, digits: 5, spread: 0.00008, spread_pips: 0.8, spread_label: '0.8 pips', spark: [1.0721, 1.0719, 1.0715, 1.0717, 1.0711, 1.0708, 1.07045] },
+          },
+          rules: [
+            {
+              rule_id: 'gotobi_me_long', symbol: 'USDJPYc', side: 'Buy', window_th: '07:30-09:30',
+              risk_pct: 1.5, subtype: 'MONTH_END', auto_exit_enabled: true, sl_pct: 0.35,
+              active_today: true, shadow_paused: false, pause_reason: '',
+              rolling_pf: 2.15, rolling_trades: 14, live_avg_pips: 14.2, baseline_avg_pips: 12.5, status: 'OPEN',
+            },
+            {
+              rule_id: 'gotobi_short', symbol: 'USDJPYc', side: 'Sell', window_th: '09:30-11:30',
+              risk_pct: 1.0, subtype: 'REGULAR', auto_exit_enabled: true, sl_pct: 0.30,
+              active_today: false, shadow_paused: false, pause_reason: '',
+              rolling_pf: 1.62, rolling_trades: 10, live_avg_pips: 7.4, baseline_avg_pips: 6.8, status: 'OFF_DAY',
+            },
+            {
+              rule_id: 'eur_london_short', symbol: 'EURUSDc', side: 'Sell', window_th: '16:00-20:00',
+              risk_pct: 1.25, subtype: 'TUE_FRI', auto_exit_enabled: false, sl_pct: 0.30,
+              active_today: true, shadow_paused: false, pause_reason: '',
+              rolling_pf: 1.78, rolling_trades: 12, live_avg_pips: 8.6, baseline_avg_pips: 7.9, status: 'WAITING',
+            },
+          ],
+          journal_summary: {
+            gotobi_me_long: { live_trades: 14, live_avg_pips: 14.2, baseline_avg_pips: 12.5, rolling_pf: 2.15 },
+            gotobi_short: { live_trades: 10, live_avg_pips: 7.4, baseline_avg_pips: 6.8, rolling_pf: 1.62 },
+            eur_london_short: { live_trades: 12, live_avg_pips: 8.6, baseline_avg_pips: 7.9, rolling_pf: 1.78 },
+          },
+        },
         open_positions: [
           { ticket: 182336540, symbol: 'XAUUSDc', side: 'Buy', lot: 0.01, entry: 3631.20, sl: 3622.00, tp: 3653.20, floating_pnl: 5.78, r_multiple: 0.63 },
-          { ticket: 182336812, symbol: 'EURUSDc', side: 'Sell', lot: 0.04, entry: 1.07250, sl: 1.07500, tp: 1.06750, floating_pnl: 8.20, r_multiple: 0.82 },
+          { ticket: 182349102, symbol: 'USDJPYc', side: 'Buy', lot: 0.02, entry: 154.180, sl: 153.780, tp: 154.980, floating_pnl: 4.90, r_multiple: 0.61 },
         ],
         next_news: [
+          { title: 'BOJ Summary of Opinions / Ueda Speaks', currency: 'JPY', impact: 'High', hhmm: '08:50', minutes_until: 65 },
           { title: 'Core PCE Price Index m/m', currency: 'USD', impact: 'High', hhmm: '20:30', minutes_until: 125 },
           { title: 'ECB President Lagarde Speaks', currency: 'EUR', impact: 'High', hhmm: '21:15', minutes_until: 170 },
-          { title: 'Unemployment Claims', currency: 'USD', impact: 'Medium', hhmm: '20:30', minutes_until: 125 },
         ],
         remote_command: 'RUNNING',
-        last_message: 'H4/H1 Bullish — รอจังหวะเข้าไม้ | EURUSDc 1.07045 (WAIT 68)',
+        last_message: 'XAUUSDc ถือ Buy 1/1 (TOM +5) • USDJPYc Gotobi Long 1/1 • EURUSDc รอรอบ London',
         algo_enabled: true,
       },
       botDecisions: [
-        { timestamp: '2026-12-25 20:15', symbol: 'EURUSDc', price: 1.07250, strategy: 'london_ny_reversion', regime: 'Range', score: 82, news_status: 'CLEAR', action: 'OPEN_SELL', reason: 'London/NY Reversion SELL: Sweep เหนือ BB Upper + Bearish Engulf' },
-        { timestamp: '2026-12-25 19:45', symbol: 'XAUUSDc', price: 3636.98, strategy: 'micro_bos_continuation', regime: 'Trending', score: 72, news_status: 'CLEAR', action: 'WAIT', reason: 'ยังไม่เกิด Micro BOS ปิดทะลุกรอบ 5 แท่ง' },
-        { timestamp: '2026-12-25 18:30', symbol: 'XAUUSDc', price: 3631.20, strategy: 'trend_pullback', regime: 'Trending', score: 84, news_status: 'CLEAR', action: 'OPEN_BUY', reason: 'Trend Pullback BUY: H4 HH/HL + Bullish Engulfing' },
+        { timestamp: '2026-12-29 19:45', symbol: 'XAUUSDc', price: 3636.98, strategy: 'micro_bos_continuation', regime: 'Trending', score: 78, news_status: 'CLEAR', action: 'OPEN_BUY', reason: 'Micro BOS BUY + TOM +5 Boost (Score 78)' },
+        { timestamp: '2026-12-29 16:05', symbol: 'EURUSDc', price: 1.07045, strategy: 'eur_london_short', regime: 'Range', score: 68, news_status: 'CLEAR', action: 'WAIT', reason: 'EUR London Short (16:00–20:00 น.) รอสัญญาณเข้าไม้' },
+        { timestamp: '2026-12-29 07:31', symbol: 'USDJPYc', price: 154.180, strategy: 'gotobi_me_long', regime: 'Gotobi', score: 90, news_status: 'CLEAR', action: 'OPEN_BUY', reason: 'Month-End Gotobi Long (07:30–09:30 น.) Auto-Exit' },
       ],
     };
 
-    const APP_CACHE_VERSION = 'flower-dashboard-v15';
+    const APP_CACHE_VERSION = 'flower-dashboard-v18';
     const STORAGE_STEALTH = 'flower_stealth_mode';
 
     const state = {
@@ -412,10 +487,10 @@
     /* ------------------------------------------------------------------------
        7-Day Mini Sparkline SVG Generator
        ------------------------------------------------------------------------ */
-    function renderMiniSparklineSvg(values, strokeColor, fillRgba) {
+    function renderMiniSparklineSvg(values, strokeColor, fillRgba, emptyLabel = 'รอข้อมูลครบ 2 วัน') {
       const nums = (Array.isArray(values) ? values : []).map((v) => Number(v)).filter((n) => Number.isFinite(n));
       if (nums.length < 2) {
-        return '<div class="flex h-7 items-center justify-center text-[11px] text-slate-500">รอข้อมูลครบ 2 วัน</div>';
+        return `<div class="flex h-7 items-center justify-center text-[11px] text-slate-500">${escapeHtml(emptyLabel)}</div>`;
       }
       const w = 160;
       const h = 28;
@@ -1449,21 +1524,20 @@
       const closedPnl = autoTrades.reduce((s, t) => s + (Number(t.pnl_usd) || 0), 0);
 
       if (!bot) {
-        if (badgeEl) { badgeEl.className = 'rounded-full bg-slate-800 px-2.5 py-0.5 text-[11.5px] font-semibold text-slate-400'; badgeEl.textContent = 'OFFLINE'; }
+        if (badgeEl) { badgeEl.className = 'rounded-full bg-slate-800 px-2.5 py-0.5 text-[11.5px] font-semibold text-slate-400'; badgeEl.textContent = '● OFFLINE'; }
         if (subEl) subEl.textContent = 'ยังไม่มีข้อมูลจากบอท';
         if (balEl) balEl.textContent = '--';
         if (dailyEl) dailyEl.textContent = '--';
-        if (pairsEl) pairsEl.innerHTML = '<div class="col-span-2 py-2 text-center text-slate-500">รอซิงก์ข้อมูลคู่เงิน</div>';
+        if (pairsEl) pairsEl.innerHTML = '<div class="col-span-full py-2 text-center text-slate-500">รอซิงก์ข้อมูล 3 คู่เงิน</div>';
         if (footEl) footEl.innerHTML = `<span>ประวัติปิดไม้: ${autoTrades.length} ไม้</span>`;
       } else {
         const dt = parseIsoOrThDate(bot.updated_at);
-        const ageMin = dt ? Math.floor((Date.now() - dt.getTime()) / 60000) : null;
-        const isFresh = ageMin !== null && ageMin < 15;
+        const stInfo = getBotLiveStatusMeta(bot);
         if (badgeEl) {
-          badgeEl.className = 'rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ' + (isFresh ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300');
-          badgeEl.textContent = isFresh ? (bot.state || 'ONLINE') : 'STALE';
+          badgeEl.className = 'rounded-full px-2.5 py-0.5 text-[11.5px] font-bold ' + stInfo.badgeCls;
+          badgeEl.textContent = stInfo.label;
         }
-        if (subEl) subEl.textContent = `${bot.account_type || 'REAL'} • ${bot.mode || 'REAL_LIVE'} • ${dt ? formatRelativeTh(bot.updated_at) : '-'}`;
+        if (subEl) subEl.textContent = `24H LIVE • ${bot.account_type || 'REAL'} • ${dt ? formatRelativeTh(bot.updated_at) : '-'}`;
         const cur = bot.currency || 'USC';
         if (balEl) balEl.textContent = `${Number(bot.balance || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}`;
         const dPct = Number(bot.daily_pnl_pct || 0);
@@ -1471,30 +1545,67 @@
           dailyEl.textContent = `${dPct >= 0 ? '+' : ''}${dPct.toFixed(2)}%`;
           dailyEl.className = 'num-display sensitive-val text-base font-bold sm:text-lg ' + (dPct >= 0 ? 'text-emerald-400' : 'text-rose-400');
         }
-        const snaps = Array.isArray(bot.symbol_snapshots) && bot.symbol_snapshots.length
-          ? bot.symbol_snapshots.slice(0, 2)
-          : [{ symbol: bot.symbol || 'XAUUSDc', digits: 2, price: Number(bot.price || 0), signal: bot.m15_signal || 'WAIT', score: Number(bot.confluence_score || 0), open_count: Number(bot.open_positions_count || 0), max_open: Number(bot.max_open_positions || 4) }];
+        const sd = (bot.structural_desk && typeof bot.structural_desk === 'object') ? bot.structural_desk : {};
+        const quotes = (sd.quotes && typeof sd.quotes === 'object') ? sd.quotes : {};
+        const snaps = Array.isArray(bot.symbol_snapshots) ? bot.symbol_snapshots : [];
+        const ops = Array.isArray(bot.open_positions) ? bot.open_positions : [];
+        const xauSnap = snaps.find((x) => String(x.symbol || '').toUpperCase().includes('XAU')) || {};
+        const eurSnap = snaps.find((x) => String(x.symbol || '').toUpperCase().includes('EUR')) || {};
+        const jpySnap = snaps.find((x) => String(x.symbol || '').toUpperCase().includes('JPY')) || {};
+        const findPos = (k) => ops.find((p) => String(p.symbol || '').toUpperCase().includes(k));
+
+        const pairSummaries = [
+          {
+            symbol: 'XAUUSDc',
+            digits: 2,
+            price: Number(xauSnap.price || bot.price || 0),
+            colorCls: 'text-amber-300',
+            pos: findPos('XAU'),
+            sub: sd.is_tom_active ? `TOM +${Number(sd.xau_tom_boost_points || 5)} • Sc ${Number(xauSnap.score ?? bot.confluence_score ?? 0)}` : `Score ${Number(xauSnap.score ?? bot.confluence_score ?? 0)}`,
+          },
+          {
+            symbol: 'EURUSDc',
+            digits: Number((quotes.EURUSDc && quotes.EURUSDc.digits) || eurSnap.digits || 5),
+            price: Number((quotes.EURUSDc && quotes.EURUSDc.price) || eurSnap.price || 0),
+            colorCls: 'accent-text',
+            pos: findPos('EUR'),
+            sub: 'London 16–20 น.',
+          },
+          {
+            symbol: 'USDJPYc',
+            digits: Number((quotes.USDJPYc && quotes.USDJPYc.digits) || jpySnap.digits || 3),
+            price: Number((quotes.USDJPYc && quotes.USDJPYc.price) || jpySnap.price || 0),
+            colorCls: 'text-violet-300',
+            pos: findPos('JPY'),
+            sub: sd.today_gotobi && sd.today_gotobi !== 'NONE' ? 'Gotobi วันนี้' : (sd.next_gotobi_date ? `Next ${shortDate(sd.next_gotobi_date)}` : 'Gotobi 07:30'),
+          },
+        ];
+
         if (pairsEl) {
-          pairsEl.innerHTML = snaps.map((s) => {
-            const isEur = String(s.symbol || '').toUpperCase().includes('EUR');
-            const digits = Number(s.digits) || (isEur ? 5 : 2);
-            const sig = String(s.signal || 'WAIT');
-            const sigCls = sig === 'Buy' ? 'text-emerald-300' : (sig === 'Sell' ? 'text-rose-300' : 'text-slate-400');
-            return `<div class="rounded-xl border border-slate-800/90 bg-slate-950/60 px-2.5 py-2">
+          pairsEl.innerHTML = pairSummaries.map((ps) => {
+            const hasPos = Boolean(ps.pos);
+            const isBuy = hasPos && String(ps.pos.side || '').toLowerCase() === 'buy';
+            const borderCls = hasPos
+              ? (isBuy ? 'border-emerald-500/60 bg-emerald-950/25' : 'border-rose-500/60 bg-rose-950/25')
+              : 'border-slate-800/90 bg-slate-950/60';
+            const slotTxt = hasPos
+              ? `<span class="font-bold ${isBuy ? 'text-emerald-300' : 'text-rose-300'}">● ${isBuy ? 'BUY' : 'SELL'} 1/1</span>`
+              : '<span class="text-slate-400">0/1</span>';
+            return `<div class="rounded-xl border ${borderCls} px-2.5 py-2">
               <div class="flex items-center justify-between gap-1">
-                <span class="font-bold ${isEur ? 'accent-text' : 'text-amber-300'}">${escapeHtml(s.symbol)}</span>
-                <span class="num-display font-semibold text-white">${Number(s.price || 0).toFixed(digits)}</span>
+                <span class="font-bold ${ps.colorCls}">${escapeHtml(ps.symbol)}</span>
+                <span class="num-display font-semibold text-white">${ps.price > 0 ? ps.price.toFixed(ps.digits) : '-'}</span>
               </div>
-              <div class="mt-0.5 flex items-center justify-between text-[11px] text-slate-400">
-                <span class="${sigCls} font-semibold">${escapeHtml(sig)} (${Number(s.score || 0)})</span>
-                <span>ถือ ${Number(s.open_count || 0)}/${Number(s.max_open || 2)}</span>
+              <div class="mt-0.5 flex items-center justify-between gap-1 text-[11px] text-slate-400">
+                <span class="truncate">${escapeHtml(ps.sub)}</span>
+                <span class="shrink-0">${slotTxt}</span>
               </div>
             </div>`;
           }).join('');
         }
         if (footEl) {
-          const opsCnt = Number(bot.open_positions_count || 0);
-          const maxOps = Number(bot.max_open_positions || 6);
+          const opsCnt = ops.length || Number(bot.open_positions_count || 0);
+          const maxOps = Math.max(3, Number(bot.max_open_positions || 3));
           const newsStat = String(bot.news_status || 'CLEAR');
           const newsCls = newsStat === 'BLACKOUT_ACTIVE' ? 'text-rose-300' : (newsStat === 'CLEAR' ? 'text-emerald-300' : 'text-amber-300');
           footEl.innerHTML = `
@@ -2166,28 +2277,181 @@
       }).join('');
     }
 
-    function updateBotHeartbeatBanner(bot) {
-      const badge = document.getElementById('botLiveBadge');
-      const hbText = document.getElementById('botHeartbeatText');
-      if (!bot || !badge || !hbText) return;
+    function getBotLiveStatusMeta(bot) {
+      if (!bot) {
+        return { label: '● OFFLINE', badgeCls: 'bg-slate-800 border border-slate-700 text-slate-400', isStale: true, ageTxt: '' };
+      }
       const st = String(bot.state || 'OFFLINE').toUpperCase();
+      const rc = String(bot.remote_command || 'RUNNING').toUpperCase();
+      const modeUp = String(bot.mode || '').toUpperCase();
+      const acctUp = String(bot.account_type || '').toUpperCase();
       const parsed = parseIsoOrThDate(bot.updated_at);
       let isStale = false;
       let ageTxt = '';
       if (parsed) {
         const diffMin = Math.floor((Date.now() - parsed.getTime()) / 60000);
         ageTxt = formatRelativeTh(bot.updated_at);
-        if (diffMin >= 10) isStale = true;
+        if (state.mode !== 'demo' && diffMin >= 10) isStale = true;
       }
-      let badgeCls = 'bg-emerald-500/15 text-emerald-300';
-      let badgeText = st;
-      if (isStale) { badgeCls = 'bg-rose-500/20 text-rose-300'; badgeText = `OFFLINE • ${ageTxt}`; }
-      else if (st.includes('PAUSED')) badgeCls = 'bg-amber-500/15 text-amber-300';
-      else if (st.includes('KILL') || st.includes('BLACKOUT')) badgeCls = 'bg-rose-500/15 text-rose-300';
-      else if (st.includes('OFF') || st.includes('WAIT')) badgeCls = 'bg-slate-700 text-slate-300';
-      badge.className = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ' + badgeCls;
-      badge.textContent = badgeText;
-      hbText.textContent = `อัปเดต: ${bot.updated_at || '-'} (${ageTxt || 'ไม่ทราบ'}) | สรุป LINE 06:11 น. (Morning Carousel)`;
+
+      // Red ONLY for Kill-Switch or MT5 Algo Off
+      if (st.includes('KILL')) {
+        return { label: '● KILL-SWITCH', badgeCls: 'bg-rose-500/20 border border-rose-500/50 text-rose-300', isStale, ageTxt };
+      }
+      if (bot.algo_enabled === false) {
+        return { label: '● ALGO OFF', badgeCls: 'bg-rose-500/20 border border-rose-500/50 text-rose-300', isStale, ageTxt };
+      }
+      // Gray when stopped / offline / paused
+      if (isStale || st === 'OFFLINE' || st === 'STOPPED') {
+        return { label: isStale && ageTxt ? `● STOPPED (${ageTxt})` : '● STOPPED', badgeCls: 'bg-slate-800 border border-slate-700 text-slate-400', isStale: true, ageTxt };
+      }
+      if (st.includes('PAUSED') || rc === 'PAUSED') {
+        return { label: '● PAUSED', badgeCls: 'bg-slate-800 border border-slate-600 text-slate-300', isStale: false, ageTxt };
+      }
+      // Emerald REAL LIVE when online
+      const isDry = modeUp.includes('DRY');
+      const isDemo = !isDry && (acctUp === 'DEMO' || modeUp.includes('DEMO'));
+      const liveLabel = isDry ? '● DRY RUN' : (isDemo ? '● DEMO LIVE' : '● REAL LIVE');
+      return { label: liveLabel, badgeCls: 'live-emerald-badge', isStale: false, ageTxt };
+    }
+
+    function detectLondonBstWindow(bot) {
+      const sd = (bot && bot.structural_desk && typeof bot.structural_desk === 'object') ? bot.structural_desk : {};
+      const rules = Array.isArray(sd.rules) ? sd.rules : [];
+      const eurRule = rules.find((r) => r && (r.rule_id === 'eur_london_short' || String(r.symbol || '').toUpperCase().includes('EUR')));
+      const winStr = String((eurRule && eurRule.window_th) || '');
+      if (winStr.startsWith('15:')) return { isBst: true, xauEurStartMin: 15 * 60, xauEurLabel: '15:00', eurExitMin: winStr.includes('19:00') ? 19 * 60 : 20 * 60, eurExitLabel: winStr.includes('19:00') ? '19:00' : '20:00' };
+      if (winStr.startsWith('16:')) return { isBst: false, xauEurStartMin: 16 * 60, xauEurLabel: '16:00', eurExitMin: 20 * 60, eurExitLabel: '20:00' };
+      let isBst = false;
+      try {
+        const tzPart = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', timeZoneName: 'short' }).format(new Date());
+        isBst = /\bBST\b/i.test(tzPart);
+      } catch (e) {}
+      return {
+        isBst,
+        xauEurStartMin: isBst ? 15 * 60 : 16 * 60,
+        xauEurLabel: isBst ? '15:00' : '16:00',
+        eurExitMin: 20 * 60,
+        eurExitLabel: '20:00',
+      };
+    }
+
+    function render24hTimeline(bot) {
+      const bannerEl = document.getElementById('botTimelineActiveBanner');
+      const clockEl = document.getElementById('botTimelineClock');
+      const seasonEl = document.getElementById('botTimelineSeasonTag');
+      const barEl = document.getElementById('botTimelineBar');
+      const milesEl = document.getElementById('botTimelineMilestones');
+      if (!barEl || !milesEl) return;
+
+      const hm = formatBangkokHm(new Date()) || '12:00';
+      const [hNum, mNum] = hm.split(':').map(Number);
+      const bkkMin = (Number.isFinite(hNum) ? hNum : 12) * 60 + (Number.isFinite(mNum) ? mNum : 0);
+      // Minutes elapsed since 06:00 TH (0..1439)
+      const relMin = (bkkMin - 360 + 1440) % 1440;
+      const nowPct = Math.max(0.5, Math.min(99.5, (relMin / 1440) * 100));
+
+      const win = detectLondonBstWindow(bot);
+      const toRel = (clockMin) => (clockMin - 360 + 1440) % 1440;
+      const toPct = (clockMin) => (toRel(clockMin) / 1440) * 100;
+
+      const tStart = 0; // 06:00
+      const tJpyStart = toRel(7 * 60 + 30);   // 07:30 -> 90
+      const tJpyExit = toRel(9 * 60 + 30);    // 09:30 -> 210
+      const tXauEur = toRel(win.xauEurStartMin); // 16:00 -> 600 (15:00 BST -> 540)
+      const tEurExit = toRel(win.eurExitMin); // 20:00 -> 840
+      const tXauCut = toRel(1 * 60);          // 01:00 -> 1140
+      const tGuard = toRel(3 * 60 + 45);      // 03:45 -> 1305
+
+      let activeText = 'รอบ 24 ชม. (06:00 → 06:00 น.)';
+      let activeIdx = 0;
+      if (relMin < tJpyStart) {
+        activeIdx = 0;
+        activeText = '🌅 เปิดรอบวันใหม่ — รอ USDJPYc Gotobi เริ่มทำงาน 07:30 น.';
+      } else if (relMin < tJpyExit) {
+        activeIdx = 1;
+        activeText = '🟢 กำลังทำงาน: USDJPYc Gotobi (07:30–09:30 น.)';
+      } else if (relMin < tXauEur) {
+        activeIdx = 2;
+        activeText = `⏸️ ปิดรอบ JPY แล้ว — รอเปิด XAUUSDc + EURUSDc เวลา ${win.xauEurLabel} น.`;
+      } else if (relMin < tEurExit) {
+        activeIdx = 3;
+        activeText = `🟢 กำลังทำงาน: XAUUSDc + EURUSDc พร้อมกัน (${win.xauEurLabel}–${win.eurExitLabel} น.)`;
+      } else if (relMin < tXauCut) {
+        activeIdx = 4;
+        activeText = `🟢 กำลังทำงาน: XAUUSDc รอบค่ำ–NY (EURUSDc จบรอบ ${win.eurExitLabel} น.)`;
+      } else if (relMin < tGuard) {
+        activeIdx = 5;
+        activeText = '🟡 XAUUSDc งดเปิดไม้ใหม่ (XAU CUT) — ดูแลไม้เปิดอยู่ถึง 03:45 น.';
+      } else {
+        activeIdx = 6;
+        activeText = '🛡️ Guard Mode ดูแลพอร์ตข้ามคืน — เตรียมสรุปรายวัน 06:00 น.';
+      }
+
+      if (bannerEl) bannerEl.textContent = activeText;
+      if (clockEl) clockEl.textContent = `${hm} น.`;
+      if (seasonEl) seasonEl.textContent = win.isBst ? 'BST (London 15:00 น.)' : 'GMT (London 16:00 น.)';
+
+      const segJpyLeft = toPct(7 * 60 + 30);
+      const segJpyW = toPct(9 * 60 + 30) - segJpyLeft;
+      const segBothLeft = toPct(win.xauEurStartMin);
+      const segBothW = toPct(win.eurExitMin) - segBothLeft;
+      const segXauLeft = toPct(win.eurExitMin);
+      const segXauW = toPct(1 * 60) - segXauLeft;
+      const segGuardLeft = toPct(1 * 60);
+      const segGuardW = 100 - segGuardLeft;
+
+      barEl.innerHTML = `
+        <div class="timeline-24h-seg" style="left:${segJpyLeft.toFixed(2)}%;width:${segJpyW.toFixed(2)}%;background:linear-gradient(90deg,rgba(139,92,246,0.55),rgba(56,189,248,0.55));" title="07:30–09:30 USDJPYc Gotobi"></div>
+        <div class="timeline-24h-seg" style="left:${segBothLeft.toFixed(2)}%;width:${segBothW.toFixed(2)}%;background:linear-gradient(90deg,rgba(16,185,129,0.55),rgba(229,192,123,0.62));" title="${win.xauEurLabel}–${win.eurExitLabel} XAUUSDc + EURUSDc"></div>
+        <div class="timeline-24h-seg" style="left:${segXauLeft.toFixed(2)}%;width:${segXauW.toFixed(2)}%;background:rgba(245,158,11,0.45);" title="${win.eurExitLabel}–01:00 XAUUSDc"></div>
+        <div class="timeline-24h-seg" style="left:${segGuardLeft.toFixed(2)}%;width:${segGuardW.toFixed(2)}%;background:rgba(100,116,139,0.34);" title="01:00–06:00 XAU Cut & Guard"></div>
+        <div class="timeline-24h-elapsed" style="width:${nowPct.toFixed(2)}%;"></div>
+        <div class="timeline-24h-needle" style="left:${nowPct.toFixed(2)}%;" title="เวลาไทยปัจจุบัน ${hm} น."></div>
+      `;
+
+      const milestones = [
+        { time: '06:00', label: 'START', rel: tStart, tone: 'text-slate-300' },
+        { time: '07:30', label: 'JPY GOTOBI', rel: tJpyStart, tone: 'text-violet-300' },
+        { time: '09:30', label: 'JPY EXIT', rel: tJpyExit, tone: 'text-sky-300' },
+        { time: win.xauEurLabel, label: 'XAU+EUR', rel: tXauEur, tone: 'text-emerald-300' },
+        { time: win.eurExitLabel, label: 'EUR EXIT', rel: tEurExit, tone: 'accent-text' },
+        { time: '01:00', label: 'XAU CUT', rel: tXauCut, tone: 'text-amber-300' },
+        { time: '03:45', label: 'GUARD', rel: tGuard, tone: 'text-indigo-300' },
+        { time: '06:00', label: 'SUMMARY', rel: 1440, tone: 'text-slate-300' },
+      ];
+
+      milesEl.innerHTML = milestones.map((ms, idx) => {
+        const isActive = idx === activeIdx;
+        const isPassed = idx < activeIdx;
+        const cls = isActive ? 'is-active' : (isPassed ? 'is-passed' : '');
+        return `<div class="timeline-milestone-chip ${cls}">
+          <span class="num-display text-[11px] font-bold ${isActive ? 'text-emerald-300' : 'text-white'}">${escapeHtml(ms.time)}</span>
+          <span class="mt-0.5 truncate w-full text-[10px] font-semibold tracking-tight ${isActive ? 'text-emerald-200' : ms.tone}">${escapeHtml(ms.label)}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function updateBotHeartbeatBanner(bot) {
+      const badge = document.getElementById('botLiveBadge');
+      const modeBadge = document.getElementById('botModeBadge');
+      const hbText = document.getElementById('botHeartbeatText');
+      if (!bot || !badge || !hbText) return;
+      const meta = getBotLiveStatusMeta(bot);
+      badge.className = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ' + meta.badgeCls;
+      badge.textContent = meta.label;
+
+      const sd = (bot.structural_desk && typeof bot.structural_desk === 'object') ? bot.structural_desk : null;
+      if (modeBadge) {
+        if (sd && sd.exit_mode) {
+          modeBadge.textContent = `24H • ${sd.exit_mode}`;
+          modeBadge.classList.remove('hidden');
+        } else {
+          modeBadge.classList.add('hidden');
+        }
+      }
+      hbText.textContent = `อัปเดตล่าสุด: ${bot.updated_at || '-'} (${meta.ageTxt || 'สด'}) • รอบ 24 ชม. 06:00–06:00 น. • สรุป LINE 06:11 น.`;
+      render24hTimeline(bot);
     }
 
     function inferTradingSessionDate(updatedAtStr) {
@@ -2706,8 +2970,10 @@
         pairBody.innerHTML = !analytics.pairStats.length
           ? '<tr><td colspan="5" class="px-3 py-5 text-center text-slate-500">ยังไม่มีประวัติปิดไม้ในช่วงที่เลือก</td></tr>'
           : analytics.pairStats.map((pm) => {
-              const isEur = pm.pair.toUpperCase().includes('EUR');
-              const badgeCls = isEur ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300';
+              const pairUp = pm.pair.toUpperCase();
+              const isEur = pairUp.includes('EUR');
+              const isJpy = pairUp.includes('JPY');
+              const badgeCls = isJpy ? 'bg-violet-500/20 text-violet-300' : (isEur ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300');
               const netCls = pm.net >= 0 ? 'text-emerald-400' : 'text-rose-400';
               const pfCls = pm.profit_factor >= 1.2 ? 'text-emerald-400' : (pm.profit_factor >= 1.0 ? 'text-amber-300' : 'text-rose-400');
               const fltSub = pm.floating !== 0
@@ -2773,14 +3039,16 @@
         decBody.innerHTML = filtered.map((d) => {
           const act = String(d.action || 'WAIT');
           const sym = String(d.symbol || 'XAUUSDc');
-          const isEur = sym.toUpperCase().includes('EUR');
+          const symUp = sym.toUpperCase();
+          const isEur = symUp.includes('EUR');
+          const isJpy = symUp.includes('JPY');
           const pxNum = Number(d.price || 0);
-          const pxDigits = (isEur || (pxNum > 0 && pxNum < 20)) ? 5 : 2;
+          const pxDigits = isJpy ? 3 : ((isEur || (pxNum > 0 && pxNum < 20)) ? 5 : 2);
           let actCls = 'bg-slate-800 text-slate-300';
           if (act.includes('OPEN') || act.includes('DRY_RUN')) actCls = 'bg-emerald-500/20 text-emerald-300';
           else if (act.includes('BLOCKED') || act.includes('ERROR') || act.includes('FAIL')) actCls = 'bg-rose-500/20 text-rose-300';
           else if (act.includes('BE') || act.includes('TRAIL') || act.includes('PARTIAL') || act.includes('TIME_STOP')) actCls = 'pill-theme-active';
-          const symBadgeCls = isEur ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300';
+          const symBadgeCls = isJpy ? 'bg-violet-500/20 text-violet-300' : (isEur ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300');
           return `<tr class="hover:bg-slate-900/60">
             <td data-label="เวลา" class="whitespace-nowrap px-3 py-2 text-slate-400">${escapeHtml(d.timestamp || '-')}</td>
             <td data-label="คู่เงิน" class="whitespace-nowrap px-2 py-2"><span class="rounded px-1.5 py-0.5 text-[11px] font-bold ${symBadgeCls}">${escapeHtml(sym)}</span></td>
@@ -2836,6 +3104,377 @@
       </div>`;
     }
 
+    function formatGotobiLabel(code) {
+      const c = String(code || 'NONE').toUpperCase();
+      if (c === 'MONTH_END_FRIDAY_GOTOBI') return 'MONTH-END FRIDAY GOTOBI';
+      if (c === 'MONTH_END_GOTOBI') return 'MONTH-END GOTOBI';
+      if (c === 'FRIDAY_GOTOBI') return 'FRIDAY GOTOBI';
+      if (c === 'REGULAR_GOTOBI') return 'REGULAR GOTOBI';
+      return 'NONE';
+    }
+
+    function formatRuleStatusPill(status, shadowPaused) {
+      const st = shadowPaused ? 'SHADOW_PAUSED' : String(status || 'WAITING').toUpperCase();
+      if (st === 'OPEN') return { text: 'OPEN', cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' };
+      if (st === 'SHADOW_PAUSED') return { text: 'SHADOW PAUSED', cls: 'bg-rose-500/20 text-rose-300 border border-rose-500/40' };
+      if (st === 'WAITING') return { text: 'WAITING', cls: 'bg-sky-500/15 text-sky-300 border border-sky-500/30' };
+      if (st === 'DONE') return { text: 'DONE', cls: 'bg-emerald-500/15 text-emerald-300' };
+      if (st === 'PASSED') return { text: 'PASSED', cls: 'bg-slate-800 text-slate-400' };
+      if (st === 'OFF_DAY') return { text: 'OFF DAY', cls: 'bg-slate-800/90 text-slate-400' };
+      return { text: st, cls: 'bg-slate-800 text-slate-300' };
+    }
+
+    function renderInlineCardPositionBox(pos, cur, pxDigits) {
+      if (!pos) return '';
+      const isBuy = String(pos.side || '').toLowerCase() === 'buy';
+      const fp = Number(pos.floating_pnl || 0);
+      const rMult = pos.r_multiple != null && pos.r_multiple !== '' ? Number(pos.r_multiple) : null;
+      const boxCls = isBuy
+        ? 'border-emerald-500/40 bg-emerald-950/40'
+        : 'border-rose-500/40 bg-rose-950/40';
+      const pillCls = isBuy
+        ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50'
+        : 'bg-rose-500/25 text-rose-200 border border-rose-400/50';
+      return `<div class="rounded-xl border ${boxCls} p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${pillCls}">${isBuy ? '● IN BUY' : '● IN SELL'}</span>
+          <span class="num-display text-[11px] font-semibold text-slate-200">#${escapeHtml(pos.ticket || '-')} • ${Number(pos.lot || 0).toFixed(2)} Lot</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="num-display text-[11px] text-slate-300">@ ${Number(pos.entry || 0).toFixed(pxDigits)}</span>
+          <div class="flex items-center gap-1.5">
+            <span class="num-display sensitive-val font-bold ${fp >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${fp >= 0 ? '+' : ''}${fp.toFixed(2)} ${escapeHtml(cur)}</span>
+            ${rMult !== null ? `<span class="num-display rounded px-1.5 py-0.5 text-[11px] font-bold ${rMult >= 0 ? 'bg-emerald-500/20 text-emerald-200' : 'bg-rose-500/20 text-rose-200'}">${rMult >= 0 ? '+' : ''}${rMult.toFixed(2)}R</span>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderThreePairCards(bot, decisions) {
+      const symWrap = document.getElementById('botSymbolCards');
+      if (!symWrap || !bot) return {};
+      const cur = bot.currency || 'USC';
+      const snaps = Array.isArray(bot.symbol_snapshots) ? bot.symbol_snapshots : [];
+      const sd = (bot.structural_desk && typeof bot.structural_desk === 'object') ? bot.structural_desk : {};
+      const quotes = (sd.quotes && typeof sd.quotes === 'object') ? sd.quotes : {};
+      const rules = Array.isArray(sd.rules) ? sd.rules : [];
+      const ops = Array.isArray(bot.open_positions) ? bot.open_positions : [];
+      const win = detectLondonBstWindow(bot);
+
+      const xauSnap = snaps.find((s) => String(s.symbol || '').toUpperCase().includes('XAU')) || {};
+      const eurSnap = snaps.find((s) => String(s.symbol || '').toUpperCase().includes('EUR')) || {};
+      const jpySnap = snaps.find((s) => String(s.symbol || '').toUpperCase().includes('JPY')) || {};
+
+      const xauQuote = quotes.XAUUSDc || quotes.XAUUSD || {};
+      const eurQuote = quotes.EURUSDc || quotes.EURUSD || {};
+      const jpyQuote = quotes.USDJPYc || quotes.USDJPY || {};
+
+      const xauPos = ops.find((p) => String(p.symbol || '').toUpperCase().includes('XAU')) || null;
+      const eurPos = ops.find((p) => String(p.symbol || '').toUpperCase().includes('EUR')) || null;
+      const jpyPos = ops.find((p) => String(p.symbol || '').toUpperCase().includes('JPY')) || null;
+
+      const xauPx = Number(xauQuote.price || xauSnap.price || bot.price || 0);
+      const eurPx = Number(eurQuote.price || eurSnap.price || 0);
+      const jpyPx = Number(jpyQuote.price || jpySnap.price || 0);
+
+      const symPriceMap = {};
+      if (xauPx > 0) symPriceMap.XAUUSDC = xauPx;
+      if (eurPx > 0) symPriceMap.EURUSDC = eurPx;
+      if (jpyPx > 0) symPriceMap.USDJPYC = jpyPx;
+
+      // Fallback spark for XAU from recent decisions if quotes.XAUUSDc.spark not provided
+      const xauDecSpark = (Array.isArray(decisions) ? decisions : [])
+        .filter((d) => String(d.symbol || '').toUpperCase().includes('XAU') && Number(d.price) > 0)
+        .slice(0, 12)
+        .map((d) => Number(d.price))
+        .reverse();
+      const xauSpark = Array.isArray(xauQuote.spark) && xauQuote.spark.length >= 2
+        ? xauQuote.spark
+        : (Array.isArray(xauSnap.spark) && xauSnap.spark.length >= 2 ? xauSnap.spark : xauDecSpark);
+      const eurSpark = Array.isArray(eurQuote.spark) ? eurQuote.spark : [];
+      const jpySpark = Array.isArray(jpyQuote.spark) ? jpyQuote.spark : [];
+
+      const pal = getThemePalette();
+
+      // --- 1) XAUUSDc Card ---
+      const xauOpen = xauPos ? 1 : Number(xauSnap.open_count || 0);
+      const xauGlow = xauPos ? (String(xauPos.side || '').toLowerCase() === 'buy' ? 'pair-card-in-buy' : 'pair-card-in-sell') : 'border-amber-500/25';
+      const xauSpread = xauQuote.spread_label || xauSnap.spread_label || `$${Number(bot.spread_usd || 0).toFixed(2)}`;
+      const xauStrat = xauSnap.strategy || bot.strategy_name || 'auto';
+      const xauRisk = Number(xauSnap.risk_pct || bot.risk_per_trade_pct || 2.0);
+      const xauScore = Number(xauSnap.score ?? bot.confluence_score ?? 0);
+      const xauH4 = xauSnap.h4_trend || bot.h4_trend || '-';
+      const xauH1 = xauSnap.h1_trend || bot.h1_trend || '-';
+      const xauVol = xauSnap.volatility || xauSnap.atr_label || xauSnap.regime || bot.regime || '-';
+      const tomBadgeHtml = sd.is_tom_active
+        ? `<span class="rounded-full border border-amber-400/50 bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-200">✨ TOM +${Number(sd.xau_tom_boost_points || 5)}</span>`
+        : '';
+
+      const xauCardHtml = `<div class="glass-card flex flex-col justify-between rounded-2xl border ${xauGlow} p-4 space-y-3">
+        <div class="space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded-lg bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-300">XAUUSDc</span>
+                ${tomBadgeHtml}
+              </div>
+              <p class="num-display price-num mt-1 text-xl font-bold text-white">${xauPx > 0 ? xauPx.toFixed(2) : '--'}</p>
+            </div>
+            <div class="flex flex-col items-end gap-1">
+              <span class="num-display rounded-full px-2 py-0.5 text-[11px] font-bold ${xauOpen > 0 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'}">${xauOpen > 0 ? `${xauOpen}/1 LIVE` : '0/1'}</span>
+              <span class="text-[11px] text-slate-400">Spread <strong class="num-display text-slate-200">${escapeHtml(xauSpread)}</strong></span>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-800/80 bg-slate-950/55 px-2.5 py-1.5">
+            <div class="pair-sparkline">${renderMiniSparklineSvg(xauSpark, '#f59e0b', 'rgba(245, 158, 11, 0.14)', 'รอข้อมูลราคาสด')}</div>
+          </div>
+
+          ${renderInlineCardPositionBox(xauPos, cur, 2)}
+
+          <div class="grid grid-cols-3 gap-1.5 text-center text-[11.5px]">
+            <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-1.5 py-1.5">
+              <p class="text-[10.5px] text-slate-400">H4 / H1</p>
+              <p class="mt-0.5 truncate font-bold text-slate-100">${escapeHtml(xauH4)} / ${escapeHtml(xauH1)}</p>
+            </div>
+            <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-1.5 py-1.5">
+              <p class="text-[10.5px] text-slate-400">Volatility</p>
+              <p class="mt-0.5 truncate font-bold text-indigo-300">${escapeHtml(xauVol)}</p>
+            </div>
+            <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-1.5 py-1.5">
+              <p class="text-[10.5px] text-slate-400">Score</p>
+              <p class="num-display accent-text mt-0.5 font-bold">${xauScore}/100</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800/80 pt-2.5 text-[11.5px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
+          <span>กลยุทธ์: <strong class="text-slate-200">${escapeHtml(xauStrat)}</strong></span>
+          <span>Risk <strong class="num-display text-white">${xauRisk.toFixed(2)}%</strong></span>
+        </div>
+      </div>`;
+
+      // --- 2) EURUSDc Card ---
+      const eurRule = rules.find((r) => r && (r.rule_id === 'eur_london_short' || String(r.symbol || '').toUpperCase().includes('EUR'))) || {};
+      const eurOpen = eurPos ? 1 : (String(eurRule.status || '').toUpperCase() === 'OPEN' ? 1 : Number(eurSnap.open_count || 0));
+      const eurGlow = eurPos ? (String(eurPos.side || '').toLowerCase() === 'buy' ? 'pair-card-in-buy' : 'pair-card-in-sell') : 'accent-border';
+      const eurDigits = Number(eurQuote.digits || eurSnap.digits || 5);
+      const eurSpread = eurQuote.spread_label || (eurQuote.spread_pips != null ? `${Number(eurQuote.spread_pips).toFixed(1)} pips` : (eurSnap.spread_label || '-'));
+      const eurRisk = eurRule.risk_pct != null ? Number(eurRule.risk_pct) : Number(eurSnap.risk_pct || 1.0);
+      const eurWindow = eurRule.window_th || `${win.xauEurLabel}-${win.eurExitLabel}`;
+      const eurStatusMeta = formatRuleStatusPill(eurRule.status, eurRule.shadow_paused);
+      const eurPausedBanner = eurRule.shadow_paused
+        ? `<div class="rounded-xl border border-rose-500/45 bg-rose-950/45 px-2.5 py-2 text-[11.5px] text-rose-200">
+            <strong class="font-bold text-rose-300">⚠️ SHADOW PAUSED</strong>
+            ${eurRule.pause_reason ? `<span class="ml-1 text-rose-200/90">— ${escapeHtml(eurRule.pause_reason)}</span>` : ''}
+          </div>`
+        : '';
+
+      const eurCardHtml = `<div class="glass-card flex flex-col justify-between rounded-2xl border ${eurGlow} p-4 space-y-3">
+        <div class="space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="pill-theme-active rounded-lg px-2 py-0.5 text-xs font-bold">EURUSDc</span>
+                <span class="rounded-full px-2 py-0.5 text-[10.5px] font-bold ${eurStatusMeta.cls}">${escapeHtml(eurStatusMeta.text)}</span>
+              </div>
+              <p class="num-display price-num mt-1 text-xl font-bold text-white">${eurPx > 0 ? eurPx.toFixed(eurDigits) : '--'}</p>
+            </div>
+            <div class="flex flex-col items-end gap-1">
+              <span class="num-display rounded-full px-2 py-0.5 text-[11px] font-bold ${eurOpen > 0 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'}">${eurOpen > 0 ? `${eurOpen}/1 LIVE` : '0/1'}</span>
+              <span class="text-[11px] text-slate-400">Spread <strong class="num-display text-slate-200">${escapeHtml(eurSpread)}</strong></span>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-800/80 bg-slate-950/55 px-2.5 py-1.5">
+            <div class="pair-sparkline">${renderMiniSparklineSvg(eurSpark, pal.accent1, `rgba(${pal.accentRgb}, 0.14)`, 'รอข้อมูลราคาสด')}</div>
+          </div>
+
+          ${renderInlineCardPositionBox(eurPos, cur, eurDigits)}
+          ${eurPausedBanner}
+
+          <div class="grid grid-cols-2 gap-1.5 text-[11.5px]">
+            <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1.5">
+              <p class="text-[10.5px] text-slate-400">รอบเวลา (อังคาร–ศุกร์)</p>
+              <p class="num-display mt-0.5 font-bold text-slate-100">${escapeHtml(eurWindow)} น.</p>
+            </div>
+            <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1.5">
+              <p class="text-[10.5px] text-slate-400">Dynamic Risk / Exit</p>
+              <p class="num-display mt-0.5 font-bold text-white">${eurRisk.toFixed(2)}% • ${eurRule.auto_exit_enabled ? 'AUTO' : 'MANUAL'}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800/80 pt-2.5 text-[11.5px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
+          <span>กลยุทธ์: <strong class="text-slate-200">EUR London Short</strong></span>
+          <span>PF <strong class="num-display ${Number(eurRule.rolling_pf || 0) >= 1.2 ? 'text-emerald-300' : 'text-amber-300'}">${eurRule.rolling_pf != null ? Number(eurRule.rolling_pf).toFixed(2) : '-'}</strong></span>
+        </div>
+      </div>`;
+
+      // --- 3) USDJPYc Card ---
+      const jpyRules = rules.filter((r) => r && (String(r.symbol || '').toUpperCase().includes('JPY') || String(r.rule_id || '').includes('gotobi')));
+      const jpyRule = jpyRules.find((r) => String(r.status || '').toUpperCase() === 'OPEN')
+        || jpyRules.find((r) => r.active_today)
+        || jpyRules[0]
+        || {};
+      const jpyOpen = jpyPos ? 1 : (String(jpyRule.status || '').toUpperCase() === 'OPEN' ? 1 : Number(jpySnap.open_count || 0));
+      const jpyGlow = jpyPos ? (String(jpyPos.side || '').toLowerCase() === 'buy' ? 'pair-card-in-buy' : 'pair-card-in-sell') : 'border-violet-500/30';
+      const jpyDigits = Number(jpyQuote.digits || jpySnap.digits || 3);
+      const jpySpread = jpyQuote.spread_label || (jpyQuote.spread_pips != null ? `${Number(jpyQuote.spread_pips).toFixed(1)} pips` : '-');
+      const jpyRisk = jpyRule.risk_pct != null ? Number(jpyRule.risk_pct) : 1.5;
+      const jpyWindow = jpyRule.window_th || '07:30-09:30';
+      const jpyStatusMeta = formatRuleStatusPill(jpyRule.status, jpyRule.shadow_paused);
+      const todayGotobi = String(sd.today_gotobi || 'NONE').toUpperCase();
+      const isGotobiToday = todayGotobi !== 'NONE' && todayGotobi !== '';
+      const nextGotobiDate = sd.next_gotobi_date ? shortDate(sd.next_gotobi_date) : '-';
+      const nextGotobiType = formatGotobiLabel(sd.next_gotobi_type);
+      const gotobiHeadline = isGotobiToday
+        ? `<span class="text-emerald-300 font-bold">วันนี้: ${escapeHtml(formatGotobiLabel(todayGotobi))}</span>`
+        : `<span class="text-slate-300 font-semibold">ถัดไป: ${escapeHtml(nextGotobiDate)} (${escapeHtml(nextGotobiType)})</span>`;
+      const jpyPausedBanner = jpyRule.shadow_paused
+        ? `<div class="rounded-xl border border-rose-500/45 bg-rose-950/45 px-2.5 py-2 text-[11.5px] text-rose-200">
+            <strong class="font-bold text-rose-300">⚠️ SHADOW PAUSED</strong>
+            ${jpyRule.pause_reason ? `<span class="ml-1 text-rose-200/90">— ${escapeHtml(jpyRule.pause_reason)}</span>` : ''}
+          </div>`
+        : '';
+
+      const jpyCardHtml = `<div class="glass-card flex flex-col justify-between rounded-2xl border ${jpyGlow} p-4 space-y-3">
+        <div class="space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded-lg bg-violet-500/20 px-2 py-0.5 text-xs font-bold text-violet-300">USDJPYc</span>
+                <span class="rounded-full px-2 py-0.5 text-[10.5px] font-bold ${jpyStatusMeta.cls}">${escapeHtml(jpyStatusMeta.text)}</span>
+              </div>
+              <p class="num-display price-num mt-1 text-xl font-bold text-white">${jpyPx > 0 ? jpyPx.toFixed(jpyDigits) : '--'}</p>
+            </div>
+            <div class="flex flex-col items-end gap-1">
+              <span class="num-display rounded-full px-2 py-0.5 text-[11px] font-bold ${jpyOpen > 0 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'}">${jpyOpen > 0 ? `${jpyOpen}/1 LIVE` : '0/1'}</span>
+              <span class="text-[11px] text-slate-400">Spread <strong class="num-display text-slate-200">${escapeHtml(jpySpread)}</strong></span>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-800/80 bg-slate-950/55 px-2.5 py-1.5">
+            <div class="pair-sparkline">${renderMiniSparklineSvg(jpySpark, '#a78bfa', 'rgba(167, 139, 250, 0.16)', 'รอข้อมูลราคาสด')}</div>
+          </div>
+
+          ${renderInlineCardPositionBox(jpyPos, cur, jpyDigits)}
+          ${jpyPausedBanner}
+
+          <div class="rounded-lg border ${isGotobiToday ? 'border-emerald-500/35 bg-emerald-950/25' : 'border-slate-800 bg-slate-900/80'} px-2.5 py-1.5 text-[11.5px]">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              ${gotobiHeadline}
+              <span class="num-display text-[11px] text-slate-300">${escapeHtml(jpyWindow)} น.</span>
+            </div>
+            ${isGotobiToday && sd.next_gotobi_date ? `<p class="mt-0.5 text-[10.5px] text-slate-400">รอบถัดไป: ${escapeHtml(nextGotobiDate)} (${escapeHtml(nextGotobiType)})</p>` : ''}
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800/80 pt-2.5 text-[11.5px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
+          <span>กลยุทธ์: <strong class="text-slate-200">${escapeHtml(jpyRule.rule_id === 'gotobi_short' ? 'Gotobi Short' : 'Gotobi Long')}</strong></span>
+          <span>Risk <strong class="num-display text-white">${jpyRisk.toFixed(2)}%</strong> • ${jpyRule.auto_exit_enabled !== false ? 'AUTO' : 'MANUAL'}</span>
+        </div>
+      </div>`;
+
+      symWrap.innerHTML = xauCardHtml + eurCardHtml + jpyCardHtml;
+      return symPriceMap;
+    }
+
+    function renderDailySummaryBreakdownCard(bot) {
+      const subEl = document.getElementById('botDailySummarySub');
+      const badgeEl = document.getElementById('botDailySummaryBadge');
+      const bodyEl = document.getElementById('botDailySummaryBody');
+      if (!bodyEl) return;
+
+      const cur = (bot && bot.currency) || 'USC';
+      const snap = state.data && state.data.latestDailySummary;
+      const s = (snap && snap.summary && typeof snap.summary === 'object') ? snap.summary : null;
+      const sd = (bot && bot.structural_desk && typeof bot.structural_desk === 'object') ? bot.structural_desk : {};
+
+      const sign = (n, d = 2) => `${Number(n || 0) >= 0 ? '+' : ''}${Number(n || 0).toFixed(d)}`;
+
+      let windowTxt = (s && s.window) || '06:00–06:00 น. (24h รวม Gotobi + EUR + XAU)';
+      let symTxt = (s && s.symbol) ? String(s.symbol).split('+').map((x) => x.trim()).join(' + ') : 'XAUUSDc + USDJPYc + EURUSDc';
+      let totalPnl = s && s.total_pnl != null ? Number(s.total_pnl) : Number((bot && bot.daily_pnl) || 0);
+      let dailyPct = s && s.daily_pnl_pct != null ? Number(s.daily_pnl_pct) : Number((bot && bot.daily_pnl_pct) || 0);
+
+      let techCnt = 0, techPnl = 0, structCnt = 0, structPnl = 0;
+      if (s && s.breakdown && typeof s.breakdown === 'object') {
+        techCnt = Number(s.breakdown.technical_count) || 0;
+        techPnl = Number(s.breakdown.technical_pnl) || 0;
+        structCnt = Number(s.breakdown.structural_count) || 0;
+        structPnl = Number(s.breakdown.structural_pnl) || 0;
+      } else {
+        const todayIso = formatBangkokYmd(getSharedAnchorDate());
+        const usdToAcct = String(cur).toUpperCase() === 'USC' ? 100 : 1;
+        const todayAuto = (Array.isArray(state.data.trades) ? state.data.trades : [])
+          .filter((t) => String(t.date || '').slice(0, 10) === todayIso && /\[AUTOBOT\]/i.test((t.setup || '') + ' ' + (t.notes || '')));
+        todayAuto.forEach((t) => {
+          const text = ((t.pair || '') + ' ' + (t.setup || '')).toUpperCase();
+          const pnlVal = Number(((Number(t.pnl_usd) || 0) * usdToAcct).toFixed(2));
+          if (text.includes('JPY') || text.includes('EUR') || text.includes('GOTOBI') || text.includes('LONDON')) {
+            structCnt += 1;
+            structPnl += pnlVal;
+          } else {
+            techCnt += 1;
+            techPnl += pnlVal;
+          }
+        });
+      }
+
+      // Structural Journal summary (from daily summary or aggregated from structural_desk.journal_summary)
+      let jTrades = 0, jLivePips = null, jBasePips = null;
+      const sj = s && s.structural_journal && typeof s.structural_journal === 'object' ? s.structural_journal : null;
+      if (sj && (sj.live_trades != null || sj.live_avg_pips != null)) {
+        jTrades = Number(sj.live_trades) || 0;
+        jLivePips = Number(sj.live_avg_pips || 0);
+        jBasePips = Number(sj.baseline_avg_pips || 0);
+      } else if (sd.journal_summary && typeof sd.journal_summary === 'object') {
+        const vals = Object.values(sd.journal_summary).filter((v) => v && typeof v === 'object');
+        if (vals.length) {
+          jTrades = vals.reduce((acc, v) => acc + (Number(v.live_trades || v.trades || 0)), 0);
+          const wLive = vals.reduce((acc, v) => acc + (Number(v.live_avg_pips || 0) * Math.max(1, Number(v.live_trades || v.trades || 1))), 0);
+          const wBase = vals.reduce((acc, v) => acc + (Number(v.baseline_avg_pips || 0) * Math.max(1, Number(v.live_trades || v.trades || 1))), 0);
+          const wTot = vals.reduce((acc, v) => acc + Math.max(1, Number(v.live_trades || v.trades || 1)), 0);
+          jLivePips = wTot ? wLive / wTot : 0;
+          jBasePips = wTot ? wBase / wTot : 0;
+        }
+      }
+
+      if (subEl) subEl.textContent = `${snap && snap.session_date ? `รอบ ${snap.session_date} • ` : ''}${windowTxt} • ${symTxt}`;
+      if (badgeEl) {
+        badgeEl.textContent = `${sign(totalPnl)} ${cur} (${sign(dailyPct)}%)`;
+        badgeEl.className = 'num-display sensitive-val rounded-full px-2.5 py-1 text-xs font-semibold ' + (totalPnl >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300');
+      }
+
+      bodyEl.innerHTML = `
+        <div class="rounded-xl border border-amber-500/25 bg-slate-950/60 p-3 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-amber-300">XAU Technical</span>
+            <span class="num-display rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-200">${techCnt} ไม้</span>
+          </div>
+          <p class="num-display sensitive-val text-base font-bold ${techPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${sign(techPnl)} ${escapeHtml(cur)}</p>
+          <p class="text-[11px] text-slate-400">เทรดทอง MTF Confluence + TOM Boost</p>
+        </div>
+        <div class="rounded-xl border border-violet-500/25 bg-slate-950/60 p-3 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-violet-300">Gotobi / EUR</span>
+            <span class="num-display rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-200">${structCnt} ไม้</span>
+          </div>
+          <p class="num-display sensitive-val text-base font-bold ${structPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${sign(structPnl)} ${escapeHtml(cur)}</p>
+          <p class="text-[11px] text-slate-400">USDJPYc Gotobi + EURUSDc London</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-sky-300">Structural Journal</span>
+            <span class="num-display rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-200">${jTrades} ไม้จริง</span>
+          </div>
+          <p class="num-display text-sm font-bold ${jLivePips !== null && jBasePips !== null && jLivePips >= jBasePips ? 'text-emerald-300' : 'text-amber-300'}">${jLivePips !== null ? `Live ${sign(jLivePips, 1)}p vs Base ${sign(jBasePips, 1)}p` : 'รอสะสมสถิติจริง'}</p>
+          <p class="text-[11px] text-slate-400">Execution จริงเทียบ Backtest Baseline</p>
+        </div>
+      `;
+    }
+
     function renderAutobotSection(bot, decisions) {
       const badge = document.getElementById('botLiveBadge');
       const modeBadge = document.getElementById('botModeBadge');
@@ -2857,8 +3496,10 @@
       }
 
       if (!bot) {
-        if (badge) { badge.className = 'inline-flex rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-400'; badge.textContent = 'ยังไม่มีข้อมูล'; }
-        if (modeBadge) modeBadge.textContent = '-';
+        if (badge) { badge.className = 'inline-flex rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-400'; badge.textContent = '● OFFLINE'; }
+        if (modeBadge) modeBadge.classList.add('hidden');
+        render24hTimeline(null);
+        renderDailySummaryBreakdownCard(null);
         const posList = document.getElementById('botOpenPosList');
         if (posList) {
           posList.innerHTML = renderEmptyState({ icon: 'shield-check', title: 'ไม่มีออเดอร์ที่เปิดอยู่', subtitle: 'ระบบกำลังเฝ้ารอสัญญาณที่มีความน่าจะเป็นสูง' });
@@ -2868,7 +3509,6 @@
         updateBotHeartbeatBanner(bot);
         const cur = bot.currency || 'USD';
         const fmtMoney = (v) => Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur;
-        if (modeBadge) modeBadge.textContent = `${bot.account_type || 'DEMO'} • ${bot.mode || 'DEMO_LIVE'}`;
 
         document.getElementById('botBalance').textContent = fmtMoney(bot.balance);
         document.getElementById('botEquitySub').textContent = `Equity: ${fmtMoney(bot.equity)} (Float ${Number(bot.floating_pnl) >= 0 ? '+' : ''}${Number(bot.floating_pnl || 0).toFixed(2)})`;
@@ -2888,8 +3528,10 @@
         bar.style.width = (dPct < 0 ? lossRatio : gainRatio) + '%';
         bar.className = 'h-full rounded-full transition-all ' + (dPct > 0 ? 'bg-emerald-400' : (dPct === 0 ? 'bg-slate-600' : (lossRatio >= 75 ? 'bg-rose-500' : 'bg-amber-400')));
 
-        document.getElementById('botPrice').textContent = `${bot.symbol || 'XAUUSD'} ${Number(bot.price || 0).toFixed(2)}`;
-        document.getElementById('botPosSpreadSub').textContent = `ถือ ${bot.open_positions_count || 0}/${bot.max_open_positions || 2} ไม้ • Spread $${Number(bot.spread_usd || 0).toFixed(2)}`;
+        const ops = Array.isArray(bot.open_positions) ? bot.open_positions : [];
+        const maxSlots = Math.max(3, Number(bot.max_open_positions || 3));
+        document.getElementById('botPrice').textContent = `${bot.symbol || 'XAUUSDc'} ${Number(bot.price || 0).toFixed(2)}`;
+        document.getElementById('botPosSpreadSub').textContent = `ถือ ${ops.length || bot.open_positions_count || 0}/${maxSlots} ไม้ • Spread $${Number(bot.spread_usd || 0).toFixed(2)}`;
         document.getElementById('botScore').textContent = `${bot.confluence_score || 0} / 100`;
         document.getElementById('botStratSub').textContent = 'Strategy: ' + (bot.strategy_name || 'auto');
         document.getElementById('botRegimeBadge').textContent = bot.regime || 'Range';
@@ -2902,100 +3544,36 @@
         algoEl.textContent = bot.algo_enabled === false ? 'MT5 Algo: ปิดอยู่!' : 'MT5 Algo: พร้อมทำงาน';
         algoEl.className = bot.algo_enabled === false ? 'font-semibold text-rose-400' : 'text-emerald-400';
 
-        // Multi-Pair Live Cards
-        const symPriceMap = {};
-        const symWrap = document.getElementById('botSymbolCards');
-        const snaps = Array.isArray(bot.symbol_snapshots) && bot.symbol_snapshots.length
-          ? bot.symbol_snapshots
-          : [{
-              symbol: bot.symbol || 'XAUUSDc',
-              digits: 2,
-              price: Number(bot.price || 0),
-              spread_label: `$${Number(bot.spread_usd || 0).toFixed(2)}`,
-              strategy: bot.strategy_name || 'auto',
-              regime: bot.regime || 'Range',
-              h4_trend: bot.h4_trend || '-',
-              h1_trend: bot.h1_trend || '-',
-              signal: bot.m15_signal || 'WAIT',
-              score: Number(bot.confluence_score || 0),
-              open_count: Number(bot.open_positions_count || 0),
-              max_open: Number(bot.max_open_positions || 4),
-              risk_pct: Number(bot.risk_per_trade_pct || 2.0),
-              max_hold_hours: 0,
-              news_status: bot.news_status || 'CLEAR',
-              news_currencies: ['USD'],
-              reason: bot.last_message || '-',
-            }];
-        snaps.forEach((s) => {
-          if (s && s.symbol && Number(s.price) > 0) symPriceMap[String(s.symbol).toUpperCase()] = Number(s.price);
-        });
-
-        if (symWrap) {
-          symWrap.innerHTML = snaps.map((s) => {
-            const isEur = String(s.symbol || '').toUpperCase().includes('EUR');
-            const digits = Number(s.digits) || (isEur ? 5 : 2);
-            const accentBorder = isEur ? 'accent-border' : 'border-amber-500/25';
-            const titleColor = isEur ? 'accent-text' : 'text-amber-300';
-            const badgeBg = isEur ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300';
-            const sig = String(s.signal || 'WAIT');
-            const sigCls = sig === 'Buy' ? 'bg-emerald-500/20 text-emerald-300' : (sig === 'Sell' ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-300');
-            const newsStat = String(s.news_status || 'CLEAR');
-            const newsCls = newsStat === 'BLACKOUT_ACTIVE' ? 'bg-rose-500/20 text-rose-300' : (newsStat === 'CLEAR' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/20 text-amber-300');
-            const ccyTxt = Array.isArray(s.news_currencies) && s.news_currencies.length ? s.news_currencies.join('+') : (isEur ? 'USD+EUR' : 'USD');
-            return `<div class="glass-card rounded-2xl border ${accentBorder} p-4 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="rounded-lg px-2 py-0.5 text-xs font-bold ${badgeBg}">${escapeHtml(s.symbol)}</span>
-                  <span class="num-display price-num text-base font-bold ${titleColor}">${Number(s.price || 0).toFixed(digits)}</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-[11px]">
-                  <span class="rounded-full px-2 py-0.5 font-semibold ${sigCls}">${escapeHtml(sig)} (${Number(s.score || 0)})</span>
-                  <span class="rounded-full px-2 py-0.5 font-semibold ${newsCls}">${escapeHtml(ccyTxt)} ${escapeHtml(newsStat)}</span>
-                </div>
-              </div>
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
-                <span>ถือ <strong class="num-display text-white">${Number(s.open_count || 0)}/${Number(s.max_open || 2)}</strong> ไม้</span>
-                <span>Risk <strong class="num-display text-white">${Number(s.risk_pct || 0).toFixed(2)}%</strong></span>
-                <span>Spread <strong class="num-display text-slate-200">${escapeHtml(s.spread_label || '-')}</strong></span>
-                <span>Strategy <strong class="text-slate-200">${escapeHtml(s.strategy || '-')}</strong></span>
-                ${Number(s.max_hold_hours) > 0 ? `<span class="rounded bg-indigo-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-300">Time-Stop ≤${Number(s.max_hold_hours).toFixed(0)}h</span>` : ''}
-              </div>
-              <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
-                <div class="rounded-lg border border-slate-800 bg-slate-900/80 py-1"><span class="text-slate-400">H4:</span> <strong class="text-slate-100">${escapeHtml(s.h4_trend || '-')}</strong></div>
-                <div class="rounded-lg border border-slate-800 bg-slate-900/80 py-1"><span class="text-slate-400">H1:</span> <strong class="text-slate-100">${escapeHtml(s.h1_trend || '-')}</strong></div>
-                <div class="rounded-lg border border-slate-800 bg-slate-900/80 py-1"><span class="text-slate-400">Regime:</span> <strong class="text-indigo-300">${escapeHtml(s.regime || '-')}</strong></div>
-              </div>
-              <p class="truncate text-xs text-slate-400" title="${escapeHtml(s.reason || '')}">${escapeHtml(s.reason || '-')}</p>
-            </div>`;
-          }).join('');
-        }
+        // Render 3 Equal Pair Cards (XAUUSDc • EURUSDc • USDJPYc)
+        const symPriceMap = renderThreePairCards(bot, decisions);
 
         // Open Positions with SL -> Entry -> Live -> TP Visual Track
-        const ops = Array.isArray(bot.open_positions) ? bot.open_positions : [];
         document.getElementById('botOpenPosCount').textContent = ops.length + ' ไม้';
         const posListEl = document.getElementById('botOpenPosList');
         if (posListEl) {
           if (!ops.length) {
-            posListEl.innerHTML = renderEmptyState({ icon: 'shield-check', title: 'ไม่มีออเดอร์ที่บอทถืออยู่', subtitle: 'พร้อมเปิดไม้เมื่อผ่านเกณฑ์ Confluence & News Filter' });
+            posListEl.innerHTML = renderEmptyState({ icon: 'shield-check', title: 'ไม่มีออเดอร์ที่บอทถืออยู่', subtitle: 'พร้อมเปิดไม้เมื่อผ่านเกณฑ์ทั้ง 3 คู่เงิน (XAUUSDc • EURUSDc • USDJPYc)' });
             refreshIcons(posListEl);
           } else {
             posListEl.innerHTML = ops.map((p) => {
               const isBuy = String(p.side || '').toLowerCase() === 'buy';
               const fp = Number(p.floating_pnl || 0);
               const symTag = p.symbol ? String(p.symbol) : (bot.symbol || '');
-              const pxDigits = (Number(p.entry || 0) > 0 && Number(p.entry || 0) < 20) ? 5 : 2;
-              const livePx = p.current_price || symPriceMap[symTag.toUpperCase()] || (symTag.toUpperCase() === String(bot.symbol || '').toUpperCase() ? bot.price : null);
+              const symUp = symTag.toUpperCase();
+              const pxDigits = symUp.includes('JPY') ? 3 : ((symUp.includes('EUR') || (Number(p.entry || 0) > 0 && Number(p.entry || 0) < 20)) ? 5 : 2);
+              const livePx = p.current_price || symPriceMap[symUp] || (symUp === String(bot.symbol || '').toUpperCase() ? bot.price : null);
               const rBadge = p.r_multiple != null
                 ? `<span class="num-display rounded-full px-2 py-0.5 text-[11px] font-bold ${Number(p.r_multiple) >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${Number(p.r_multiple) >= 0 ? '+' : ''}${Number(p.r_multiple).toFixed(2)}R</span>`
                 : '';
               const trackHtml = renderOpenPositionTrackHtml(p, livePx, pxDigits);
+              const symBadgeCls = symUp.includes('JPY') ? 'bg-violet-500/20 text-violet-300' : (symUp.includes('EUR') ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300');
 
               return `<div class="py-3 first:pt-1 last:pb-1">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="num-display font-bold text-white">#${escapeHtml(p.ticket || '-')}</span>
-                    ${symTag ? `<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-semibold text-slate-200">${escapeHtml(symTag)}</span>` : ''}
-                    <span class="rounded px-1.5 py-0.5 text-[11px] font-semibold ${isBuy ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(p.side)} ${escapeHtml(p.lot)}</span>
+                    ${symTag ? `<span class="rounded px-1.5 py-0.5 text-[11px] font-bold ${symBadgeCls}">${escapeHtml(symTag)}</span>` : ''}
+                    <span class="rounded px-1.5 py-0.5 text-[11px] font-bold ${isBuy ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${escapeHtml(p.side)} ${escapeHtml(p.lot)}</span>
                     ${rBadge}
                   </div>
                   <div class="text-right">
@@ -3025,11 +3603,13 @@
         );
         const events = bot.next_news || [];
         document.getElementById('botNewsList').innerHTML = !events.length
-          ? '<div class="py-4 text-center text-slate-500">ไม่มีข่าว USD/EUR High/Medium ใกล้ๆ</div>'
+          ? '<div class="py-4 text-center text-slate-500">ไม่มีข่าว USD / EUR / JPY High/Medium ใกล้ๆ</div>'
           : events.map((ev) => {
               const isHigh = ev.impact === 'High';
               const evCcy = String(ev.currency || 'USD').toUpperCase();
-              const ccyCls = evCcy === 'EUR' ? 'pill-theme-active' : 'bg-slate-800 text-slate-300';
+              const ccyCls = evCcy === 'JPY'
+                ? 'bg-violet-500/20 text-violet-300 border border-violet-500/35'
+                : (evCcy === 'EUR' ? 'pill-theme-active' : 'bg-slate-800 text-slate-200');
               const eta = ev.minutes_until != null ? (Number(ev.minutes_until) >= 0 ? `อีก ${Number(ev.minutes_until)} น.` : `${Math.abs(Number(ev.minutes_until))} น.ก่อน`) : '';
               return `<div class="flex items-center justify-between gap-2 py-2">
                 <div class="min-w-0"><span class="mr-1 rounded px-1.5 py-0.5 text-[11px] font-bold ${ccyCls}">${escapeHtml(evCcy)}</span><span class="mr-1.5 rounded px-1.5 py-0.5 text-[11px] font-bold ${isHigh ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(ev.impact || '')}</span><span class="font-medium text-slate-200">${escapeHtml(ev.title || '')}</span></div>
@@ -3037,6 +3617,10 @@
               </div>`;
             }).join('');
 
+        // Render 24h Daily Summary Breakdown Card
+        renderDailySummaryBreakdownCard(bot);
+
+        // Unified Scorecard: Structural Rules (USDJPYc Gotobi + EURUSDc London) + XAUUSDc Strategies
         const slipBadge = document.getElementById('botAvgSlippageBadge');
         const scList = document.getElementById('botScorecardList');
         if (slipBadge) {
@@ -3045,32 +3629,94 @@
           slipBadge.className = 'num-display rounded-full px-2.5 py-1 text-xs font-semibold ' + (slip > 0.25 ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 accent-text');
         }
         if (scList) {
+          const cards = [];
+          const sd = (bot.structural_desk && typeof bot.structural_desk === 'object') ? bot.structural_desk : {};
+          const rules = Array.isArray(sd.rules) ? sd.rules : [];
+          const jSum = (sd.journal_summary && typeof sd.journal_summary === 'object') ? sd.journal_summary : {};
+          const ruleNameMap = {
+            gotobi_me_long: 'USDJPYc Gotobi ME Long',
+            gotobi_short: 'USDJPYc Gotobi Short',
+            eur_london_short: 'EURUSDc London Short',
+          };
+          const seenRuleIds = new Set();
+
+          rules.forEach((r) => {
+            if (!r || !r.rule_id) return;
+            seenRuleIds.add(r.rule_id);
+            const js = jSum[r.rule_id] || {};
+            const livePips = r.live_avg_pips != null ? Number(r.live_avg_pips) : (js.live_avg_pips != null ? Number(js.live_avg_pips) : 0);
+            const basePips = r.baseline_avg_pips != null ? Number(r.baseline_avg_pips) : (js.baseline_avg_pips != null ? Number(js.baseline_avg_pips) : 0);
+            const rPf = r.rolling_pf != null ? Number(r.rolling_pf) : (js.rolling_pf != null ? Number(js.rolling_pf) : 0);
+            const rTrades = Number(r.rolling_trades ?? js.live_trades ?? js.trades ?? 0);
+            const paused = Boolean(r.shadow_paused);
+            const isJpy = String(r.symbol || '').toUpperCase().includes('JPY') || r.rule_id.includes('gotobi');
+            const stMeta = formatRuleStatusPill(r.status, paused);
+            const pipsCls = livePips >= basePips ? 'text-emerald-400' : 'text-amber-300';
+            const pfCls = rPf >= 1.3 ? 'text-emerald-400' : (rPf >= 1.0 ? 'text-amber-300' : 'text-rose-400');
+
+            cards.push(`<div class="rounded-xl border ${paused ? 'border-rose-500/45 bg-rose-950/20' : (isJpy ? 'border-violet-500/30 bg-slate-900/80' : 'accent-border bg-slate-900/80')} p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="truncate font-bold ${isJpy ? 'text-violet-200' : 'accent-text'}">${escapeHtml(ruleNameMap[r.rule_id] || r.rule_id)}</span>
+                <span class="rounded-full px-2 py-0.5 text-[10.5px] font-bold ${stMeta.cls}">${escapeHtml(stMeta.text)}</span>
+              </div>
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>${rTrades} ไม้ • Rolling PF <strong class="num-display ${pfCls}">${rPf > 0 ? rPf.toFixed(2) : '-'}</strong></span>
+                <span class="num-display font-semibold ${pipsCls}">${livePips >= 0 ? '+' : ''}${livePips.toFixed(1)}p vs ${basePips >= 0 ? '+' : ''}${basePips.toFixed(1)}p</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>${escapeHtml(r.window_th || '-')} น. • Risk ${Number(r.risk_pct || 0).toFixed(2)}%</span>
+                <span>${r.auto_exit_enabled ? 'AUTO EXIT' : 'MANUAL EXIT'}</span>
+              </div>
+              ${paused && r.pause_reason ? `<p class="text-[11px] text-rose-300">⚠️ ${escapeHtml(r.pause_reason)}</p>` : ''}
+            </div>`);
+          });
+
+          // Include any extra journal_summary keys not already in rules[]
+          Object.keys(jSum).forEach((rk) => {
+            if (seenRuleIds.has(rk) || !jSum[rk] || typeof jSum[rk] !== 'object') return;
+            const js = jSum[rk];
+            const livePips = Number(js.live_avg_pips || 0);
+            const basePips = Number(js.baseline_avg_pips || 0);
+            const rPf = Number(js.rolling_pf || 0);
+            const rTrades = Number(js.live_trades || js.trades || 0);
+            cards.push(`<div class="rounded-xl border border-slate-800 bg-slate-900/80 p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="truncate font-bold text-sky-200">${escapeHtml(ruleNameMap[rk] || rk)}</span>
+                <span class="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10.5px] font-bold text-sky-300">JOURNAL</span>
+              </div>
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>${rTrades} ไม้ • PF <strong class="num-display text-white">${rPf > 0 ? rPf.toFixed(2) : '-'}</strong></span>
+                <span class="num-display font-semibold ${livePips >= basePips ? 'text-emerald-400' : 'text-amber-300'}">${livePips >= 0 ? '+' : ''}${livePips.toFixed(1)}p vs ${basePips >= 0 ? '+' : ''}${basePips.toFixed(1)}p</span>
+              </div>
+            </div>`);
+          });
+
+          // XAUUSDc Technical Strategies
           const sc = bot.strategy_scorecard && typeof bot.strategy_scorecard === 'object' ? bot.strategy_scorecard : {};
-          const keys = Object.keys(sc);
-          if (!keys.length) {
-            scList.innerHTML = '<div class="col-span-full py-3 text-center text-slate-500">รอสะสมข้อมูลเทรดจริงรายกลยุทธ์จาก XAU Auto-Bot</div>';
-          } else {
-            scList.innerHTML = keys.map((k) => {
-              const s = sc[k] || {};
-              const muted = Boolean(s.muted);
-              const pnl = Number(s.total_pnl || 0);
-              return `<div class="rounded-xl border ${muted ? 'border-rose-500/40 bg-rose-950/20' : 'border-slate-800 bg-slate-900/80'} p-3 space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="truncate font-bold text-white">${escapeHtml(k)}</span>
-                  <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${muted ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">${muted ? 'AUTO-MUTED' : 'ACTIVE'}</span>
-                </div>
-                <div class="flex items-center justify-between text-xs text-slate-400">
-                  <span>${Number(s.trades || 0)} ไม้ • WR ${Number(s.win_rate_pct || 0).toFixed(1)}% • PF ${Number(s.profit_factor || 0).toFixed(2)}</span>
-                  <span class="num-display sensitive-val font-semibold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}</span>
-                </div>
-                <div class="flex items-center justify-between text-[11px] text-slate-400">
-                  <span>Min Score: ${Number(s.effective_min_score || 65)} (Weight ${Number(s.score_offset || 0) >= 0 ? '+' : ''}${Number(s.score_offset || 0)})</span>
-                  <span>Slip: ${Number(s.avg_slippage_usd || 0) >= 0 ? '+' : ''}${Number(s.avg_slippage_usd || 0).toFixed(2)}</span>
-                </div>
-                ${muted && s.mute_reason ? `<p class="text-[11px] text-rose-300">เหตุผล: ${escapeHtml(s.mute_reason)}</p>` : ''}
-              </div>`;
-            }).join('');
-          }
+          Object.keys(sc).forEach((k) => {
+            const s = sc[k] || {};
+            const muted = Boolean(s.muted);
+            const pnl = Number(s.total_pnl || 0);
+            cards.push(`<div class="rounded-xl border ${muted ? 'border-rose-500/40 bg-rose-950/20' : 'border-amber-500/20 bg-slate-900/80'} p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="truncate font-bold text-amber-200">XAU • ${escapeHtml(k)}</span>
+                <span class="rounded-full px-2 py-0.5 text-[10.5px] font-bold ${muted ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">${muted ? 'AUTO-MUTED' : 'ACTIVE'}</span>
+              </div>
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>${Number(s.trades || 0)} ไม้ • WR ${Number(s.win_rate_pct || 0).toFixed(1)}% • PF ${Number(s.profit_factor || 0).toFixed(2)}</span>
+                <span class="num-display sensitive-val font-semibold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>Min Score: ${Number(s.effective_min_score || 65)} (Weight ${Number(s.score_offset || 0) >= 0 ? '+' : ''}${Number(s.score_offset || 0)})</span>
+                <span>Slip: ${Number(s.avg_slippage_usd || 0) >= 0 ? '+' : ''}${Number(s.avg_slippage_usd || 0).toFixed(2)}</span>
+              </div>
+              ${muted && s.mute_reason ? `<p class="text-[11px] text-rose-300">เหตุผล: ${escapeHtml(s.mute_reason)}</p>` : ''}
+            </div>`);
+          });
+
+          scList.innerHTML = cards.length
+            ? cards.join('')
+            : '<div class="col-span-full py-3 text-center text-slate-500">รอสะสมข้อมูลเทรดจริงจาก XAUUSDc / USDJPYc / EURUSDc</div>';
         }
       }
 
@@ -3097,9 +3743,11 @@
               const isLoss = String(t.outcome || '').toLowerCase() === 'loss' || pnl < 0;
               const outCls = isWin ? 'bg-emerald-500/15 text-emerald-300' : (isLoss ? 'bg-rose-500/15 text-rose-300' : 'bg-slate-800 text-slate-300');
               const isBuy = String(t.side || '').toLowerCase() === 'buy';
+              const pairUp = String(t.pair || 'XAUUSD').toUpperCase();
+              const pairTxtCls = pairUp.includes('JPY') ? 'text-violet-300' : (pairUp.includes('EUR') ? 'accent-text' : 'text-amber-300');
               return `<tr class="hover:bg-slate-900/60">
                 <td class="whitespace-nowrap px-3 py-2 text-slate-400">${escapeHtml(shortDate(t.date))}</td>
-                <td class="whitespace-nowrap px-2 py-2 font-semibold text-amber-300">${escapeHtml(t.pair || 'XAUUSD')}${t.is_cent ? 'c' : ''}</td>
+                <td class="whitespace-nowrap px-2 py-2 font-semibold ${pairTxtCls}">${escapeHtml(t.pair || 'XAUUSD')}${t.is_cent ? 'c' : ''}</td>
                 <td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded px-1.5 py-0.5 text-[11px] font-semibold ${isBuy ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(t.side || '-')} ${t.lot != null ? Number(t.lot).toFixed(2) : ''}</span></td>
                 <td class="num-display sensitive-val whitespace-nowrap px-2 py-2 text-right font-semibold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</td>
                 <td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${outCls}">${escapeHtml(t.outcome || '-')}</span></td>
@@ -4102,7 +4750,7 @@
         { id: 'tab-overview', title: 'ไปที่แท็บ ภาพรวม (Overview)', hint: '1', icon: 'layout-dashboard', keywords: 'overview ภาพรวม หน้าแรก home 1', run: () => switchTab('overview') },
         { id: 'tab-health', title: 'ไปที่แท็บ สุขภาพ Garmin', hint: '2', icon: 'heart-pulse', keywords: 'health garmin สุขภาพ นอน hrv readiness 2', run: () => switchTab('health') },
         { id: 'tab-finance', title: 'ไปที่แท็บ รายรับ-รายจ่าย (Finance)', hint: '3', icon: 'wallet', keywords: 'finance การเงิน รายรับ รายจ่าย งบ บิล ttb 3', run: () => switchTab('finance') },
-        { id: 'tab-autobot', title: 'ไปที่แท็บ Auto-Bot (XAU + EUR)', hint: '4', icon: 'bot', keywords: 'autobot bot เทรด ทอง xau eur mt5 equity 4', run: () => switchTab('autobot') },
+        { id: 'tab-autobot', title: 'ไปที่แท็บ Auto-Bot (XAU • EUR • JPY)', hint: '4', icon: 'bot', keywords: 'autobot bot เทรด ทอง xau eur jpy usdjpy gotobi mt5 equity 4', run: () => switchTab('autobot') },
         { id: 'ask-flower', title: 'เปิด Flower Concierge (ถาม AI)', hint: 'F', icon: 'sparkles', keywords: 'ask flower ai chat แชต ถาม ผู้ช่วย', run: () => openFlowerDrawer() },
         { id: 'open-budget', title: 'ตั้งงบประมาณรายเดือน', hint: '', icon: 'pie-chart', keywords: 'budget งบ งบประมาณ', run: () => { switchTab('finance'); openModal('budgetModal'); } },
         { id: 'open-recurring', title: 'เพิ่มบิลประจำ / Subscription', hint: '', icon: 'repeat', keywords: 'recurring bill บิลประจำ subscription', run: () => { switchTab('finance'); openModal('recurringModal'); } },

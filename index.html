@@ -28,7 +28,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="./css/app.css?v=17" />
+  <link rel="stylesheet" href="./css/app.css?v=18" />
 </head>
 <body class="min-h-screen antialiased">
   <!-- Living Obsidian Ambient Background -->
@@ -287,19 +287,19 @@
           <div id="ovBudgetsBox" class="mt-3 border-t border-slate-800/80 pt-2.5 text-xs"></div>
         </div>
 
-        <!-- Pillar 3: Auto-Bot (XAUUSDc + EURUSDc) -->
+        <!-- Pillar 3: Auto-Bot (XAUUSDc • EURUSDc • USDJPYc) -->
         <div class="glass-card flex flex-col justify-between rounded-2xl border-amber-500/20 p-3.5 sm:p-4">
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300"><i data-lucide="bot" class="h-4 w-4"></i></span>
                 <div>
-                  <h2 class="text-sm font-bold text-white">Auto-Bot (XAU + EUR)</h2>
+                  <h2 class="text-sm font-bold text-white">Auto-Bot (XAU • EUR • JPY)</h2>
                   <p id="ovBotSub" class="text-[11.5px] text-slate-400">รอซิงก์จาก Exness MT5</p>
                 </div>
               </div>
               <div class="flex items-center gap-1.5">
-                <span id="ovBotBadge" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11.5px] font-semibold text-slate-300">OFFLINE</span>
+                <span id="ovBotBadge" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11.5px] font-semibold text-slate-300">● OFFLINE</span>
                 <button type="button" data-jump-tab="autobot" class="rounded-lg bg-slate-800/90 px-2.5 py-1 text-[11.5px] font-medium text-slate-300 hover:bg-slate-700 hover:text-white">ดูเพิ่ม</button>
               </div>
             </div>
@@ -313,7 +313,7 @@
                 <p id="ovBotDaily" class="num-display sensitive-val text-base font-bold text-emerald-400 sm:text-lg">--</p>
               </div>
             </div>
-            <div id="ovBotPairs" class="grid grid-cols-2 gap-2 text-xs"></div>
+            <div id="ovBotPairs" class="grid grid-cols-1 gap-2 sm:grid-cols-3 text-xs"></div>
             <!-- 7-Day Bot Equity Mini Sparkline -->
             <div class="rounded-xl border border-slate-800/70 bg-slate-950/45 px-2.5 py-1.5">
               <div class="mb-0.5 flex items-center justify-between text-[11px] text-slate-400">
@@ -639,20 +639,20 @@
       </div>
     </section>
 
-    <!-- TAB 4: MULTI-PAIR AUTO-BOT (XAUUSDc + EURUSDc) -->
+    <!-- TAB 4: QUANT AUTO-TRADER 24H (XAUUSDc • EURUSDc • USDJPYc) -->
     <section id="tab-autobot" role="tabpanel" class="hidden space-y-4 sm:space-y-5">
-      <div class="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border-amber-500/25 bg-gradient-to-r from-slate-900/90 via-slate-900/90 to-amber-950/30 p-4">
+      <div class="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border-emerald-500/20 bg-gradient-to-r from-slate-900/92 via-slate-900/90 to-emerald-950/25 p-4">
         <div class="flex items-center gap-3">
           <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
             <i data-lucide="cpu" class="h-6 w-6"></i>
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-sm font-bold text-white sm:text-base">Multi-Pair Auto-Trader (XAUUSDc + EURUSDc)</h2>
-              <span id="botLiveBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-300">OFFLINE</span>
-              <span id="botModeBadge" class="pill-theme-active rounded-full px-2 py-0.5 text-xs font-semibold">-</span>
+              <h2 class="text-sm font-bold text-white sm:text-base">Quant Auto-Trader (XAUUSDc • EURUSDc • USDJPYc)</h2>
+              <span id="botLiveBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-300">● OFFLINE</span>
+              <span id="botModeBadge" class="hidden rounded-full border border-slate-700/80 bg-slate-900/90 px-2 py-0.5 text-[11px] font-semibold text-slate-300">24H</span>
             </div>
-            <p id="botHeartbeatText" class="mt-1 text-xs text-slate-400">รอบทำงาน: 16:00–02:30 เปิดไม้ | 02:30–05:30 ดูแลไม้ | 06:11 สรุปผ่าน Morning Carousel</p>
+            <p id="botHeartbeatText" class="mt-1 text-xs text-slate-400">รอบทำงาน 24 ชม.: 06:00–06:00 น. (Gotobi JPY + EUR London + XAU) • สรุป LINE 06:11 น.</p>
           </div>
         </div>
         <div class="flex flex-col items-start gap-1.5 text-xs sm:items-end">
@@ -662,6 +662,26 @@
           </label>
           <span class="text-[11.5px] text-slate-400">สรุปผลทาง LINE วันละ 1 ครั้งตอน 06:11 น. (Morning Carousel)</span>
         </div>
+      </div>
+
+      <!-- 24h Trading Session Timeline (06:00 -> 06:00 TH) -->
+      <div id="botTimeline24hCard" class="glass-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex min-w-0 items-center gap-2">
+            <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-300">
+              <i data-lucide="clock" class="h-3.5 w-3.5"></i>
+            </span>
+            <p id="botTimelineActiveBanner" class="text-xs font-semibold text-white sm:text-sm">รอบ 24 ชม. (06:00 → 06:00 น.)</p>
+          </div>
+          <div class="flex items-center gap-2 text-[11.5px]">
+            <span id="botTimelineSeasonTag" class="rounded-md border border-slate-700/80 bg-slate-900/90 px-2 py-0.5 font-medium text-slate-300">06:00 → 06:00 น.</span>
+            <span id="botTimelineClock" class="num-display accent-text rounded-md bg-slate-900 px-2 py-0.5 font-bold">--:-- น.</span>
+          </div>
+        </div>
+        <!-- Continuous 24h Bar + Live Needle -->
+        <div id="botTimelineBar" class="timeline-24h-track"></div>
+        <!-- Evenly Spaced Non-Overlapping Milestones -->
+        <div id="botTimelineMilestones" class="grid grid-cols-4 gap-1.5 sm:grid-cols-8"></div>
       </div>
 
       <!-- Opt-in Remote Control Panel -->
@@ -711,8 +731,8 @@
         </div>
       </div>
 
-      <!-- Multi-Pair Live Monitor -->
-      <div id="botSymbolCards" class="grid grid-cols-1 gap-3 md:grid-cols-2"></div>
+      <!-- 3 Equal Pair Cards (XAUUSDc • EURUSDc • USDJPYc) -->
+      <div id="botSymbolCards" class="grid grid-cols-1 gap-3.5 lg:grid-cols-3"></div>
 
       <!-- Bot Open Positions (with SL -> Entry -> Live -> TP Visual Track) -->
       <div id="botOpenPositionsCard" class="glass-card overflow-hidden rounded-2xl">
@@ -760,19 +780,31 @@
 
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-white">Economic News Radar (USD &amp; EUR)</h3>
+            <h3 class="text-sm font-semibold text-white">Economic News Radar (USD • EUR • JPY)</h3>
             <span id="botNewsBadge" class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">CLEAR</span>
           </div>
           <div id="botNewsList" class="divide-y divide-slate-800/70 text-xs"></div>
         </div>
       </div>
 
-      <!-- Live Strategy Scorecard & Execution Slippage -->
+      <!-- 24h Daily Summary Breakdown Card (Technical vs Gotobi/EUR) -->
+      <div id="botDailySummaryCard" class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white">สรุปรอบ 24 ชม. (Technical vs Gotobi/EUR)</h3>
+            <p id="botDailySummarySub" class="text-xs text-slate-400">รอบ 06:00–06:00 น. • XAUUSDc + USDJPYc + EURUSDc</p>
+          </div>
+          <span id="botDailySummaryBadge" class="num-display sensitive-val rounded-full bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-300">--</span>
+        </div>
+        <div id="botDailySummaryBody" class="grid grid-cols-1 gap-2.5 md:grid-cols-3 text-xs"></div>
+      </div>
+
+      <!-- Live Strategy & Structural Scorecard -->
       <div id="botScorecardCard" class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-semibold text-white">Live Strategy Scorecard &amp; Auto-Mute</h3>
-            <p class="text-xs text-slate-400">ผลงานเทรดจริงรายกลยุทธ์ น้ำหนักคะแนน และสถานะพักอัตโนมัติ (ไม่ลด Risk%/Max Open)</p>
+            <h3 class="text-sm font-semibold text-white">Live Strategy &amp; Structural Scorecard</h3>
+            <p class="text-xs text-slate-400">สถิติจริง XAUUSDc Technical + USDJPYc Gotobi + EURUSDc London (Live vs Baseline Pips &amp; Rolling PF)</p>
           </div>
           <span id="botAvgSlippageBadge" class="num-display accent-text rounded-full bg-slate-800 px-2.5 py-1 text-xs font-semibold">Avg Slippage: --</span>
         </div>
@@ -898,10 +930,11 @@
             <h3 class="text-sm font-semibold text-white">Audit Log การวิเคราะห์และตัดสินใจล่าสุด</h3>
             <span id="botDecCount" class="text-xs text-slate-400">0 รายการ</span>
           </div>
-          <div id="botDecFilterBtns" class="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/70 p-0.5 text-[11.5px]">
+          <div id="botDecFilterBtns" class="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/70 p-0.5 text-[11.5px]">
             <button type="button" data-dec-sym="ALL" class="pill-theme-active rounded-lg px-2.5 py-1 font-semibold">ทั้งหมด</button>
             <button type="button" data-dec-sym="XAU" class="rounded-lg px-2.5 py-1 font-semibold text-slate-400 hover:text-white">XAUUSDc</button>
             <button type="button" data-dec-sym="EUR" class="rounded-lg px-2.5 py-1 font-semibold text-slate-400 hover:text-white">EURUSDc</button>
+            <button type="button" data-dec-sym="JPY" class="rounded-lg px-2.5 py-1 font-semibold text-slate-400 hover:text-white">USDJPYc</button>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -1288,8 +1321,8 @@
     <button id="toastActionBtn" type="button" class="btn-theme-soft hidden shrink-0 rounded-lg px-2.5 py-1 text-[11.5px] font-semibold"></button>
   </div>
 
-  <script defer src="./js/offline-queue.js?v=17"></script>
-  <script defer src="./js/app.js?v=17"></script>
-  <script defer src="./js/fx-engine.js?v=17"></script>
+  <script defer src="./js/offline-queue.js?v=18"></script>
+  <script defer src="./js/app.js?v=18"></script>
+  <script defer src="./js/fx-engine.js?v=18"></script>
 </body>
 </html>
