@@ -79,7 +79,28 @@ const ALL_CATEGORIES = [
         { row_number: 10, date: '2026-12-19', type: 'รายจ่าย', category: 'เดินทาง', item: 'เติมน้ำมัน', amount: 500, payment: 'บัตรเครดิต', note: '' },
       ],
       trades: [
-        { row_number: 2, date: '2026-12-25', pair: 'XAUUSD', side: 'Buy', lot: 0.01, pnl_usd: -0.19, outcome: 'Loss', setup: '[AutoBot] trend_pullback | score=77 | Cent (USC)', notes: 'TradeID: #182336540', is_cent: true, currency: 'USC' },
+        { row_number: 2, date: '2026-12-16', pair: 'XAUUSD', side: 'Buy', lot: 0.01, pnl_usd: 0.142, outcome: 'Win', setup: '[AutoBot] micro_bos_continuation | score=81 | Cent (USC)', notes: 'TradeID: #182310112', is_cent: true, currency: 'USC' },
+        { row_number: 3, date: '2026-12-17', pair: 'EURUSD', side: 'Sell', lot: 0.04, pnl_usd: 0.115, outcome: 'Win', setup: '[AutoBot] london_ny_reversion | score=79 | Cent (USC)', notes: 'TradeID: #182312450', is_cent: true, currency: 'USC' },
+        { row_number: 4, date: '2026-12-18', pair: 'XAUUSD', side: 'Sell', lot: 0.01, pnl_usd: -0.098, outcome: 'Loss', setup: '[AutoBot] trend_pullback | score=74 | Cent (USC)', notes: 'TradeID: #182315889', is_cent: true, currency: 'USC' },
+        { row_number: 5, date: '2026-12-19', pair: 'XAUUSD', side: 'Buy', lot: 0.01, pnl_usd: 0.184, outcome: 'Win', setup: '[AutoBot] micro_bos_continuation | score=86 | Cent (USC)', notes: 'TradeID: #182318004', is_cent: true, currency: 'USC' },
+        { row_number: 6, date: '2026-12-22', pair: 'EURUSD', side: 'Buy', lot: 0.04, pnl_usd: 0.165, outcome: 'Win', setup: '[AutoBot] ema_impulse | score=83 | Cent (USC)', notes: 'TradeID: #182322110', is_cent: true, currency: 'USC' },
+        { row_number: 7, date: '2026-12-23', pair: 'XAUUSD', side: 'Buy', lot: 0.01, pnl_usd: -0.125, outcome: 'Loss', setup: '[AutoBot] trend_pullback | score=76 | Cent (USC)', notes: 'TradeID: #182326901', is_cent: true, currency: 'USC' },
+        { row_number: 8, date: '2026-12-24', pair: 'EURUSD', side: 'Sell', lot: 0.04, pnl_usd: 0.212, outcome: 'Win', setup: '[AutoBot] london_ny_reversion | score=85 | Cent (USC)', notes: 'TradeID: #182330218', is_cent: true, currency: 'USC' },
+        { row_number: 9, date: '2026-12-25', pair: 'XAUUSD', side: 'Buy', lot: 0.01, pnl_usd: -0.110, outcome: 'Loss', setup: '[AutoBot] trend_pullback | score=77 | Cent (USC)', notes: 'TradeID: #182336540', is_cent: true, currency: 'USC' },
+        { row_number: 10, date: '2026-12-26', pair: 'XAUUSD', side: 'Buy', lot: 0.01, pnl_usd: 0.260, outcome: 'Win', setup: '[AutoBot] micro_bos_continuation | score=88 | Cent (USC)', notes: 'TradeID: #182340118', is_cent: true, currency: 'USC' },
+        { row_number: 11, date: '2026-12-28', pair: 'EURUSD', side: 'Sell', lot: 0.04, pnl_usd: 0.075, outcome: 'Win', setup: '[AutoBot] eur_auto | score=80 | Cent (USC)', notes: 'TradeID: #182345210', is_cent: true, currency: 'USC' },
+      ],
+      botEquityHistory: [
+        { date: '2026-12-16', updated_at: '2026-12-16 05:30:00', account_type: 'REAL', currency: 'USC', start_equity: 950.00, balance: 964.20, equity: 964.20, floating_pnl: 0.00, daily_pnl: 14.20, daily_pnl_pct: 1.49, trades_count: 2, wins: 2, losses: 0, realized_pnl: 14.20 },
+        { date: '2026-12-17', updated_at: '2026-12-17 05:30:00', account_type: 'REAL', currency: 'USC', start_equity: 964.20, balance: 975.70, equity: 975.70, floating_pnl: 0.00, daily_pnl: 11.50, daily_pnl_pct: 1.19, trades_count: 3, wins: 2, losses: 1, realized_pnl: 11.50 },
+        { date: '2026-12-18', updated_at: '2026-12-18 05:30:00', account_type: 'REAL', currency: 'USC', start_equity: 975.70, balance: 965.90, equity: 965.90, floating_pnl: 0.00, daily_pnl: -9.80, daily_pnl_pct: -1.00, trades_count: 2, wins: 0, losses: 2, realized_pnl: -9.80 },
+        { date: '2026-12-19', updated_at: '2026-12-19 05:30:00', account_type: 'REAL', currency: 'USC', start_equity: 965.90, balance: 984.30, equity: 984.30, floating_pnl: 0.00, daily_pnl: 18.40, daily_pnl_pct: 1.90, trades_count: 3, wins: 2, losses: 1, realized_pnl: 18.40 },
+        { date: '2026-12-22', updated_at: '2026-12-22 05:30:00', account_type: 'REAL', currency: 'USC', start_equity: 984.30, balance: 1000.80, equity: 1000.80, floating_pnl: 0.00, daily_pnl: 16.50, daily_pnl_pct: 1.68, trades_count: 2, wins: 2, losses: 0, realized_pnl: 16.50 },
+        { date: '2026-12-23', updated_at: '2026-12-23 05:30:00', account_type: 'REAL', currency: 'USC', start_equity: 1000.80, balance: 988.30, equity: 988.30, floating_pnl: 0.00, daily_pnl: -12.50, daily_pnl_pct: -1.25, trades_count: 4, wins: 1, losses: 3, realized_pnl: -12.50 },
+        { date: '2026-12-24', updated_at: '2026-12-24 05:30:00', account_type: 'REAL', currency: 'USC', start_equity: 988.30, balance: 1009.50, equity: 1009.50, floating_pnl: 0.00, daily_pnl: 21.20, daily_pnl_pct: 2.15, trades_count: 3, wins: 2, losses: 1, realized_pnl: 21.20 },
+        { date: '2026-12-25', updated_at: '2026-12-25 05:30:00', account_type: 'REAL', currency: 'USC', start_equity: 1009.50, balance: 998.50, equity: 998.50, floating_pnl: 0.00, daily_pnl: -11.00, daily_pnl_pct: -1.09, trades_count: 2, wins: 0, losses: 2, realized_pnl: -11.00 },
+        { date: '2026-12-26', updated_at: '2026-12-26 05:30:00', account_type: 'REAL', currency: 'USC', start_equity: 998.50, balance: 1017.00, equity: 1017.00, floating_pnl: 0.00, daily_pnl: 18.50, daily_pnl_pct: 1.85, trades_count: 3, wins: 2, losses: 1, realized_pnl: 18.50 },
+        { date: '2026-12-28', updated_at: '2026-12-28 16:58:00', account_type: 'REAL', currency: 'USC', start_equity: 1017.00, balance: 1024.50, equity: 1031.80, floating_pnl: 7.30, daily_pnl: 14.80, daily_pnl_pct: 1.46, trades_count: 3, wins: 1, losses: 0, realized_pnl: 7.50 },
       ],
       openTrades: [],
       botRemoteControlEnabled: false,
@@ -144,90 +165,6 @@ const ALL_CATEGORIES = [
         { timestamp: '2026-12-25 19:45', symbol: 'XAUUSDc', price: 3636.98, strategy: 'micro_bos_continuation', regime: 'Trending', score: 72, news_status: 'CLEAR', action: 'WAIT', reason: 'ยังไม่เกิด Micro BOS ปิดทะลุกรอบ 5 แท่ง' },
         { timestamp: '2026-12-25 18:30', symbol: 'XAUUSDc', price: 3631.20, strategy: 'trend_pullback', regime: 'Trending', score: 84, news_status: 'CLEAR', action: 'OPEN_BUY', reason: 'Trend Pullback BUY: H4 HH/HL + Bullish Engulfing' },
       ],
-      backtestReport: {
-        generated_at: '2026-12-27 16:40',
-        symbol: 'EURUSDc',
-        currency: 'USC',
-        period: '2025-12-29 -> 2026-12-25 (24,726 M15 bars)',
-        best_strategy: 'eur_auto',
-        recommended_risk_note: 'ที่ความเสี่ยง 1.25% ได้ผลตอบแทน +41.8% MaxDD 13.0% (4/4 ไตรมาสกำไร, ถือเฉลี่ย 15.3 ชม., <=36h 100%)',
-        strategies: [
-          { strategy: 'eur_auto', total_trades: 141, win_rate_pct: 50.4, profit_factor: 1.57, out_of_sample_pf: 2.15, avg_hold_hours: 15.3, max_drawdown_pct: 10.7 },
-          { strategy: 'london_ny_reversion', total_trades: 93, win_rate_pct: 40.9, profit_factor: 1.26, out_of_sample_pf: 2.25, avg_hold_hours: 17.6, max_drawdown_pct: 11.2 },
-          { strategy: 'ema_impulse', total_trades: 36, win_rate_pct: 52.8, profit_factor: 1.48, out_of_sample_pf: 3.53, avg_hold_hours: 20.9, max_drawdown_pct: 6.8 },
-        ],
-        risk_comparison: [
-          { risk_pct: 0.75, net_return_pct: 23.2, max_drawdown_pct: 7.8, max_consecutive_losses: 8, final_balance: 1232 },
-          { risk_pct: 1.0, net_return_pct: 32.5, max_drawdown_pct: 10.7, max_consecutive_losses: 8, final_balance: 1325 },
-          { risk_pct: 1.25, net_return_pct: 41.8, max_drawdown_pct: 13.0, max_consecutive_losses: 8, final_balance: 1418 },
-          { risk_pct: 1.5, net_return_pct: 49.5, max_drawdown_pct: 16.1, max_consecutive_losses: 8, final_balance: 1495 },
-        ],
-        monte_carlo: { runs: 500, median_return_pct: 40.2, p95_max_dd_pct: 15.5, prob_dd_over_30_pct: 0.0 },
-        rolling_walk_forward: { profitable_folds: 4, total_folds: 4, consistency_pct: 100.0 },
-        portfolio: { net_return_pct: 76.4, max_drawdown_pct: 33.6, sharpe_ratio: 1.05, daily_pnl_correlation: -0.088 },
-        equity_curve: [
-          { time: '2026-01', balance: 1000, segment: 'IS' },
-          { time: '2026-04', balance: 1110, segment: 'IS' },
-          { time: '2026-07', balance: 1155, segment: 'IS' },
-          { time: '2026-10', balance: 1245, segment: 'OOS' },
-          { time: '2026-12', balance: 1418, segment: 'OOS' },
-        ],
-      },
-      backtestReports: {
-        XAUUSDc: {
-          generated_at: '2026-12-26 21:20',
-          symbol: 'XAUUSDc',
-          currency: 'USC',
-          period: '2026-06-29 -> 2026-12-25 (11,743 M15 bars)',
-          best_strategy: 'micro_bos_continuation',
-          recommended_risk_note: 'ที่ความเสี่ยง 2.0% ได้ผลตอบแทน +34.0% MaxDD 20.4% (แพ้ติดกันสูงสุด 7 ไม้)',
-          strategies: [
-            { strategy: 'micro_bos_continuation', total_trades: 119, win_rate_pct: 40.3, profit_factor: 1.24, out_of_sample_pf: 1.41, avg_hold_hours: 5.8, max_drawdown_pct: 20.4 },
-            { strategy: 'auto', total_trades: 258, win_rate_pct: 38.4, profit_factor: 1.09, out_of_sample_pf: 1.17, avg_hold_hours: 5.6, max_drawdown_pct: 34.8 },
-            { strategy: 'trend_pullback', total_trades: 221, win_rate_pct: 37.6, profit_factor: 1.07, out_of_sample_pf: 1.16, avg_hold_hours: 6.1, max_drawdown_pct: 28.7 },
-          ],
-          risk_comparison: [
-            { risk_pct: 1.0, net_return_pct: 16.4, max_drawdown_pct: 10.4, max_consecutive_losses: 7, final_balance: 1164 },
-            { risk_pct: 1.5, net_return_pct: 25.1, max_drawdown_pct: 15.5, max_consecutive_losses: 7, final_balance: 1251 },
-            { risk_pct: 2.0, net_return_pct: 34.0, max_drawdown_pct: 20.4, max_consecutive_losses: 7, final_balance: 1340 },
-          ],
-          equity_curve: [
-            { time: '2026-07', balance: 1000, segment: 'IS' },
-            { time: '2026-09', balance: 1122, segment: 'IS' },
-            { time: '2026-11', balance: 1225, segment: 'OOS' },
-            { time: '2026-12', balance: 1340, segment: 'OOS' },
-          ],
-        },
-        EURUSDc: {
-          generated_at: '2026-12-27 16:40',
-          symbol: 'EURUSDc',
-          currency: 'USC',
-          period: '2025-12-29 -> 2026-12-25 (24,726 M15 bars)',
-          best_strategy: 'eur_auto',
-          recommended_risk_note: 'ที่ความเสี่ยง 1.25% ได้ผลตอบแทน +41.8% MaxDD 13.0% (4/4 ไตรมาสกำไร, ถือเฉลี่ย 15.3 ชม., <=36h 100%)',
-          strategies: [
-            { strategy: 'eur_auto', total_trades: 141, win_rate_pct: 50.4, profit_factor: 1.57, out_of_sample_pf: 2.15, avg_hold_hours: 15.3, max_drawdown_pct: 10.7 },
-            { strategy: 'london_ny_reversion', total_trades: 93, win_rate_pct: 40.9, profit_factor: 1.26, out_of_sample_pf: 2.25, avg_hold_hours: 17.6, max_drawdown_pct: 11.2 },
-            { strategy: 'ema_impulse', total_trades: 36, win_rate_pct: 52.8, profit_factor: 1.48, out_of_sample_pf: 3.53, avg_hold_hours: 20.9, max_drawdown_pct: 6.8 },
-          ],
-          risk_comparison: [
-            { risk_pct: 0.75, net_return_pct: 23.2, max_drawdown_pct: 7.8, max_consecutive_losses: 8, final_balance: 1232 },
-            { risk_pct: 1.0, net_return_pct: 32.5, max_drawdown_pct: 10.7, max_consecutive_losses: 8, final_balance: 1325 },
-            { risk_pct: 1.25, net_return_pct: 41.8, max_drawdown_pct: 13.0, max_consecutive_losses: 8, final_balance: 1418 },
-            { risk_pct: 1.5, net_return_pct: 49.5, max_drawdown_pct: 16.1, max_consecutive_losses: 8, final_balance: 1495 },
-          ],
-          monte_carlo: { runs: 500, median_return_pct: 40.2, p95_max_dd_pct: 15.5, prob_dd_over_30_pct: 0.0 },
-          rolling_walk_forward: { profitable_folds: 4, total_folds: 4, consistency_pct: 100.0 },
-          portfolio: { net_return_pct: 76.4, max_drawdown_pct: 33.6, sharpe_ratio: 1.05, daily_pnl_correlation: -0.088 },
-          equity_curve: [
-            { time: '2026-01', balance: 1000, segment: 'IS' },
-            { time: '2026-04', balance: 1110, segment: 'IS' },
-            { time: '2026-07', balance: 1155, segment: 'IS' },
-            { time: '2026-10', balance: 1245, segment: 'OOS' },
-            { time: '2026-12', balance: 1418, segment: 'OOS' },
-          ],
-        },
-      },
     };
 
     const state = {
@@ -249,7 +186,8 @@ const ALL_CATEGORIES = [
       botTickerTimer: null,
       botAutoRefreshTimer: null,
       botDecSymbolFilter: 'ALL',
-      btSelectedSymbol: '',
+      eqRange: '30',
+      eqBarMode: 'pnl',
       swWaitingWorker: null,
       isLoading: false,
     };
@@ -1342,35 +1280,458 @@ const ALL_CATEGORIES = [
       hbText.textContent = `อัปเดต: ${bot.updated_at || '-'} (${ageTxt || 'ไม่ทราบ'}) | สรุป LINE 06:11 น. (Morning Carousel)`;
     }
 
-    function getBacktestReportsMap() {
-      const map = {};
-      const bySym = state.data && state.data.backtestReports;
-      if (bySym && typeof bySym === 'object') {
-        Object.keys(bySym).forEach((k) => {
-          if (bySym[k] && typeof bySym[k] === 'object') map[k] = bySym[k];
+    function buildAccountEquityAnalytics(bot, trades, rawHistory) {
+      const hist = Array.isArray(rawHistory) ? rawHistory.filter((h) => h && h.date && (Number(h.equity) > 0 || Number(h.balance) > 0)) : [];
+      const cur = String((bot && bot.currency) || (hist.length && hist[hist.length - 1].currency) || 'USC').toUpperCase();
+      const accountType = String((bot && bot.account_type) || (hist.length && hist[hist.length - 1].account_type) || 'REAL').toUpperCase();
+      const isCent = cur === 'USC';
+      const usdToAcct = isCent ? 100 : 1;
+
+      const autoTrades = (Array.isArray(trades) ? trades : [])
+        .filter((t) => /\[AUTOBOT\]/i.test((t.setup || '') + ' ' + (t.notes || '')))
+        .map((t) => ({
+          date: String(t.date || '').trim().slice(0, 10),
+          pair: String(t.pair || 'XAUUSD').trim() + (t.is_cent && !/c$/i.test(String(t.pair || '')) ? 'c' : ''),
+          side: String(t.side || ''),
+          lot: Number(t.lot) || 0,
+          pnl_usd: Number(t.pnl_usd) || 0,
+          pnl_acct: Number(((Number(t.pnl_usd) || 0) * usdToAcct).toFixed(2)),
+          outcome: String(t.outcome || ''),
+        }))
+        .filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.date));
+
+      const tradesByDate = {};
+      autoTrades.forEach((t) => {
+        if (!tradesByDate[t.date]) {
+          tradesByDate[t.date] = { trades_count: 0, wins: 0, losses: 0, realized_pnl: 0 };
+        }
+        const bucket = tradesByDate[t.date];
+        bucket.trades_count += 1;
+        if (t.pnl_acct > 0) bucket.wins += 1;
+        else if (t.pnl_acct < 0) bucket.losses += 1;
+        bucket.realized_pnl = Number((bucket.realized_pnl + t.pnl_acct).toFixed(2));
+      });
+
+      const byDate = {};
+      hist.forEach((h) => {
+        const d = String(h.date || '').trim().slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+        const td = tradesByDate[d];
+        const eqVal = Number(h.equity) || Number(h.balance) || 0;
+        const balVal = Number(h.balance) || eqVal;
+        const dPnl = Number(h.daily_pnl) || 0;
+        const startEq = Number(h.start_equity) > 0 ? Number(h.start_equity) : Number((eqVal - dPnl).toFixed(2));
+        byDate[d] = {
+          date: d,
+          start_equity: startEq,
+          balance: balVal,
+          equity: eqVal,
+          floating_pnl: Number(h.floating_pnl) || Number((eqVal - balVal).toFixed(2)),
+          daily_pnl: dPnl,
+          daily_pnl_pct: Number(h.daily_pnl_pct) || (startEq > 0 ? Number(((dPnl / startEq) * 100).toFixed(2)) : 0),
+          trades_count: Math.max(Number(h.trades_count) || 0, td ? td.trades_count : 0),
+          wins: (Number(h.wins) || 0) > 0 ? Number(h.wins) : (td ? td.wins : 0),
+          losses: (Number(h.losses) || 0) > 0 ? Number(h.losses) : (td ? td.losses : 0),
+          realized_pnl: (Number(h.realized_pnl) || 0) !== 0 ? Number(h.realized_pnl) : (td ? td.realized_pnl : Number((dPnl - (Number(h.floating_pnl) || 0)).toFixed(2))),
+          source: 'snapshot',
+        };
+      });
+
+      // Merge today's live BotStatus so latest Equity/Balance/Trades are always up-to-date
+      if (bot && (Number(bot.equity) > 0 || Number(bot.balance) > 0)) {
+        const liveDate = (bot.session_date && /^\d{4}-\d{2}-\d{2}$/.test(String(bot.session_date)))
+          ? String(bot.session_date)
+          : ((bot.updated_at && /^\d{4}-\d{2}-\d{2}/.test(String(bot.updated_at)))
+              ? String(bot.updated_at).slice(0, 10)
+              : new Date().toISOString().slice(0, 10));
+        const prev = byDate[liveDate];
+        const td = tradesByDate[liveDate];
+        const eqVal = Number(bot.equity) || Number(bot.balance) || 0;
+        const balVal = Number(bot.balance) || eqVal;
+        const dPnl = Number(bot.daily_pnl) || 0;
+        const flt = Number(bot.floating_pnl) || Number((eqVal - balVal).toFixed(2));
+        const startEq = Number(bot.session_start_equity) > 0
+          ? Number(bot.session_start_equity)
+          : (prev && prev.start_equity > 0 ? prev.start_equity : Number((eqVal - dPnl).toFixed(2)));
+        const dPct = Number(bot.daily_pnl_pct) || (startEq > 0 ? Number(((dPnl / startEq) * 100).toFixed(2)) : 0);
+        const liveTrades = Math.max(
+          Number(bot.trades_today) || 0,
+          prev ? prev.trades_count : 0,
+          td ? td.trades_count : 0
+        );
+        const liveWins = (Number(bot.wins_today) || 0) > 0
+          ? Number(bot.wins_today)
+          : Math.max(prev ? prev.wins : 0, td ? td.wins : 0);
+        const liveLosses = (Number(bot.losses_today) || 0) > 0
+          ? Number(bot.losses_today)
+          : Math.max(prev ? prev.losses : 0, td ? td.losses : 0);
+        const liveRealized = bot.realized_pnl_today != null && bot.realized_pnl_today !== ''
+          ? Number(bot.realized_pnl_today)
+          : (td ? td.realized_pnl : Number((dPnl - flt).toFixed(2)));
+        byDate[liveDate] = {
+          date: liveDate,
+          start_equity: startEq,
+          balance: balVal,
+          equity: eqVal,
+          floating_pnl: flt,
+          daily_pnl: dPnl,
+          daily_pnl_pct: dPct,
+          trades_count: liveTrades,
+          wins: liveWins,
+          losses: liveLosses,
+          realized_pnl: liveRealized,
+          source: 'live',
+        };
+      }
+
+      // Backward-reconstruct earlier days from TradeJournal if trade dates precede our earliest snapshot
+      const existingDates = Object.keys(byDate).sort();
+      const earliestKnownDate = existingDates.length ? existingDates[0] : '9999-12-31';
+      const earlierTradeDates = Object.keys(tradesByDate).filter((d) => d < earliestKnownDate).sort().reverse();
+      if (earlierTradeDates.length) {
+        let runningBal = existingDates.length
+          ? (byDate[earliestKnownDate].start_equity > 0 ? byDate[earliestKnownDate].start_equity : byDate[earliestKnownDate].balance)
+          : (bot && Number(bot.balance) > 0 ? Number(bot.balance) : 1000);
+        earlierTradeDates.forEach((d) => {
+          const td = tradesByDate[d];
+          const endBal = Number(runningBal.toFixed(2));
+          const startBal = Number((endBal - td.realized_pnl).toFixed(2));
+          const pct = startBal > 0 ? Number(((td.realized_pnl / startBal) * 100).toFixed(2)) : 0;
+          byDate[d] = {
+            date: d,
+            start_equity: startBal,
+            balance: endBal,
+            equity: endBal,
+            floating_pnl: 0,
+            daily_pnl: td.realized_pnl,
+            daily_pnl_pct: pct,
+            trades_count: td.trades_count,
+            wins: td.wins,
+            losses: td.losses,
+            realized_pnl: td.realized_pnl,
+            source: 'reconstructed',
+          };
+          runningBal = startBal;
         });
       }
-      const single = state.data && state.data.backtestReport;
-      if (single && typeof single === 'object') {
-        const key = String(single.symbol || 'XAUUSDc').split(' ')[0];
-        if (!map[key]) map[key] = single;
+
+      const fullSeries = Object.keys(byDate).sort().map((d) => byDate[d]);
+      const range = state.eqRange || '30';
+      let series = fullSeries;
+      if (range !== 'all' && fullSeries.length) {
+        const daysNum = Number(range) || 30;
+        const latestDt = new Date(fullSeries[fullSeries.length - 1].date + 'T00:00:00');
+        const cutoffDt = new Date(latestDt.getTime() - (daysNum - 1) * 86400000);
+        const cutoffStr = cutoffDt.toISOString().slice(0, 10);
+        series = fullSeries.filter((p) => p.date >= cutoffStr);
+        if (!series.length) series = fullSeries.slice(-daysNum);
       }
-      return map;
+
+      // Compute running peak & drawdown across selected range
+      let peakEq = series.length ? Math.max(series[0].start_equity || 0, series[0].equity || 0) : 0;
+      let maxDdPct = 0;
+      series = series.map((p) => {
+        if (p.equity > peakEq) peakEq = p.equity;
+        const ddPct = peakEq > 0 ? Number((((peakEq - p.equity) / peakEq) * 100).toFixed(2)) : 0;
+        if (ddPct > maxDdPct) maxDdPct = ddPct;
+        return Object.assign({}, p, { dd_pct: ddPct });
+      });
+
+      const minDate = series.length ? series[0].date : '';
+      const maxDate = series.length ? series[series.length - 1].date : '';
+      const rangeTrades = autoTrades.filter((t) => (!minDate || t.date >= minDate) && (!maxDate || t.date <= maxDate));
+
+      const startEq = series.length
+        ? (series[0].start_equity > 0 ? series[0].start_equity : Number((series[0].equity - series[0].daily_pnl).toFixed(2)))
+        : 0;
+      const endEq = series.length ? series[series.length - 1].equity : 0;
+      const netPnl = series.length ? Number((endEq - startEq).toFixed(2)) : 0;
+      const netReturnPct = startEq > 0 ? Number(((netPnl / startEq) * 100).toFixed(2)) : 0;
+
+      const sumDailyTrades = series.reduce((s, p) => s + (Number(p.trades_count) || 0), 0);
+      const sumDailyWins = series.reduce((s, p) => s + (Number(p.wins) || 0), 0);
+      const sumDailyLosses = series.reduce((s, p) => s + (Number(p.losses) || 0), 0);
+      const trWins = rangeTrades.filter((t) => t.pnl_acct > 0);
+      const trLosses = rangeTrades.filter((t) => t.pnl_acct < 0);
+
+      const useDailyWl = (sumDailyWins + sumDailyLosses) > (trWins.length + trLosses.length);
+      const totalWins = useDailyWl ? sumDailyWins : trWins.length;
+      const totalLosses = useDailyWl ? sumDailyLosses : trLosses.length;
+      const totalTrades = Math.max(sumDailyTrades, rangeTrades.length, totalWins + totalLosses);
+      const closedWl = totalWins + totalLosses;
+      const winRatePct = closedWl > 0 ? Number(((totalWins / closedWl) * 100).toFixed(1)) : 0;
+
+      // Profit Factor, Avg Win/Loss, Expectancy, Streaks (prefer individual trades, fallback to daily PnLs)
+      const useTradeLevelStats = rangeTrades.length >= 2;
+      const posVals = useTradeLevelStats
+        ? trWins.map((t) => t.pnl_acct)
+        : series.map((p) => p.daily_pnl).filter((v) => v > 0);
+      const negVals = useTradeLevelStats
+        ? trLosses.map((t) => Math.abs(t.pnl_acct))
+        : series.map((p) => p.daily_pnl).filter((v) => v < 0).map((v) => Math.abs(v));
+      const grossProfit = Number(posVals.reduce((s, v) => s + v, 0).toFixed(2));
+      const grossLoss = Number(negVals.reduce((s, v) => s + v, 0).toFixed(2));
+      const profitFactor = grossLoss > 0 ? Number((grossProfit / grossLoss).toFixed(2)) : (grossProfit > 0 ? 9.99 : 0);
+      const avgWin = posVals.length ? Number((grossProfit / posVals.length).toFixed(2)) : 0;
+      const avgLoss = negVals.length ? Number((grossLoss / negVals.length).toFixed(2)) : 0;
+      const expectancy = useTradeLevelStats
+        ? Number((rangeTrades.reduce((s, t) => s + t.pnl_acct, 0) / rangeTrades.length).toFixed(2))
+        : (series.length ? Number((series.reduce((s, p) => s + p.daily_pnl, 0) / series.length).toFixed(2)) : 0);
+
+      let maxWinStreak = 0, maxLossStreak = 0, curW = 0, curL = 0;
+      const streakSeq = useTradeLevelStats ? rangeTrades.map((t) => t.pnl_acct) : series.map((p) => p.daily_pnl);
+      streakSeq.forEach((v) => {
+        if (v > 0) { curW += 1; curL = 0; if (curW > maxWinStreak) maxWinStreak = curW; }
+        else if (v < 0) { curL += 1; curW = 0; if (curL > maxLossStreak) maxLossStreak = curL; }
+      });
+
+      let bestDay = null;
+      let worstDay = null;
+      series.forEach((p) => {
+        if (!bestDay || p.daily_pnl > bestDay.daily_pnl) bestDay = p;
+        if (!worstDay || p.daily_pnl < worstDay.daily_pnl) worstDay = p;
+      });
+
+      // Pair breakdown from rangeTrades + live open floating PnL
+      const pairMap = {};
+      rangeTrades.forEach((t) => {
+        const key = t.pair || 'XAUUSDc';
+        if (!pairMap[key]) pairMap[key] = { pair: key, trades: 0, wins: 0, losses: 0, gp: 0, gl: 0, net: 0, floating: 0 };
+        const pm = pairMap[key];
+        pm.trades += 1;
+        if (t.pnl_acct > 0) { pm.wins += 1; pm.gp += t.pnl_acct; }
+        else if (t.pnl_acct < 0) { pm.losses += 1; pm.gl += Math.abs(t.pnl_acct); }
+        pm.net = Number((pm.net + t.pnl_acct).toFixed(2));
+      });
+      if (bot && Array.isArray(bot.open_positions)) {
+        bot.open_positions.forEach((op) => {
+          const key = String(op.symbol || bot.symbol || 'XAUUSDc');
+          if (!pairMap[key]) pairMap[key] = { pair: key, trades: 0, wins: 0, losses: 0, gp: 0, gl: 0, net: 0, floating: 0 };
+          pairMap[key].floating = Number((pairMap[key].floating + (Number(op.floating_pnl) || 0)).toFixed(2));
+        });
+      }
+      const pairStats = Object.keys(pairMap)
+        .map((k) => {
+          const pm = pairMap[k];
+          const wr = pm.trades > 0 ? Number(((pm.wins / pm.trades) * 100).toFixed(1)) : 0;
+          const pf = pm.gl > 0 ? Number((pm.gp / pm.gl).toFixed(2)) : (pm.gp > 0 ? 9.99 : 0);
+          return Object.assign({}, pm, { win_rate_pct: wr, profit_factor: pf });
+        })
+        .sort((a, b) => b.net - a.net);
+
+      const hasSnapshots = hist.length > 0;
+      const hasReconstructed = series.some((p) => p.source === 'reconstructed');
+      const sourceLabel = hasSnapshots
+        ? (hasReconstructed ? 'MT5 Snapshots + TradeJournal' : 'ข้อมูลจริง MT5 Snapshots')
+        : (rangeTrades.length ? 'คำนวณจากยอด MT5 + TradeJournal' : 'ยอดเรียลไทม์ MT5 วันนี้');
+
+      return {
+        cur,
+        accountType,
+        isCent,
+        series,
+        startEq,
+        endEq,
+        peakEq,
+        netPnl,
+        netReturnPct,
+        maxDdPct,
+        totalTrades,
+        totalWins,
+        totalLosses,
+        winRatePct,
+        grossProfit,
+        grossLoss,
+        profitFactor,
+        avgWin,
+        avgLoss,
+        expectancy,
+        useTradeLevelStats,
+        maxWinStreak,
+        maxLossStreak,
+        bestDay,
+        worstDay,
+        avgTradesPerDay: series.length ? Number((totalTrades / series.length).toFixed(1)) : 0,
+        todayTrades: series.length ? series[series.length - 1].trades_count : 0,
+        pairStats,
+        sourceLabel,
+      };
     }
 
-    function getActiveBacktestReport() {
-      const map = getBacktestReportsMap();
-      const keys = Object.keys(map);
-      if (!keys.length) return (state.data && state.data.backtestReport) || null;
-      if (state.btSelectedSymbol && map[state.btSelectedSymbol]) return map[state.btSelectedSymbol];
-      // Default to latest synced report symbol or first key
-      const latestSym = state.data && state.data.backtestReport && String(state.data.backtestReport.symbol || '').split(' ')[0];
-      if (latestSym && map[latestSym]) {
-        state.btSelectedSymbol = latestSym;
-        return map[latestSym];
+    function renderAccountEquitySection(bot) {
+      const analytics = buildAccountEquityAnalytics(
+        bot,
+        state.data && state.data.trades,
+        state.data && state.data.botEquityHistory
+      );
+      state.lastEquityAnalytics = analytics;
+
+      // Sync active button styles for range & bar mode toggles
+      const rangeWrap = document.getElementById('eqRangeTabs');
+      if (rangeWrap) {
+        const activeRange = state.eqRange || '30';
+        rangeWrap.querySelectorAll('[data-eq-range]').forEach((btn) => {
+          const active = btn.getAttribute('data-eq-range') === activeRange;
+          btn.className = 'rounded-lg px-2 py-1 font-semibold transition ' + (active ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-white');
+        });
       }
-      state.btSelectedSymbol = keys[0];
-      return map[keys[0]];
+      const barWrap = document.getElementById('eqBarModeTabs');
+      if (barWrap) {
+        const activeMode = state.eqBarMode || 'pnl';
+        barWrap.querySelectorAll('[data-eq-bar]').forEach((btn) => {
+          const active = btn.getAttribute('data-eq-bar') === activeMode;
+          const activeCls = activeMode === 'trades' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300';
+          btn.className = 'rounded-lg px-2 py-1 font-semibold transition ' + (active ? activeCls : 'text-slate-400 hover:text-white');
+        });
+      }
+
+      const metaEl = document.getElementById('eqMetaText');
+      const badgeEl = document.getElementById('eqNetReturnBadge');
+      const kpiEl = document.getElementById('eqKpiStrip');
+      const dailyBody = document.getElementById('eqDailyBody');
+      const dailyCntBadge = document.getElementById('eqDailyCountBadge');
+      const pairBody = document.getElementById('eqPairBody');
+      const extraEl = document.getElementById('eqExtraStats');
+      const pairScopeEl = document.getElementById('eqPairScopeText');
+
+      const cur = analytics.cur;
+      const fmtVal = (v) => Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtSigned = (v) => `${Number(v || 0) >= 0 ? '+' : ''}${fmtVal(v)}`;
+      const fmtUsdEq = (v) => analytics.isCent ? ` (≈${Number(v) >= 0 ? '+' : ''}$${(Number(v || 0) / 100).toFixed(2)} USD)` : '';
+
+      if (!analytics.series.length) {
+        if (metaEl) metaEl.textContent = 'ยังไม่มีข้อมูลบัญชีเทรด — รอการซิงก์จาก Auto-Bot';
+        if (badgeEl) { badgeEl.textContent = '--'; badgeEl.className = 'rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-400'; }
+        if (kpiEl) kpiEl.innerHTML = '';
+        if (dailyCntBadge) dailyCntBadge.textContent = '0 วัน';
+        if (dailyBody) dailyBody.innerHTML = '<tr><td colspan="5" class="px-3 py-6 text-center text-slate-500">ยังไม่มีข้อมูลรายวัน</td></tr>';
+        if (pairBody) pairBody.innerHTML = '<tr><td colspan="5" class="px-3 py-5 text-center text-slate-500">ยังไม่มีข้อมูลรายคู่เงิน</td></tr>';
+        if (extraEl) extraEl.innerHTML = '';
+        destroyChart('botAccountEquityChart');
+        return;
+      }
+
+      const firstD = analytics.series[0].date;
+      const lastD = analytics.series[analytics.series.length - 1].date;
+      if (metaEl) {
+        metaEl.textContent = `บัญชี ${analytics.accountType} (${cur}) • ${firstD} → ${lastD} (${analytics.series.length} วัน) • ${analytics.sourceLabel}`;
+      }
+      if (badgeEl) {
+        const pos = analytics.netPnl >= 0;
+        badgeEl.textContent = `${pos ? '+' : ''}${analytics.netReturnPct.toFixed(2)}% (${fmtSigned(analytics.netPnl)} ${cur})`;
+        badgeEl.className = 'rounded-full px-3 py-1 text-xs font-semibold ' + (pos ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300');
+      }
+
+      if (kpiEl) {
+        const netCls = analytics.netPnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        const pfCls = analytics.profitFactor >= 1.5 ? 'text-emerald-400' : (analytics.profitFactor >= 1.0 ? 'text-amber-300' : 'text-rose-400');
+        const ddCls = analytics.maxDdPct > 15 ? 'text-rose-400' : (analytics.maxDdPct > 8 ? 'text-amber-300' : 'text-sky-300');
+        const bestStr = analytics.bestDay ? `${fmtSigned(analytics.bestDay.daily_pnl)}` : '-';
+        const worstStr = analytics.worstDay ? `${fmtSigned(analytics.worstDay.daily_pnl)}` : '-';
+        kpiEl.innerHTML = `
+          <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
+            <p class="text-[10px] text-slate-400">กำไร/ขาดทุนสุทธิ</p>
+            <p class="mt-0.5 font-mono text-sm font-bold ${netCls}">${fmtSigned(analytics.netPnl)} <span class="text-[10px] font-normal">${escapeHtml(cur)}</span></p>
+            <p class="mt-0.5 text-[10px] text-slate-400">${analytics.netReturnPct >= 0 ? '+' : ''}${analytics.netReturnPct.toFixed(2)}%${escapeHtml(fmtUsdEq(analytics.netPnl))}</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
+            <p class="text-[10px] text-slate-400">Win Rate</p>
+            <p class="mt-0.5 font-mono text-sm font-bold text-sky-300">${analytics.winRatePct.toFixed(1)}%</p>
+            <p class="mt-0.5 text-[10px] text-slate-400"><span class="text-emerald-400">${analytics.totalWins} ชนะ</span> / <span class="text-rose-400">${analytics.totalLosses} แพ้</span></p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
+            <p class="text-[10px] text-slate-400">Profit Factor</p>
+            <p class="mt-0.5 font-mono text-sm font-bold ${pfCls}">${analytics.profitFactor >= 9.99 ? '∞' : analytics.profitFactor.toFixed(2)}</p>
+            <p class="mt-0.5 text-[10px] text-slate-400">+${fmtVal(analytics.grossProfit)} / -${fmtVal(analytics.grossLoss)}</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
+            <p class="text-[10px] text-slate-400">จำนวนไม้เข้า</p>
+            <p class="mt-0.5 font-mono text-sm font-bold text-white">${analytics.totalTrades} ไม้</p>
+            <p class="mt-0.5 text-[10px] text-slate-400">เฉลี่ย ${analytics.avgTradesPerDay}/วัน • วันนี้ ${analytics.todayTrades} ไม้</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
+            <p class="text-[10px] text-slate-400">Max Drawdown</p>
+            <p class="mt-0.5 font-mono text-sm font-bold ${ddCls}">-${analytics.maxDdPct.toFixed(2)}%</p>
+            <p class="mt-0.5 text-[10px] text-slate-400">Peak ${fmtVal(analytics.peakEq)} ${escapeHtml(cur)}</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
+            <p class="text-[10px] text-slate-400">วันดีสุด / แย่สุด</p>
+            <p class="mt-0.5 font-mono text-xs font-bold"><span class="text-emerald-400">${bestStr}</span> <span class="text-slate-500">/</span> <span class="text-rose-400">${worstStr}</span></p>
+            <p class="mt-0.5 text-[10px] text-slate-400">${analytics.bestDay ? shortDate(analytics.bestDay.date) : '-'} / ${analytics.worstDay ? shortDate(analytics.worstDay.date) : '-'}</p>
+          </div>
+        `;
+      }
+
+      if (dailyCntBadge) dailyCntBadge.textContent = `${analytics.series.length} วัน`;
+      if (dailyBody) {
+        const rowsDesc = analytics.series.slice().reverse();
+        dailyBody.innerHTML = rowsDesc.map((p) => {
+          const pnlCls = p.daily_pnl > 0 ? 'text-emerald-400' : (p.daily_pnl < 0 ? 'text-rose-400' : 'text-slate-400');
+          const wlHtml = (p.wins > 0 || p.losses > 0)
+            ? `<span class="ml-1 text-[10px] text-slate-400">(${p.wins}W/${p.losses}L)</span>`
+            : '';
+          const liveDot = p.source === 'live'
+            ? '<span class="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" title="Live วันนี้"></span>'
+            : '';
+          return `<tr class="hover:bg-slate-900/60">
+            <td class="whitespace-nowrap px-3 py-2 font-medium text-slate-200">${escapeHtml(shortDate(p.date))}${liveDot}</td>
+            <td class="whitespace-nowrap px-2 py-2 text-center"><span class="rounded bg-slate-800 px-1.5 py-0.5 font-semibold text-white">${Number(p.trades_count || 0)}</span>${wlHtml}</td>
+            <td class="whitespace-nowrap px-2 py-2 text-right font-mono font-semibold ${pnlCls}">
+              <div>${fmtSigned(p.daily_pnl)}</div>
+              <div class="text-[10px] font-normal opacity-80">${p.daily_pnl_pct >= 0 ? '+' : ''}${Number(p.daily_pnl_pct || 0).toFixed(2)}%</div>
+            </td>
+            <td class="whitespace-nowrap px-2 py-2 text-right font-mono text-slate-300">${fmtVal(p.balance)}</td>
+            <td class="whitespace-nowrap px-3 py-2 text-right font-mono font-semibold text-white">${fmtVal(p.equity)}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      if (pairScopeEl) {
+        pairScopeEl.textContent = state.eqRange === 'all' ? 'ทั้งหมด' : `${state.eqRange} วันล่าสุด`;
+      }
+      if (pairBody) {
+        pairBody.innerHTML = !analytics.pairStats.length
+          ? '<tr><td colspan="5" class="px-3 py-5 text-center text-slate-500">ยังไม่มีประวัติปิดไม้ในช่วงที่เลือก</td></tr>'
+          : analytics.pairStats.map((pm) => {
+              const isEur = pm.pair.toUpperCase().includes('EUR');
+              const badgeCls = isEur ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300';
+              const netCls = pm.net >= 0 ? 'text-emerald-400' : 'text-rose-400';
+              const pfCls = pm.profit_factor >= 1.2 ? 'text-emerald-400' : (pm.profit_factor >= 1.0 ? 'text-amber-300' : 'text-rose-400');
+              const fltSub = pm.floating !== 0
+                ? `<div class="text-[10px] ${pm.floating >= 0 ? 'text-sky-300' : 'text-amber-300'}">Float ${fmtSigned(pm.floating)}</div>`
+                : '';
+              return `<tr class="hover:bg-slate-900/60">
+                <td class="px-3 py-2"><span class="rounded px-1.5 py-0.5 text-[11px] font-bold ${badgeCls}">${escapeHtml(pm.pair)}</span></td>
+                <td class="px-2 py-2 text-right text-slate-200">${pm.trades} <span class="text-[10px] text-slate-400">(${pm.wins}W/${pm.losses}L)</span></td>
+                <td class="px-2 py-2 text-right text-sky-300">${pm.win_rate_pct.toFixed(1)}%</td>
+                <td class="px-2 py-2 text-right font-semibold ${pfCls}">${pm.profit_factor >= 9.99 ? '∞' : pm.profit_factor.toFixed(2)}</td>
+                <td class="px-3 py-2 text-right font-mono font-semibold ${netCls}"><div>${fmtSigned(pm.net)} ${escapeHtml(cur)}</div>${fltSub}</td>
+              </tr>`;
+            }).join('');
+      }
+
+      if (extraEl) {
+        const unitLabel = analytics.useTradeLevelStats ? 'ไม้' : 'วัน';
+        const expCls = analytics.expectancy >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        extraEl.innerHTML = `
+          <div>
+            <p class="text-[10px] text-slate-400">เฉลี่ยกำไร / ${unitLabel}ชนะ</p>
+            <p class="mt-0.5 font-mono font-bold text-emerald-400">+${fmtVal(analytics.avgWin)} ${escapeHtml(cur)}</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-slate-400">เฉลี่ยขาดทุน / ${unitLabel}แพ้</p>
+            <p class="mt-0.5 font-mono font-bold text-rose-400">-${fmtVal(analytics.avgLoss)} ${escapeHtml(cur)}</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-slate-400">Expectancy / ${unitLabel}</p>
+            <p class="mt-0.5 font-mono font-bold ${expCls}">${fmtSigned(analytics.expectancy)} ${escapeHtml(cur)}</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-slate-400">สถิติต่อเนื่องสูงสุด (${unitLabel})</p>
+            <p class="mt-0.5 font-mono font-bold"><span class="text-emerald-400">${analytics.maxWinStreak} ชนะติด</span> <span class="text-slate-500">/</span> <span class="text-rose-400">${analytics.maxLossStreak} แพ้ติด</span></p>
+          </div>
+        `;
+      }
     }
 
     function renderBotDecisionsTable(decisions) {
@@ -1417,7 +1778,7 @@ const ALL_CATEGORIES = [
       }
     }
 
-    function renderAutobotSection(bot, decisions, btFallback) {
+    function renderAutobotSection(bot, decisions) {
       const badge = document.getElementById('botLiveBadge');
       const modeBadge = document.getElementById('botModeBadge');
       const rcCard = document.getElementById('botRemoteControlCard');
@@ -1671,101 +2032,8 @@ const ALL_CATEGORIES = [
       // Decisions Table (with symbol filter)
       renderBotDecisionsTable(decisions);
 
-      // Backtest Section (Multi-Symbol Pair Switcher + Holding Hours + Combined Portfolio)
-      const btMap = getBacktestReportsMap();
-      const btKeys = Object.keys(btMap);
-      const btTabsEl = document.getElementById('btSymbolTabs');
-      const bt = getActiveBacktestReport() || btFallback;
-      if (btTabsEl) {
-        btTabsEl.classList.toggle('hidden', btKeys.length <= 1);
-        btTabsEl.innerHTML = btKeys.map((symKey) => {
-          const active = symKey === state.btSelectedSymbol;
-          const isEur = symKey.toUpperCase().includes('EUR');
-          const activeCls = isEur ? 'bg-sky-500/25 text-sky-300' : 'bg-amber-500/25 text-amber-300';
-          return `<button type="button" data-bt-sym="${escapeHtml(symKey)}" class="rounded-lg px-2.5 py-1 font-semibold transition ${active ? activeCls : 'text-slate-400 hover:text-white'}">${escapeHtml(symKey)}</button>`;
-        }).join('');
-      }
-
-      if (!bt) {
-        document.getElementById('btMetaText').textContent = 'ยังไม่มีรายงาน Backtest';
-        document.getElementById('btBestStratBadge').textContent = 'Best: -';
-        document.getElementById('btRiskNote').textContent = '';
-        document.getElementById('btStratBody').innerHTML = '<tr><td colspan="7" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
-        document.getElementById('btRiskBody').innerHTML = '<tr><td colspan="5" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
-        const pStrip = document.getElementById('btPortfolioStrip');
-        if (pStrip) pStrip.classList.add('hidden');
-        destroyChart('botBacktestChart');
-      } else {
-        const btCur = bt.currency || (/c$/i.test(String(bt.symbol || '').split(' ')[0]) ? 'USC' : 'USD');
-        document.getElementById('btRiskFinalHeader').textContent = `Final Eq (${btCur})`;
-        document.getElementById('btMetaText').textContent = `${bt.symbol || 'XAUUSD'} • ${bt.period || ''} (อัปเดต ${bt.generated_at || '-'})`;
-        document.getElementById('btBestStratBadge').textContent = 'Best: ' + (bt.best_strategy || 'auto');
-        document.getElementById('btRiskNote').textContent = bt.recommended_risk_note || '';
-
-        const strats = bt.strategies || [];
-        document.getElementById('btStratBody').innerHTML = strats.length
-          ? strats.map((s) => `<tr class="${s.strategy === bt.best_strategy ? 'bg-amber-500/10' : ''}">
-              <td class="px-3 py-2 font-semibold text-white">${escapeHtml(s.strategy)}</td>
-              <td class="px-2 py-2 text-right text-slate-300">${Number(s.total_trades || 0)}</td>
-              <td class="px-2 py-2 text-right text-sky-300">${Number(s.win_rate_pct || 0).toFixed(1)}%</td>
-              <td class="px-2 py-2 text-right font-semibold ${Number(s.profit_factor) >= 1.2 ? 'text-emerald-400' : 'text-amber-300'}">${Number(s.profit_factor || 0).toFixed(2)}</td>
-              <td class="px-2 py-2 text-right ${Number(s.out_of_sample_pf) >= 1.1 ? 'text-emerald-400' : 'text-rose-400'}">${Number(s.out_of_sample_pf || 0).toFixed(2)}</td>
-              <td class="px-2 py-2 text-right text-slate-300">${s.avg_hold_hours != null ? Number(s.avg_hold_hours).toFixed(1) + 'h' : '-'}</td>
-              <td class="px-3 py-2 text-right text-rose-300">-${Number(s.max_drawdown_pct || 0).toFixed(1)}%</td>
-            </tr>`).join('')
-          : '<tr><td colspan="7" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
-
-        const risks = bt.risk_comparison || [];
-        const isEurBt = String(bt.symbol || '').toUpperCase().includes('EUR');
-        document.getElementById('btRiskBody').innerHTML = risks.length
-          ? risks.map((r) => {
-              const rp = Number(r.risk_pct || 0);
-              const isRec = isEurBt ? (Math.abs(rp - 1.25) < 0.05) : (Math.abs(rp - 2.0) < 0.05);
-              return `<tr class="${isRec ? 'bg-emerald-500/10' : ''}">
-              <td class="px-3 py-2 font-bold text-white">${rp.toFixed(rp % 1 === 0 ? 1 : 2)}%${isRec ? ' <span class="ml-1 rounded bg-emerald-500/20 px-1 text-[9px] text-emerald-300">แนะนำ</span>' : ''}</td>
-              <td class="px-2 py-2 text-right font-semibold ${Number(r.net_return_pct) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${Number(r.net_return_pct) >= 0 ? '+' : ''}${Number(r.net_return_pct || 0).toFixed(1)}%</td>
-              <td class="px-2 py-2 text-right font-semibold ${Number(r.max_drawdown_pct) > 25 ? 'text-rose-400' : 'text-amber-300'}">-${Number(r.max_drawdown_pct || 0).toFixed(1)}%</td>
-              <td class="px-2 py-2 text-right text-slate-300">${Number(r.max_consecutive_losses || 0)} ไม้</td>
-              <td class="px-3 py-2 text-right font-mono text-slate-200">${Number(r.final_balance || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })} ${escapeHtml(btCur)}</td>
-            </tr>`;
-            }).join('')
-          : '<tr><td colspan="5" class="px-3 py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
-
-        // Combined Portfolio Summary Strip (XAUUSDc + EURUSDc)
-        const pStrip = document.getElementById('btPortfolioStrip');
-        if (pStrip) {
-          const port = bt.portfolio;
-          if (port && typeof port === 'object' && port.net_return_pct != null) {
-            pStrip.classList.remove('hidden');
-            pStrip.innerHTML = `
-              <div><p class="text-[10px] text-sky-300/80">พอร์ตรวม XAU+EUR Return</p><p class="mt-0.5 font-bold ${Number(port.net_return_pct) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${Number(port.net_return_pct) >= 0 ? '+' : ''}${Number(port.net_return_pct).toFixed(1)}%</p></div>
-              <div><p class="text-[10px] text-sky-300/80">พอร์ตรวม Max Drawdown</p><p class="mt-0.5 font-bold text-amber-300">-${Number(port.max_drawdown_pct || 0).toFixed(1)}%</p></div>
-              <div><p class="text-[10px] text-sky-300/80">Portfolio Sharpe Ratio</p><p class="mt-0.5 font-bold text-sky-300">${Number(port.sharpe_ratio || 0).toFixed(2)}</p></div>
-              <div><p class="text-[10px] text-sky-300/80">สหสัมพันธ์ XAU ↔ EUR</p><p class="mt-0.5 font-bold text-emerald-300">${Number(port.daily_pnl_correlation || 0) >= 0 ? '+' : ''}${Number(port.daily_pnl_correlation || 0).toFixed(3)}</p></div>
-            `;
-          } else {
-            pStrip.classList.add('hidden');
-          }
-        }
-
-        // Monte Carlo & Rolling Walk-Forward Stress Strip
-        const qStrip = document.getElementById('btQuantStrip');
-        if (qStrip) {
-          const mc = bt.monte_carlo;
-          const rwf = bt.rolling_walk_forward;
-          if ((mc && mc.runs > 0) || (rwf && rwf.total_folds > 0)) {
-            qStrip.classList.remove('hidden');
-            qStrip.innerHTML = `
-              <div><p class="text-[10px] text-slate-400">MC Median Return (${mc ? mc.runs : 0} runs)</p><p class="mt-0.5 font-bold ${mc && mc.median_return_pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${mc ? (mc.median_return_pct >= 0 ? '+' : '') + mc.median_return_pct + '%' : '-'}</p></div>
-              <div><p class="text-[10px] text-slate-400">MC P95 Max Drawdown</p><p class="mt-0.5 font-bold text-amber-300">${mc ? '-' + mc.p95_max_dd_pct + '%' : '-'}</p></div>
-              <div><p class="text-[10px] text-slate-400">โอกาส DD &gt; 30%</p><p class="mt-0.5 font-bold ${mc && mc.prob_dd_over_30_pct > 25 ? 'text-rose-400' : 'text-sky-300'}">${mc ? mc.prob_dd_over_30_pct + '%' : '-'}</p></div>
-              <div><p class="text-[10px] text-slate-400">Rolling WF Consistency</p><p class="mt-0.5 font-bold text-emerald-300">${rwf && rwf.total_folds ? `${rwf.profitable_folds}/${rwf.total_folds} folds (${rwf.consistency_pct}%)` : '-'}</p></div>
-            `;
-          } else {
-            qStrip.classList.add('hidden');
-          }
-        }
-      }
+      // Trading Account Equity & Daily Performance Section
+      renderAccountEquitySection(bot);
     }
 
     function renderActiveTabCharts() {
@@ -1868,29 +2136,177 @@ const ALL_CATEGORIES = [
       }
 
       if (state.activeTab === 'autobot') {
-        const bt = getActiveBacktestReport();
-        const eq = bt && Array.isArray(bt.equity_curve) ? bt.equity_curve : [];
-        destroyChart('botBacktestChart');
-        const canvas = document.getElementById('botBacktestChart');
-        if (canvas && eq.length) {
-          const btCur = bt.currency || (/c$/i.test(String(bt.symbol || '').split(' ')[0]) ? 'USC' : 'USD');
-          const isEurChart = String(bt.symbol || '').toUpperCase().includes('EUR');
-          const isColor = isEurChart ? '#38bdf8' : '#f59e0b';
-          const bgColor = isEurChart ? 'rgba(56, 189, 248, 0.14)' : 'rgba(245, 158, 11, 0.14)';
-          state.charts.botBacktestChart = new Chart(canvas, {
+        const analytics = state.lastEquityAnalytics || buildAccountEquityAnalytics(
+          state.data && state.data.botStatus,
+          state.data && state.data.trades,
+          state.data && state.data.botEquityHistory
+        );
+        const series = analytics && Array.isArray(analytics.series) ? analytics.series : [];
+        destroyChart('botAccountEquityChart');
+        const canvas = document.getElementById('botAccountEquityChart');
+        if (canvas && series.length) {
+          const cur = analytics.cur || 'USC';
+          const barMode = state.eqBarMode || 'pnl';
+          const plotPoints = series.length === 1 && series[0].start_equity > 0
+            ? [
+                {
+                  date: 'เริ่มวัน',
+                  label: 'เริ่มวัน',
+                  equity: series[0].start_equity,
+                  balance: series[0].start_equity,
+                  daily_pnl: 0,
+                  daily_pnl_pct: 0,
+                  trades_count: 0,
+                  wins: 0,
+                  losses: 0,
+                  dd_pct: 0,
+                },
+                Object.assign({}, series[0], { label: shortDate(series[0].date) }),
+              ]
+            : series.map((p) => Object.assign({}, p, { label: shortDate(p.date) }));
+
+          const eqPositive = analytics.netPnl >= 0;
+          const lineColor = eqPositive ? '#38bdf8' : '#fb7185';
+          const fillColor = eqPositive ? 'rgba(56, 189, 248, 0.14)' : 'rgba(251, 113, 133, 0.14)';
+
+          const barDataset = barMode === 'trades'
+            ? {
+                type: 'bar',
+                label: 'จำนวนไม้เข้า (ไม้/วัน)',
+                data: plotPoints.map((p) => Number(p.trades_count || 0)),
+                backgroundColor: 'rgba(245, 158, 11, 0.42)',
+                borderColor: 'rgba(245, 158, 11, 0.8)',
+                borderWidth: 1,
+                borderRadius: 4,
+                maxBarThickness: 22,
+                yAxisID: 'y1',
+                order: 3,
+              }
+            : {
+                type: 'bar',
+                label: `กำไร/ขาดทุนรายวัน (${cur})`,
+                data: plotPoints.map((p) => Number(p.daily_pnl || 0)),
+                backgroundColor: plotPoints.map((p) =>
+                  Number(p.daily_pnl || 0) >= 0 ? 'rgba(16, 185, 129, 0.38)' : 'rgba(244, 63, 94, 0.42)'
+                ),
+                borderColor: plotPoints.map((p) =>
+                  Number(p.daily_pnl || 0) >= 0 ? 'rgba(16, 185, 129, 0.85)' : 'rgba(244, 63, 94, 0.85)'
+                ),
+                borderWidth: 1,
+                borderRadius: 4,
+                maxBarThickness: 22,
+                yAxisID: 'y1',
+                order: 3,
+              };
+
+          const eqNums = plotPoints.flatMap((p) => [Number(p.equity || 0), Number(p.balance || 0)]).filter((v) => v > 0);
+          const minEq = eqNums.length ? Math.min(...eqNums) : 0;
+          const maxEq = eqNums.length ? Math.max(...eqNums) : 100;
+          const eqPad = Math.max((maxEq - minEq) * 0.18, maxEq * 0.01 || 5);
+
+          const barMax = Math.max(
+            ...plotPoints.map((p) => Math.abs(barMode === 'trades' ? Number(p.trades_count || 0) : Number(p.daily_pnl || 0))),
+            barMode === 'trades' ? 3 : 10
+          );
+
+          state.charts.botAccountEquityChart = new Chart(canvas, {
             type: 'line',
             data: {
-              labels: eq.map((p) => p.time),
-              datasets: [{
-                label: `${bt.symbol || 'Backtest'} Equity (${btCur})`,
-                data: eq.map((p) => p.balance),
-                borderColor: isColor,
-                backgroundColor: bgColor,
-                fill: true, tension: 0.25, pointRadius: 2,
-                segment: { borderColor: (ctx) => (eq[ctx.p1DataIndex] && eq[ctx.p1DataIndex].segment === 'OOS') ? '#10b981' : isColor },
-              }],
+              labels: plotPoints.map((p) => p.label),
+              datasets: [
+                {
+                  type: 'line',
+                  label: `Equity (${cur})`,
+                  data: plotPoints.map((p) => p.equity),
+                  borderColor: lineColor,
+                  backgroundColor: fillColor,
+                  borderWidth: 2.5,
+                  fill: true,
+                  tension: 0.28,
+                  pointRadius: 3,
+                  pointHoverRadius: 5,
+                  pointBackgroundColor: lineColor,
+                  yAxisID: 'y',
+                  order: 1,
+                },
+                {
+                  type: 'line',
+                  label: `Balance (${cur})`,
+                  data: plotPoints.map((p) => p.balance),
+                  borderColor: 'rgba(148, 163, 184, 0.75)',
+                  borderDash: [5, 4],
+                  borderWidth: 1.5,
+                  fill: false,
+                  tension: 0.28,
+                  pointRadius: 0,
+                  pointHoverRadius: 4,
+                  yAxisID: 'y',
+                  order: 2,
+                },
+                barDataset,
+              ],
             },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } }, scales: { x: { ticks: { color: tickColor, maxTicksLimit: 8 }, grid: { display: false } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 } },
+                tooltip: {
+                  backgroundColor: 'rgba(15, 23, 42, 0.96)',
+                  borderColor: 'rgba(56, 189, 248, 0.35)',
+                  borderWidth: 1,
+                  titleColor: '#f8fafc',
+                  bodyColor: '#cbd5e1',
+                  padding: 10,
+                  callbacks: {
+                    title: (items) => {
+                      const idx = items && items[0] ? items[0].dataIndex : 0;
+                      const pt = plotPoints[idx];
+                      return pt ? `วันที่ ${pt.date}` : '';
+                    },
+                    afterBody: (items) => {
+                      const idx = items && items[0] ? items[0].dataIndex : 0;
+                      const pt = plotPoints[idx];
+                      if (!pt || pt.date === 'เริ่มวัน') return [];
+                      const pnlSign = pt.daily_pnl >= 0 ? '+' : '';
+                      const pctSign = pt.daily_pnl_pct >= 0 ? '+' : '';
+                      const lines = [
+                        `กำไร/ขาดทุนวันนั้น: ${pnlSign}${Number(pt.daily_pnl || 0).toFixed(2)} ${cur} (${pctSign}${Number(pt.daily_pnl_pct || 0).toFixed(2)}%)`,
+                        `จำนวนไม้เข้าวันนั้น: ${Number(pt.trades_count || 0)} ไม้${(pt.wins || pt.losses) ? ` (ชนะ ${pt.wins} / แพ้ ${pt.losses})` : ''}`,
+                      ];
+                      if (pt.dd_pct > 0) lines.push(`Drawdown จาก Peak: -${pt.dd_pct.toFixed(2)}%`);
+                      return lines;
+                    },
+                  },
+                },
+              },
+              scales: {
+                x: { ticks: { color: tickColor, maxTicksLimit: 10 }, grid: { display: false } },
+                y: {
+                  position: 'left',
+                  suggestedMin: Math.max(0, Number((minEq - eqPad).toFixed(2))),
+                  suggestedMax: Number((maxEq + eqPad * 0.7).toFixed(2)),
+                  ticks: { color: tickColor },
+                  grid: { color: gridColor },
+                },
+                y1: barMode === 'trades'
+                  ? {
+                      position: 'right',
+                      beginAtZero: true,
+                      suggestedMax: Math.ceil(barMax * 2.4),
+                      ticks: { color: '#fbbf24', stepSize: 1, precision: 0 },
+                      grid: { drawOnChartArea: false },
+                    }
+                  : {
+                      position: 'right',
+                      suggestedMin: -Number((barMax * 2.2).toFixed(2)),
+                      suggestedMax: Number((barMax * 2.2).toFixed(2)),
+                      ticks: { color: '#34d399', maxTicksLimit: 5 },
+                      grid: { drawOnChartArea: false },
+                    },
+              },
+            },
           });
         }
       }
@@ -2053,7 +2469,7 @@ const ALL_CATEGORIES = [
       catSelect.value = allCats.includes(prevCat) ? prevCat : 'all';
       state.categoryFilter = catSelect.value;
 
-      renderAutobotSection(state.data.botStatus || null, state.data.botDecisions || [], state.data.backtestReport || null);
+      renderAutobotSection(state.data.botStatus || null, state.data.botDecisions || []);
       renderHealthTable(logs);
       renderTxTable(txs);
       renderActiveTabCharts();
@@ -2279,14 +2695,24 @@ const ALL_CATEGORIES = [
       // Header controls
       document.getElementById('periodSelect').addEventListener('change', (e) => { state.period = e.target.value; renderAll(); });
 
-      // Multi-pair Auto-Bot Backtest switcher & Audit Log symbol filter
-      const btTabsEl = document.getElementById('btSymbolTabs');
-      if (btTabsEl) {
-        btTabsEl.addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-bt-sym]');
+      // Trading Account Equity range & bar-mode switchers + Audit Log symbol filter
+      const eqRangeEl = document.getElementById('eqRangeTabs');
+      if (eqRangeEl) {
+        eqRangeEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-eq-range]');
           if (!btn) return;
-          state.btSelectedSymbol = btn.getAttribute('data-bt-sym') || '';
-          renderAutobotSection(state.data.botStatus || null, state.data.botDecisions || [], state.data.backtestReport || null);
+          state.eqRange = btn.getAttribute('data-eq-range') || '30';
+          renderAccountEquitySection(state.data.botStatus || null);
+          renderActiveTabCharts();
+        });
+      }
+      const eqBarModeEl = document.getElementById('eqBarModeTabs');
+      if (eqBarModeEl) {
+        eqBarModeEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-eq-bar]');
+          if (!btn) return;
+          state.eqBarMode = btn.getAttribute('data-eq-bar') || 'pnl';
+          renderAccountEquitySection(state.data.botStatus || null);
           renderActiveTabCharts();
         });
       }

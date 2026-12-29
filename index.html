@@ -743,61 +743,81 @@
         <div id="botScorecardList" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 text-xs"></div>
       </div>
 
-      <!-- Backtest & Walk-Forward Report -->
+      <!-- Trading Account Equity & Performance -->
       <div class="glass-card rounded-2xl p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-semibold text-white">ผล Backtest &amp; Walk-Forward (ข้อมูลจริง Exness MT5)</h3>
-            <p id="btMetaText" class="text-xs text-slate-400">ยังไม่มีรายงาน Backtest</p>
+            <h3 class="text-sm font-semibold text-white">กราฟ Equity &amp; สถิติบัญชีเทรดจริง</h3>
+            <p id="eqMetaText" class="text-xs text-slate-400">กำลังโหลดข้อมูลบัญชีเทรด...</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <div id="btSymbolTabs" class="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/70 p-0.5 text-xs"></div>
-            <span id="btBestStratBadge" class="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-300">Best: --</span>
+            <div id="eqRangeTabs" class="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/70 p-0.5 text-[11px]">
+              <button type="button" data-eq-range="7" class="rounded-lg px-2 py-1 font-semibold text-slate-400 hover:text-white">7D</button>
+              <button type="button" data-eq-range="30" class="rounded-lg bg-sky-500/20 px-2 py-1 font-semibold text-sky-300">30D</button>
+              <button type="button" data-eq-range="90" class="rounded-lg px-2 py-1 font-semibold text-slate-400 hover:text-white">90D</button>
+              <button type="button" data-eq-range="all" class="rounded-lg px-2 py-1 font-semibold text-slate-400 hover:text-white">ทั้งหมด</button>
+            </div>
+            <div id="eqBarModeTabs" class="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/70 p-0.5 text-[11px]">
+              <button type="button" data-eq-bar="pnl" class="rounded-lg bg-emerald-500/20 px-2 py-1 font-semibold text-emerald-300">PnL/วัน</button>
+              <button type="button" data-eq-bar="trades" class="rounded-lg px-2 py-1 font-semibold text-slate-400 hover:text-white">ไม้เข้า/วัน</button>
+            </div>
+            <span id="eqNetReturnBadge" class="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">--</span>
           </div>
         </div>
 
-        <div class="relative h-64">
-          <canvas id="botBacktestChart"></canvas>
+        <!-- Account Equity KPI Strip -->
+        <div id="eqKpiStrip" class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 text-xs"></div>
+
+        <!-- Account Equity + Balance + Daily Bar Chart -->
+        <div class="relative h-64 sm:h-72">
+          <canvas id="botAccountEquityChart"></canvas>
         </div>
 
+        <!-- Daily Account Log + Pair & Trade Stats -->
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div class="overflow-x-auto rounded-xl border border-slate-800">
-            <div id="btStratTitle" class="bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">เปรียบเทียบกลยุทธ์</div>
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-950/60 text-[11px] uppercase text-slate-400">
-                <tr>
-                  <th class="px-3 py-2">กลยุทธ์</th>
-                  <th class="px-2 py-2 text-right">Trades</th>
-                  <th class="px-2 py-2 text-right">WR%</th>
-                  <th class="px-2 py-2 text-right">PF</th>
-                  <th class="px-2 py-2 text-right">OOS PF</th>
-                  <th class="px-2 py-2 text-right">ถือเฉลี่ย</th>
-                  <th class="px-3 py-2 text-right">MaxDD</th>
-                </tr>
-              </thead>
-              <tbody id="btStratBody" class="divide-y divide-slate-800/70"></tbody>
-            </table>
+          <div class="overflow-hidden rounded-xl border border-slate-800">
+            <div class="flex items-center justify-between bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">
+              <span>สรุปผลเทรดรายวัน (Daily Account Log)</span>
+              <span id="eqDailyCountBadge" class="text-[11px] font-normal text-slate-400">0 วัน</span>
+            </div>
+            <div class="max-h-72 overflow-x-auto overflow-y-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="sticky top-0 bg-slate-950/95 text-[11px] uppercase text-slate-400">
+                  <tr>
+                    <th class="px-3 py-2">วันที่</th>
+                    <th class="px-2 py-2 text-center">ไม้เข้า</th>
+                    <th class="px-2 py-2 text-right">กำไร/ขาดทุน</th>
+                    <th class="px-2 py-2 text-right">Balance</th>
+                    <th class="px-3 py-2 text-right">Equity</th>
+                  </tr>
+                </thead>
+                <tbody id="eqDailyBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
           </div>
 
-          <div class="overflow-x-auto rounded-xl border border-slate-800">
-            <div id="btRiskTitle" class="bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">เทียบความเสี่ยงต่อไม้ (RiskPerTrade)</div>
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-950/60 text-[11px] uppercase text-slate-400">
-                <tr>
-                  <th class="px-3 py-2">Risk/ไม้</th>
-                  <th class="px-2 py-2 text-right">Net Ret</th>
-                  <th class="px-2 py-2 text-right">MaxDD</th>
-                  <th class="px-2 py-2 text-right">แพ้ติดกัน</th>
-                  <th id="btRiskFinalHeader" class="px-3 py-2 text-right">Final Eq</th>
-                </tr>
-              </thead>
-              <tbody id="btRiskBody" class="divide-y divide-slate-800/70"></tbody>
-            </table>
+          <div class="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-800">
+            <div class="overflow-x-auto">
+              <div class="flex items-center justify-between bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-300">
+                <span>สรุปผลงานแยกตามคู่เงิน (Pair Breakdown)</span>
+                <span id="eqPairScopeText" class="text-[11px] font-normal text-slate-400">ช่วงที่เลือก</span>
+              </div>
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-950/60 text-[11px] uppercase text-slate-400">
+                  <tr>
+                    <th class="px-3 py-2">คู่เงิน</th>
+                    <th class="px-2 py-2 text-right">ไม้ปิด</th>
+                    <th class="px-2 py-2 text-right">WR%</th>
+                    <th class="px-2 py-2 text-right">PF</th>
+                    <th class="px-3 py-2 text-right">สุทธิ</th>
+                  </tr>
+                </thead>
+                <tbody id="eqPairBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+            <div id="eqExtraStats" class="grid grid-cols-2 gap-2.5 border-t border-slate-800 bg-slate-950/45 p-3 text-xs"></div>
           </div>
         </div>
-        <div id="btQuantStrip" class="hidden grid grid-cols-2 gap-2.5 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs sm:grid-cols-4"></div>
-        <div id="btPortfolioStrip" class="hidden grid grid-cols-2 gap-2.5 rounded-xl border border-sky-500/25 bg-sky-950/20 p-3 text-xs sm:grid-cols-4"></div>
-        <p id="btRiskNote" class="text-xs text-amber-300/90"></p>
       </div>
 
       <!-- Auto-Bot Closed Trade History (TradeJournal) -->
@@ -1203,7 +1223,7 @@
   <div id="toast" class="toast-pos pointer-events-none fixed left-1/2 z-50 max-w-[90vw] -translate-x-1/2 rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-2.5 text-center text-xs font-medium text-white opacity-0 shadow-xl transition-opacity duration-300"></div>
 
   <script src="./js/offline-queue.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="./js/app.js?v=12"></script>
   <script src="./js/fx-engine.js"></script>
 </body>
 </html>
