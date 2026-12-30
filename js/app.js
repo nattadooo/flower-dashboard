@@ -173,16 +173,16 @@
         symbol_snapshots: [
           {
             symbol: 'XAUUSDc', digits: 2, price: 3636.98, spread: 0.20, spread_label: '$0.20',
-            strategy: 'micro_bos_continuation', regime: 'Trending', volatility: 'Normal (ATR 4.8)', h4_trend: 'Bullish', h1_trend: 'Bullish',
-            signal: 'WAIT', score: 78, open_count: 1, max_open: 1, risk_pct: 2.0, max_hold_hours: 0,
+            strategy: 'xau_tom_long', regime: 'Structural', volatility: 'Normal', h4_trend: 'Structural', h1_trend: 'TOM',
+            signal: 'WAIT', score: 0, open_count: 0, max_open: 1, risk_pct: 2.2, max_hold_hours: 18,
             news_status: 'CLEAR', news_currencies: ['USD'], is_stale: false,
             spark: [3628.4, 3630.1, 3629.5, 3632.0, 3634.8, 3633.9, 3636.98],
-            reason: 'H4/H1 Bullish ชัดเจน — ถือ Buy 1/1 ไม้ พร้อม TOM +5 Boost',
+            reason: 'XAUUSDc Turn-of-Month Long (T+1..T+3 จันทร์–พฤหัส 09:00–03:00 น.)',
           },
           {
-            symbol: 'EURUSDc', digits: 5, price: 1.07045, spread: 0.00008, spread_label: '0.8 pips',
-            strategy: 'eur_london_short', regime: 'Range', h4_trend: 'Sideway', h1_trend: 'Bearish',
-            signal: 'WAIT', score: 68, open_count: 0, max_open: 1, risk_pct: 1.25, max_hold_hours: 4,
+            symbol: 'EURUSDc', digits: 5, price: 1.07045, spread: 0.00008, spread_label: '0.8p',
+            strategy: 'eur_london_short', regime: 'Structural', h4_trend: '-', h1_trend: '-',
+            signal: 'WAIT', score: 0, open_count: 0, max_open: 1, risk_pct: 0.9, max_hold_hours: 4,
             news_status: 'CLEAR', news_currencies: ['USD', 'EUR'], is_stale: false,
             reason: 'รอจังหวะ EUR London Short (16:00–20:00 น. อังคาร–ศุกร์)',
           },
@@ -190,45 +190,68 @@
         structural_desk: {
           enabled: true,
           mode: 'LIVE',
-          exit_mode: 'JPY:AUTO/EUR:MANUAL',
+          exit_mode: 'AUTO_TIME',
+          xau_tom_enabled: true,
+          eurjpy_gotobi_enabled: true,
           today_gotobi: 'MONTH_END_GOTOBI',
+          is_month_end_gotobi_today: true,
           next_gotobi_date: '2026-12-30',
           next_gotobi_type: 'MONTH_END_GOTOBI',
-          is_tom_active: true,
+          next_month_end_gotobi_date: '2026-12-30',
+          today_xau_tom: 'NONE',
+          next_xau_tom_date: '2027-01-04',
+          next_xau_tom_label: 'T+1',
+          is_tom_active: false,
           xau_tom_boost_points: 5,
           quotes: {
-            USDJPYc: { symbol: 'USDJPYc', price: 154.425, digits: 3, spread: 0.011, spread_pips: 1.1, spread_label: '1.1 pips', spark: [154.12, 154.18, 154.25, 154.21, 154.34, 154.39, 154.425] },
-            EURUSDc: { symbol: 'EURUSDc', price: 1.07045, digits: 5, spread: 0.00008, spread_pips: 0.8, spread_label: '0.8 pips', spark: [1.0721, 1.0719, 1.0715, 1.0717, 1.0711, 1.0708, 1.07045] },
+            XAUUSDc: { symbol: 'XAUUSDc', price: 3636.98, digits: 2, spread: 0.20, spread_pips: 2.0, spread_label: '$0.20', spark: [3628.4, 3630.1, 3629.5, 3632.0, 3634.8, 3633.9, 3636.98] },
+            USDJPYc: { symbol: 'USDJPYc', price: 154.425, digits: 3, spread: 0.011, spread_pips: 1.1, spread_label: '1.1p', spark: [154.12, 154.18, 154.25, 154.21, 154.34, 154.39, 154.425] },
+            EURJPYc: { symbol: 'EURJPYc', price: 165.310, digits: 3, spread: 0.018, spread_pips: 1.8, spread_label: '1.8p', spark: [165.58, 165.52, 165.49, 165.44, 165.38, 165.35, 165.310] },
+            EURUSDc: { symbol: 'EURUSDc', price: 1.07045, digits: 5, spread: 0.00008, spread_pips: 0.8, spread_label: '0.8p', spark: [1.0721, 1.0719, 1.0715, 1.0717, 1.0711, 1.0708, 1.07045] },
           },
           rules: [
             {
-              rule_id: 'gotobi_me_long', symbol: 'USDJPYc', side: 'Buy', window_th: '07:30-09:30',
-              risk_pct: 1.5, subtype: 'MONTH_END', auto_exit_enabled: true, sl_pct: 0.35,
+              rule_id: 'gotobi_me_long', symbol: 'USDJPYc', side: 'Buy', window_th: '07:30-07:55 TH',
+              risk_pct: 1.0, subtype: 'MONTH_END', auto_exit_enabled: true, sl_pct: 0.5,
               active_today: true, shadow_paused: false, pause_reason: '',
-              rolling_pf: 2.15, rolling_trades: 14, live_avg_pips: 14.2, baseline_avg_pips: 12.5, status: 'OPEN',
+              rolling_pf: 2.15, rolling_trades: 14, live_avg_pips: 14.2, baseline_avg_pips: 12.5, status: 'DONE',
             },
             {
-              rule_id: 'gotobi_short', symbol: 'USDJPYc', side: 'Sell', window_th: '09:30-11:30',
-              risk_pct: 1.0, subtype: 'REGULAR', auto_exit_enabled: true, sl_pct: 0.30,
-              active_today: false, shadow_paused: false, pause_reason: '',
-              rolling_pf: 1.62, rolling_trades: 10, live_avg_pips: 7.4, baseline_avg_pips: 6.8, status: 'OFF_DAY',
+              rule_id: 'gotobi_short', symbol: 'USDJPYc', side: 'Sell', window_th: '07:55-09:30 TH',
+              risk_pct: 1.0, subtype: 'MONTH_END', auto_exit_enabled: true, sl_pct: 0.5,
+              active_today: true, shadow_paused: false, pause_reason: '',
+              rolling_pf: 1.62, rolling_trades: 10, live_avg_pips: 7.4, baseline_avg_pips: 6.8, status: 'OPEN',
             },
             {
-              rule_id: 'eur_london_short', symbol: 'EURUSDc', side: 'Sell', window_th: '16:00-20:00',
-              risk_pct: 1.25, subtype: 'TUE_FRI', auto_exit_enabled: false, sl_pct: 0.30,
+              rule_id: 'gotobi_eurjpy_me_short', symbol: 'EURJPYc', side: 'Sell', window_th: '07:55-09:30 TH',
+              risk_pct: 0.75, subtype: 'MONTH_END', auto_exit_enabled: true, sl_pct: 0.5,
+              active_today: true, shadow_paused: false, pause_reason: '',
+              rolling_pf: 2.50, rolling_trades: 8, live_avg_pips: 13.8, baseline_avg_pips: 12.7, status: 'OPEN',
+            },
+            {
+              rule_id: 'eur_london_short', symbol: 'EURUSDc', side: 'Sell', window_th: '16:00-20:00 TH',
+              risk_pct: 0.9, subtype: 'TUE_WED', auto_exit_enabled: true, sl_pct: 0.5,
               active_today: true, shadow_paused: false, pause_reason: '',
               rolling_pf: 1.78, rolling_trades: 12, live_avg_pips: 8.6, baseline_avg_pips: 7.9, status: 'WAITING',
+            },
+            {
+              rule_id: 'xau_tom_long', symbol: 'XAUUSDc', side: 'Buy', window_th: '09:00-03:00 TH',
+              risk_pct: 2.2, subtype: 'TOM_T1_T3', auto_exit_enabled: true, sl_pct: 0.6,
+              active_today: false, shadow_paused: false, pause_reason: '',
+              rolling_pf: 2.02, rolling_trades: 9, live_avg_pips: 62.0, baseline_avg_pips: 55.0, status: 'OFF_DAY',
             },
           ],
           journal_summary: {
             gotobi_me_long: { live_trades: 14, live_avg_pips: 14.2, baseline_avg_pips: 12.5, rolling_pf: 2.15 },
             gotobi_short: { live_trades: 10, live_avg_pips: 7.4, baseline_avg_pips: 6.8, rolling_pf: 1.62 },
+            gotobi_eurjpy_me_short: { live_trades: 8, live_avg_pips: 13.8, baseline_avg_pips: 12.7, rolling_pf: 2.50 },
             eur_london_short: { live_trades: 12, live_avg_pips: 8.6, baseline_avg_pips: 7.9, rolling_pf: 1.78 },
+            xau_tom_long: { live_trades: 9, live_avg_pips: 62.0, baseline_avg_pips: 55.0, rolling_pf: 2.02 },
           },
         },
         open_positions: [
-          { ticket: 182336540, symbol: 'XAUUSDc', side: 'Buy', lot: 0.01, entry: 3631.20, sl: 3622.00, tp: 3653.20, floating_pnl: 5.78, r_multiple: 0.63 },
-          { ticket: 182349102, symbol: 'USDJPYc', side: 'Buy', lot: 0.02, entry: 154.180, sl: 153.780, tp: 154.980, floating_pnl: 4.90, r_multiple: 0.61 },
+          { ticket: 182349102, symbol: 'USDJPYc', side: 'Sell', lot: 0.02, entry: 154.520, sl: 155.293, tp: 0, floating_pnl: 4.90, r_multiple: 0.32 },
+          { ticket: 182349108, symbol: 'EURJPYc', side: 'Sell', lot: 0.01, entry: 165.450, sl: 166.277, tp: 0, floating_pnl: 2.85, r_multiple: 0.28 },
         ],
         next_news: [
           { title: 'BOJ Summary of Opinions / Ueda Speaks', currency: 'JPY', impact: 'High', hhmm: '08:50', minutes_until: 65 },
@@ -236,17 +259,17 @@
           { title: 'ECB President Lagarde Speaks', currency: 'EUR', impact: 'High', hhmm: '21:15', minutes_until: 170 },
         ],
         remote_command: 'RUNNING',
-        last_message: 'XAUUSDc ถือ Buy 1/1 (TOM +5) • USDJPYc Gotobi Long 1/1 • EURUSDc รอรอบ London',
+        last_message: '4-Sleeve Structural Desk • USDJPYc + EURJPYc Month-End Gotobi Short 2/4 • รอ EURUSDc London 16:00',
         algo_enabled: true,
       },
       botDecisions: [
-        { timestamp: '2026-12-29 19:45', symbol: 'XAUUSDc', price: 3636.98, strategy: 'micro_bos_continuation', regime: 'Trending', score: 78, news_status: 'CLEAR', action: 'OPEN_BUY', reason: 'Micro BOS BUY + TOM +5 Boost (Score 78)' },
-        { timestamp: '2026-12-29 16:05', symbol: 'EURUSDc', price: 1.07045, strategy: 'eur_london_short', regime: 'Range', score: 68, news_status: 'CLEAR', action: 'WAIT', reason: 'EUR London Short (16:00–20:00 น.) รอสัญญาณเข้าไม้' },
-        { timestamp: '2026-12-29 07:31', symbol: 'USDJPYc', price: 154.180, strategy: 'gotobi_me_long', regime: 'Gotobi', score: 90, news_status: 'CLEAR', action: 'OPEN_BUY', reason: 'Month-End Gotobi Long (07:30–09:30 น.) Auto-Exit' },
+        { timestamp: '2026-12-30 07:55', symbol: 'EURJPYc', price: 165.450, strategy: 'gotobi_eurjpy_me_short', regime: 'Gotobi', score: 90, news_status: 'CLEAR', action: 'OPEN_SELL', reason: 'Month-End Gotobi Post-Fix Short (07:55–09:30 น.) Auto-Exit' },
+        { timestamp: '2026-12-30 07:55', symbol: 'USDJPYc', price: 154.520, strategy: 'gotobi_short', regime: 'Gotobi', score: 90, news_status: 'CLEAR', action: 'OPEN_SELL', reason: 'Gotobi Post-Fix Short (07:55–09:30 น.) Auto-Exit' },
+        { timestamp: '2026-12-30 07:30', symbol: 'USDJPYc', price: 154.180, strategy: 'gotobi_me_long', regime: 'Gotobi', score: 90, news_status: 'CLEAR', action: 'OPEN_BUY', reason: 'Month-End Gotobi Pre-Fix Long (07:30–07:55 น.) Auto-Exit' },
       ],
     };
 
-    const APP_CACHE_VERSION = 'flower-dashboard-v18';
+    const APP_CACHE_VERSION = 'flower-dashboard-v19';
     const STORAGE_STEALTH = 'flower_stealth_mode';
 
     const state = {
@@ -1528,7 +1551,7 @@
         if (subEl) subEl.textContent = 'ยังไม่มีข้อมูลจากบอท';
         if (balEl) balEl.textContent = '--';
         if (dailyEl) dailyEl.textContent = '--';
-        if (pairsEl) pairsEl.innerHTML = '<div class="col-span-full py-2 text-center text-slate-500">รอซิงก์ข้อมูล 3 คู่เงิน</div>';
+        if (pairsEl) pairsEl.innerHTML = '<div class="col-span-full py-2 text-center text-slate-500">รอซิงก์ข้อมูล 4 คู่เงิน Structural Desk</div>';
         if (footEl) footEl.innerHTML = `<span>ประวัติปิดไม้: ${autoTrades.length} ไม้</span>`;
       } else {
         const dt = parseIsoOrThDate(bot.updated_at);
@@ -1537,7 +1560,7 @@
           badgeEl.className = 'rounded-full px-2.5 py-0.5 text-[11.5px] font-bold ' + stInfo.badgeCls;
           badgeEl.textContent = stInfo.label;
         }
-        if (subEl) subEl.textContent = `24H LIVE • ${bot.account_type || 'REAL'} • ${dt ? formatRelativeTh(bot.updated_at) : '-'}`;
+        if (subEl) subEl.textContent = `4-SLEEVE 24H • ${bot.account_type || 'REAL'} • ${dt ? formatRelativeTh(bot.updated_at) : '-'}`;
         const cur = bot.currency || 'USC';
         if (balEl) balEl.textContent = `${Number(bot.balance || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}`;
         const dPct = Number(bot.daily_pnl_pct || 0);
@@ -1547,37 +1570,60 @@
         }
         const sd = (bot.structural_desk && typeof bot.structural_desk === 'object') ? bot.structural_desk : {};
         const quotes = (sd.quotes && typeof sd.quotes === 'object') ? sd.quotes : {};
+        const sdRules = Array.isArray(sd.rules) ? sd.rules : [];
         const snaps = Array.isArray(bot.symbol_snapshots) ? bot.symbol_snapshots : [];
         const ops = Array.isArray(bot.open_positions) ? bot.open_positions : [];
-        const xauSnap = snaps.find((x) => String(x.symbol || '').toUpperCase().includes('XAU')) || {};
-        const eurSnap = snaps.find((x) => String(x.symbol || '').toUpperCase().includes('EUR')) || {};
-        const jpySnap = snaps.find((x) => String(x.symbol || '').toUpperCase().includes('JPY')) || {};
-        const findPos = (k) => ops.find((p) => String(p.symbol || '').toUpperCase().includes(k));
+        const xauSnap = snaps.find((x) => pairSymbolMatches(x && x.symbol, 'XAUUSDc')) || {};
+        const eurSnap = snaps.find((x) => pairSymbolMatches(x && x.symbol, 'EURUSDc')) || {};
+        const jpySnap = snaps.find((x) => pairSymbolMatches(x && x.symbol, 'USDJPYc')) || {};
+        const ejSnap = snaps.find((x) => pairSymbolMatches(x && x.symbol, 'EURJPYc')) || {};
+        const findPosExact = (sym) => ops.find((p) => pairSymbolMatches(p && p.symbol, sym));
+
+        const xauQ = quotes.XAUUSDc || quotes.XAUUSD || {};
+        const eurQ = quotes.EURUSDc || quotes.EURUSD || {};
+        const jpyQ = quotes.USDJPYc || quotes.USDJPY || {};
+        const ejQ = quotes.EURJPYc || quotes.EURJPY || {};
+        const isXauTom = Boolean(sd.xau_tom_enabled) || sdRules.some((r) => r && r.rule_id === 'xau_tom_long');
+        const todayTom = String(sd.today_xau_tom || 'NONE').toUpperCase();
+        const xauSub = isXauTom
+          ? (todayTom && todayTom !== 'NONE'
+            ? `TOM ${todayTom} (09:00)`
+            : (sd.next_xau_tom_date ? `Next ${shortDate(sd.next_xau_tom_date)} ${sd.next_xau_tom_label || 'T+1'}` : 'TOM T+1..T+3'))
+          : (sd.is_tom_active ? `TOM +${Number(sd.xau_tom_boost_points || 5)} • Sc ${Number(xauSnap.score ?? bot.confluence_score ?? 0)}` : `Score ${Number(xauSnap.score ?? bot.confluence_score ?? 0)}`);
+        const winOv = detectLondonBstWindow(bot);
 
         const pairSummaries = [
           {
             symbol: 'XAUUSDc',
-            digits: 2,
-            price: Number(xauSnap.price || bot.price || 0),
+            digits: Number(xauQ.digits || xauSnap.digits || 2),
+            price: Number(xauQ.price || xauSnap.price || bot.price || 0),
             colorCls: 'text-amber-300',
-            pos: findPos('XAU'),
-            sub: sd.is_tom_active ? `TOM +${Number(sd.xau_tom_boost_points || 5)} • Sc ${Number(xauSnap.score ?? bot.confluence_score ?? 0)}` : `Score ${Number(xauSnap.score ?? bot.confluence_score ?? 0)}`,
+            pos: findPosExact('XAUUSDc'),
+            sub: xauSub,
           },
           {
             symbol: 'EURUSDc',
-            digits: Number((quotes.EURUSDc && quotes.EURUSDc.digits) || eurSnap.digits || 5),
-            price: Number((quotes.EURUSDc && quotes.EURUSDc.price) || eurSnap.price || 0),
+            digits: Number(eurQ.digits || eurSnap.digits || 5),
+            price: Number(eurQ.price || eurSnap.price || 0),
             colorCls: 'accent-text',
-            pos: findPos('EUR'),
-            sub: 'London 16–20 น.',
+            pos: findPosExact('EURUSDc'),
+            sub: `London ${winOv.xauEurLabel.slice(0, 2)}–${winOv.eurExitLabel.slice(0, 2)} น.`,
           },
           {
             symbol: 'USDJPYc',
-            digits: Number((quotes.USDJPYc && quotes.USDJPYc.digits) || jpySnap.digits || 3),
-            price: Number((quotes.USDJPYc && quotes.USDJPYc.price) || jpySnap.price || 0),
+            digits: Number(jpyQ.digits || jpySnap.digits || 3),
+            price: Number(jpyQ.price || jpySnap.price || 0),
             colorCls: 'text-violet-300',
-            pos: findPos('JPY'),
+            pos: findPosExact('USDJPYc'),
             sub: sd.today_gotobi && sd.today_gotobi !== 'NONE' ? 'Gotobi วันนี้' : (sd.next_gotobi_date ? `Next ${shortDate(sd.next_gotobi_date)}` : 'Gotobi 07:30'),
+          },
+          {
+            symbol: 'EURJPYc',
+            digits: Number(ejQ.digits || ejSnap.digits || 3),
+            price: Number(ejQ.price || ejSnap.price || 0),
+            colorCls: 'text-teal-300',
+            pos: findPosExact('EURJPYc'),
+            sub: sd.is_month_end_gotobi_today ? 'Gotobi ME วันนี้' : (sd.next_month_end_gotobi_date ? `Next ${shortDate(sd.next_month_end_gotobi_date)} ME` : 'Gotobi ME 07:55'),
           },
         ];
 
@@ -1605,7 +1651,7 @@
         }
         if (footEl) {
           const opsCnt = ops.length || Number(bot.open_positions_count || 0);
-          const maxOps = Math.max(3, Number(bot.max_open_positions || 3));
+          const maxOps = Math.max(4, Number(bot.max_open_positions || 4));
           const newsStat = String(bot.news_status || 'CLEAR');
           const newsCls = newsStat === 'BLACKOUT_ACTIVE' ? 'text-rose-300' : (newsStat === 'CLEAR' ? 'text-emerald-300' : 'text-amber-300');
           footEl.innerHTML = `
@@ -2315,10 +2361,21 @@
       return { label: liveLabel, badgeCls: 'live-emerald-badge', isStale: false, ageTxt };
     }
 
+    function normPairSymbol(s) {
+      return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    function pairSymbolMatches(sym, target) {
+      const a = normPairSymbol(sym);
+      const b = normPairSymbol(target);
+      if (!a || !b) return false;
+      return a === b || a.replace(/C$/, '') === b.replace(/C$/, '');
+    }
+
     function detectLondonBstWindow(bot) {
       const sd = (bot && bot.structural_desk && typeof bot.structural_desk === 'object') ? bot.structural_desk : {};
       const rules = Array.isArray(sd.rules) ? sd.rules : [];
-      const eurRule = rules.find((r) => r && (r.rule_id === 'eur_london_short' || String(r.symbol || '').toUpperCase().includes('EUR')));
+      const eurRule = rules.find((r) => r && (r.rule_id === 'eur_london_short' || pairSymbolMatches(r.symbol, 'EURUSDc')));
       const winStr = String((eurRule && eurRule.window_th) || '');
       if (winStr.startsWith('15:')) return { isBst: true, xauEurStartMin: 15 * 60, xauEurLabel: '15:00', eurExitMin: winStr.includes('19:00') ? 19 * 60 : 20 * 60, eurExitLabel: winStr.includes('19:00') ? '19:00' : '20:00' };
       if (winStr.startsWith('16:')) return { isBst: false, xauEurStartMin: 16 * 60, xauEurLabel: '16:00', eurExitMin: 20 * 60, eurExitLabel: '20:00' };
@@ -2331,8 +2388,8 @@
         isBst,
         xauEurStartMin: isBst ? 15 * 60 : 16 * 60,
         xauEurLabel: isBst ? '15:00' : '16:00',
-        eurExitMin: 20 * 60,
-        eurExitLabel: '20:00',
+        eurExitMin: isBst ? 19 * 60 : 20 * 60,
+        eurExitLabel: isBst ? '19:00' : '20:00',
       };
     }
 
@@ -2354,6 +2411,90 @@
       const win = detectLondonBstWindow(bot);
       const toRel = (clockMin) => (clockMin - 360 + 1440) % 1440;
       const toPct = (clockMin) => (toRel(clockMin) / 1440) * 100;
+
+      const sd = (bot && bot.structural_desk && typeof bot.structural_desk === 'object') ? bot.structural_desk : {};
+      const sdRules = Array.isArray(sd.rules) ? sd.rules : [];
+      const isStructuralMode = !bot || Boolean(sd.xau_tom_enabled) || sdRules.some((r) => r && r.rule_id === 'xau_tom_long') || bot.xau_technical_enabled === false;
+
+      if (clockEl) clockEl.textContent = `${hm} น.`;
+      if (seasonEl) seasonEl.textContent = win.isBst ? 'BST (London 15:00 น.)' : 'GMT (London 16:00 น.)';
+
+      if (isStructuralMode) {
+        const tStart = 0;                       // 06:00
+        const tGotobiStart = toRel(7 * 60 + 30); // 07:30
+        const tXauStart = toRel(9 * 60);         // 09:00
+        const tGotobiExit = toRel(9 * 60 + 30);  // 09:30
+        const tEurStart = toRel(win.xauEurStartMin); // 16:00 / 15:00
+        const tEurExit = toRel(win.eurExitMin);      // 20:00 / 19:00
+        const tXauExit = toRel(3 * 60);          // 03:00
+
+        let activeText = 'รอบ 24 ชม. 4-Sleeve Structural Desk (06:00 → 06:00 น.)';
+        let activeIdx = 0;
+        if (relMin < tGotobiStart) {
+          activeIdx = 0;
+          activeText = '🌅 เปิดรอบวันใหม่ — รอ USDJPYc / EURJPYc Gotobi เวลา 07:30 น.';
+        } else if (relMin < tXauStart) {
+          activeIdx = 1;
+          activeText = '🟢 ช่วง Gotobi Tokyo (USDJPYc 07:30 • EURJPYc ME 07:55) — ปิด 09:30 น.';
+        } else if (relMin < tGotobiExit) {
+          activeIdx = 2;
+          activeText = '🟢 ช่วง Gotobi + XAUUSDc TOM (09:00 น. เฉพาะ T+1..T+3) — ปิด Gotobi 09:30 น.';
+        } else if (relMin < tEurStart) {
+          activeIdx = 3;
+          activeText = `⏸️ ปิดรอบ Gotobi แล้ว — รอเปิด EURUSDc London เวลา ${win.xauEurLabel} น. (ดูแล XAU TOM ถ้ามี)`;
+        } else if (relMin < tEurExit) {
+          activeIdx = 4;
+          activeText = `🟢 กำลังทำงาน: EURUSDc London Short (${win.xauEurLabel}–${win.eurExitLabel} น.) + XAU TOM`;
+        } else if (relMin < tXauExit) {
+          activeIdx = 5;
+          activeText = `🟡 ปิดรอบ EURUSDc แล้ว — ดูแลไม้ XAUUSDc TOM จนถึงเวลาปิดอัตโนมัติ 03:00 น.`;
+        } else {
+          activeIdx = 6;
+          activeText = '🛡️ จบรอบเทรด 4-Sleeve แล้ว — เตรียมสรุปรายวัน + ตารางพรุ่งนี้ทาง LINE 06:11 น.';
+        }
+
+        if (bannerEl) bannerEl.textContent = activeText;
+
+        const segGotobiLeft = toPct(7 * 60 + 30);
+        const segGotobiW = toPct(9 * 60 + 30) - segGotobiLeft;
+        const segXauLeft = toPct(9 * 60);
+        const segXauW = toPct(3 * 60) - segXauLeft;
+        const segEurLeft = toPct(win.xauEurStartMin);
+        const segEurW = toPct(win.eurExitMin) - segEurLeft;
+        const segRestLeft = toPct(3 * 60);
+        const segRestW = 100 - segRestLeft;
+
+        barEl.innerHTML = `
+          <div class="timeline-24h-seg" style="left:${segXauLeft.toFixed(2)}%;width:${segXauW.toFixed(2)}%;background:rgba(245,158,11,0.24);" title="09:00–03:00 XAUUSDc TOM Long (T+1..T+3 จ.–พฤ.)"></div>
+          <div class="timeline-24h-seg" style="left:${segGotobiLeft.toFixed(2)}%;width:${segGotobiW.toFixed(2)}%;background:linear-gradient(90deg,rgba(139,92,246,0.65),rgba(45,212,191,0.65));" title="07:30–09:30 USDJPYc + EURJPYc Gotobi"></div>
+          <div class="timeline-24h-seg" style="left:${segEurLeft.toFixed(2)}%;width:${segEurW.toFixed(2)}%;background:linear-gradient(90deg,rgba(16,185,129,0.62),rgba(56,189,248,0.62));" title="${win.xauEurLabel}–${win.eurExitLabel} EURUSDc London Short"></div>
+          <div class="timeline-24h-seg" style="left:${segRestLeft.toFixed(2)}%;width:${segRestW.toFixed(2)}%;background:rgba(100,116,139,0.28);" title="03:00–06:00 Standby & Summary"></div>
+          <div class="timeline-24h-elapsed" style="width:${nowPct.toFixed(2)}%;"></div>
+          <div class="timeline-24h-needle" style="left:${nowPct.toFixed(2)}%;" title="เวลาไทยปัจจุบัน ${hm} น."></div>
+        `;
+
+        const milestones = [
+          { time: '06:00', label: 'START', rel: tStart, tone: 'text-slate-300' },
+          { time: '07:30', label: 'GOTOBI', rel: tGotobiStart, tone: 'text-violet-300' },
+          { time: '09:00', label: 'XAU TOM', rel: tXauStart, tone: 'text-amber-300' },
+          { time: '09:30', label: 'GOTOBI EXIT', rel: tGotobiExit, tone: 'text-teal-300' },
+          { time: win.xauEurLabel, label: 'EUR LONDON', rel: tEurStart, tone: 'text-emerald-300' },
+          { time: win.eurExitLabel, label: 'EUR EXIT', rel: tEurExit, tone: 'accent-text' },
+          { time: '03:00', label: 'XAU EXIT', rel: tXauExit, tone: 'text-amber-300' },
+          { time: '06:00', label: 'SUMMARY', rel: 1440, tone: 'text-slate-300' },
+        ];
+
+        milesEl.innerHTML = milestones.map((ms, idx) => {
+          const isActive = idx === activeIdx;
+          const isPassed = idx < activeIdx;
+          const cls = isActive ? 'is-active' : (isPassed ? 'is-passed' : '');
+          return `<div class="timeline-milestone-chip ${cls}">
+            <span class="num-display text-[11px] font-bold ${isActive ? 'text-emerald-300' : 'text-white'}">${escapeHtml(ms.time)}</span>
+            <span class="mt-0.5 truncate w-full text-[10px] font-semibold tracking-tight ${isActive ? 'text-emerald-200' : ms.tone}">${escapeHtml(ms.label)}</span>
+          </div>`;
+        }).join('');
+        return;
+      }
 
       const tStart = 0; // 06:00
       const tJpyStart = toRel(7 * 60 + 30);   // 07:30 -> 90
@@ -2389,8 +2530,6 @@
       }
 
       if (bannerEl) bannerEl.textContent = activeText;
-      if (clockEl) clockEl.textContent = `${hm} น.`;
-      if (seasonEl) seasonEl.textContent = win.isBst ? 'BST (London 15:00 น.)' : 'GMT (London 16:00 น.)';
 
       const segJpyLeft = toPct(7 * 60 + 30);
       const segJpyW = toPct(9 * 60 + 30) - segJpyLeft;
@@ -3161,30 +3300,35 @@
       const ops = Array.isArray(bot.open_positions) ? bot.open_positions : [];
       const win = detectLondonBstWindow(bot);
 
-      const xauSnap = snaps.find((s) => String(s.symbol || '').toUpperCase().includes('XAU')) || {};
-      const eurSnap = snaps.find((s) => String(s.symbol || '').toUpperCase().includes('EUR')) || {};
-      const jpySnap = snaps.find((s) => String(s.symbol || '').toUpperCase().includes('JPY')) || {};
+      const xauSnap = snaps.find((s) => pairSymbolMatches(s && s.symbol, 'XAUUSDc')) || {};
+      const eurSnap = snaps.find((s) => pairSymbolMatches(s && s.symbol, 'EURUSDc')) || {};
+      const jpySnap = snaps.find((s) => pairSymbolMatches(s && s.symbol, 'USDJPYc')) || {};
+      const ejSnap = snaps.find((s) => pairSymbolMatches(s && s.symbol, 'EURJPYc')) || {};
 
       const xauQuote = quotes.XAUUSDc || quotes.XAUUSD || {};
       const eurQuote = quotes.EURUSDc || quotes.EURUSD || {};
       const jpyQuote = quotes.USDJPYc || quotes.USDJPY || {};
+      const ejQuote = quotes.EURJPYc || quotes.EURJPY || {};
 
-      const xauPos = ops.find((p) => String(p.symbol || '').toUpperCase().includes('XAU')) || null;
-      const eurPos = ops.find((p) => String(p.symbol || '').toUpperCase().includes('EUR')) || null;
-      const jpyPos = ops.find((p) => String(p.symbol || '').toUpperCase().includes('JPY')) || null;
+      const xauPos = ops.find((p) => pairSymbolMatches(p && p.symbol, 'XAUUSDc')) || null;
+      const eurPos = ops.find((p) => pairSymbolMatches(p && p.symbol, 'EURUSDc')) || null;
+      const jpyPos = ops.find((p) => pairSymbolMatches(p && p.symbol, 'USDJPYc')) || null;
+      const ejPos = ops.find((p) => pairSymbolMatches(p && p.symbol, 'EURJPYc')) || null;
 
       const xauPx = Number(xauQuote.price || xauSnap.price || bot.price || 0);
       const eurPx = Number(eurQuote.price || eurSnap.price || 0);
       const jpyPx = Number(jpyQuote.price || jpySnap.price || 0);
+      const ejPx = Number(ejQuote.price || ejSnap.price || 0);
 
       const symPriceMap = {};
       if (xauPx > 0) symPriceMap.XAUUSDC = xauPx;
       if (eurPx > 0) symPriceMap.EURUSDC = eurPx;
       if (jpyPx > 0) symPriceMap.USDJPYC = jpyPx;
+      if (ejPx > 0) symPriceMap.EURJPYC = ejPx;
 
       // Fallback spark for XAU from recent decisions if quotes.XAUUSDc.spark not provided
       const xauDecSpark = (Array.isArray(decisions) ? decisions : [])
-        .filter((d) => String(d.symbol || '').toUpperCase().includes('XAU') && Number(d.price) > 0)
+        .filter((d) => pairSymbolMatches(d && d.symbol, 'XAUUSDc') && Number(d.price) > 0)
         .slice(0, 12)
         .map((d) => Number(d.price))
         .reverse();
@@ -3193,75 +3337,118 @@
         : (Array.isArray(xauSnap.spark) && xauSnap.spark.length >= 2 ? xauSnap.spark : xauDecSpark);
       const eurSpark = Array.isArray(eurQuote.spark) ? eurQuote.spark : [];
       const jpySpark = Array.isArray(jpyQuote.spark) ? jpyQuote.spark : [];
+      const ejSpark = Array.isArray(ejQuote.spark) ? ejQuote.spark : [];
 
       const pal = getThemePalette();
 
-      // --- 1) XAUUSDc Card ---
-      const xauOpen = xauPos ? 1 : Number(xauSnap.open_count || 0);
+      // --- 1) XAUUSDc Card (Structural TOM T+1..T+3 or Legacy Technical fallback) ---
+      const xauRule = rules.find((r) => r && (r.rule_id === 'xau_tom_long' || pairSymbolMatches(r.symbol, 'XAUUSDc'))) || {};
+      const isXauStructural = Boolean(sd.xau_tom_enabled) || xauRule.rule_id === 'xau_tom_long';
+      const xauDigits = Number(xauQuote.digits || xauSnap.digits || 2);
+      const xauOpen = xauPos ? 1 : (String(xauRule.status || '').toUpperCase() === 'OPEN' ? 1 : Number(xauSnap.open_count || 0));
       const xauGlow = xauPos ? (String(xauPos.side || '').toLowerCase() === 'buy' ? 'pair-card-in-buy' : 'pair-card-in-sell') : 'border-amber-500/25';
       const xauSpread = xauQuote.spread_label || xauSnap.spread_label || `$${Number(bot.spread_usd || 0).toFixed(2)}`;
-      const xauStrat = xauSnap.strategy || bot.strategy_name || 'auto';
-      const xauRisk = Number(xauSnap.risk_pct || bot.risk_per_trade_pct || 2.0);
-      const xauScore = Number(xauSnap.score ?? bot.confluence_score ?? 0);
-      const xauH4 = xauSnap.h4_trend || bot.h4_trend || '-';
-      const xauH1 = xauSnap.h1_trend || bot.h1_trend || '-';
-      const xauVol = xauSnap.volatility || xauSnap.atr_label || xauSnap.regime || bot.regime || '-';
-      const tomBadgeHtml = sd.is_tom_active
-        ? `<span class="rounded-full border border-amber-400/50 bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-200">✨ TOM +${Number(sd.xau_tom_boost_points || 5)}</span>`
-        : '';
 
-      const xauCardHtml = `<div class="glass-card flex flex-col justify-between rounded-2xl border ${xauGlow} p-4 space-y-3">
-        <div class="space-y-2.5">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="rounded-lg bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-300">XAUUSDc</span>
-                ${tomBadgeHtml}
+      let xauCardHtml = '';
+      if (isXauStructural) {
+        const xauRisk = xauRule.risk_pct != null ? Number(xauRule.risk_pct) : 2.2;
+        const xauSl = xauRule.sl_pct != null ? Number(xauRule.sl_pct) : 0.6;
+        const xauWindow = String(xauRule.window_th || '09:00-03:00').replace(/\s*TH$/i, '');
+        const xauStatusMeta = formatRuleStatusPill(xauRule.status, xauRule.shadow_paused);
+        const todayTom = String(sd.today_xau_tom || 'NONE').toUpperCase();
+        const isTomToday = todayTom !== 'NONE' && todayTom !== '';
+        const nextTomDate = sd.next_xau_tom_date ? shortDate(sd.next_xau_tom_date) : '-';
+        const nextTomLbl = sd.next_xau_tom_label || 'T+1';
+        const tomHeadline = isTomToday
+          ? `<span class="text-emerald-300 font-bold">วันนี้: TOM ${escapeHtml(todayTom)} (ซื้อเปิดรอบ)</span>`
+          : `<span class="text-slate-300 font-semibold">ถัดไป: ${escapeHtml(nextTomDate)} (${escapeHtml(nextTomLbl)})</span>`;
+
+        xauCardHtml = `<div class="glass-card flex flex-col justify-between rounded-2xl border ${xauGlow} p-4 space-y-3">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="rounded-lg bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-300">XAUUSDc</span>
+                  <span class="rounded-full px-2 py-0.5 text-[10.5px] font-bold ${xauStatusMeta.cls}">${escapeHtml(xauStatusMeta.text)}</span>
+                </div>
+                <p class="num-display price-num mt-1 text-xl font-bold text-white">${xauPx > 0 ? xauPx.toFixed(xauDigits) : '--'}</p>
               </div>
-              <p class="num-display price-num mt-1 text-xl font-bold text-white">${xauPx > 0 ? xauPx.toFixed(2) : '--'}</p>
+              <div class="flex flex-col items-end gap-1">
+                <span class="num-display rounded-full px-2 py-0.5 text-[11px] font-bold ${xauOpen > 0 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'}">${xauOpen > 0 ? `${xauOpen}/1 LIVE` : '0/1'}</span>
+                <span class="text-[11px] text-slate-400">Spread <strong class="num-display text-slate-200">${escapeHtml(xauSpread)}</strong></span>
+              </div>
             </div>
-            <div class="flex flex-col items-end gap-1">
-              <span class="num-display rounded-full px-2 py-0.5 text-[11px] font-bold ${xauOpen > 0 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'}">${xauOpen > 0 ? `${xauOpen}/1 LIVE` : '0/1'}</span>
-              <span class="text-[11px] text-slate-400">Spread <strong class="num-display text-slate-200">${escapeHtml(xauSpread)}</strong></span>
+
+            <div class="rounded-xl border border-slate-800/80 bg-slate-950/55 px-2.5 py-1.5">
+              <div class="pair-sparkline">${renderMiniSparklineSvg(xauSpark, '#f59e0b', 'rgba(245, 158, 11, 0.14)', 'รอข้อมูลราคาสด')}</div>
+            </div>
+
+            ${renderInlineCardPositionBox(xauPos, cur, xauDigits)}
+
+            <div class="rounded-lg border ${isTomToday ? 'border-amber-500/40 bg-amber-950/25' : 'border-slate-800 bg-slate-900/80'} px-2.5 py-1.5 text-[11.5px]">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                ${tomHeadline}
+                <span class="num-display text-[11px] text-slate-300">${escapeHtml(xauWindow)} น.</span>
+              </div>
+              <p class="mt-0.5 text-[10.5px] text-slate-400">เฉพาะต้นเดือน T+1..T+3 (จันทร์–พฤหัส) • SL ${xauSl.toFixed(1)}%</p>
             </div>
           </div>
 
-          <div class="rounded-xl border border-slate-800/80 bg-slate-950/55 px-2.5 py-1.5">
-            <div class="pair-sparkline">${renderMiniSparklineSvg(xauSpark, '#f59e0b', 'rgba(245, 158, 11, 0.14)', 'รอข้อมูลราคาสด')}</div>
+          <div class="border-t border-slate-800/80 pt-2.5 text-[11.5px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
+            <span>กลยุทธ์: <strong class="text-slate-200">XAU TOM Long</strong></span>
+            <span>Risk <strong class="num-display text-white">${xauRisk.toFixed(2)}%</strong> • ${xauRule.auto_exit_enabled !== false ? 'AUTO' : 'MANUAL'}</span>
           </div>
-
-          ${renderInlineCardPositionBox(xauPos, cur, 2)}
-
-          <div class="grid grid-cols-3 gap-1.5 text-center text-[11.5px]">
-            <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-1.5 py-1.5">
-              <p class="text-[10.5px] text-slate-400">H4 / H1</p>
-              <p class="mt-0.5 truncate font-bold text-slate-100">${escapeHtml(xauH4)} / ${escapeHtml(xauH1)}</p>
+        </div>`;
+      } else {
+        const xauStrat = xauSnap.strategy || bot.strategy_name || 'auto';
+        const xauRisk = Number(xauSnap.risk_pct || bot.risk_per_trade_pct || 2.0);
+        const xauScore = Number(xauSnap.score ?? bot.confluence_score ?? 0);
+        const xauH4 = xauSnap.h4_trend || bot.h4_trend || '-';
+        const xauH1 = xauSnap.h1_trend || bot.h1_trend || '-';
+        const xauVol = xauSnap.volatility || xauSnap.atr_label || xauSnap.regime || bot.regime || '-';
+        const tomBadgeHtml = sd.is_tom_active
+          ? `<span class="rounded-full border border-amber-400/50 bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-200">✨ TOM +${Number(sd.xau_tom_boost_points || 5)}</span>`
+          : '';
+        xauCardHtml = `<div class="glass-card flex flex-col justify-between rounded-2xl border ${xauGlow} p-4 space-y-3">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="rounded-lg bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-300">XAUUSDc</span>
+                  ${tomBadgeHtml}
+                </div>
+                <p class="num-display price-num mt-1 text-xl font-bold text-white">${xauPx > 0 ? xauPx.toFixed(2) : '--'}</p>
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                <span class="num-display rounded-full px-2 py-0.5 text-[11px] font-bold ${xauOpen > 0 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'}">${xauOpen > 0 ? `${xauOpen}/1 LIVE` : '0/1'}</span>
+                <span class="text-[11px] text-slate-400">Spread <strong class="num-display text-slate-200">${escapeHtml(xauSpread)}</strong></span>
+              </div>
             </div>
-            <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-1.5 py-1.5">
-              <p class="text-[10.5px] text-slate-400">Volatility</p>
-              <p class="mt-0.5 truncate font-bold text-indigo-300">${escapeHtml(xauVol)}</p>
+            <div class="rounded-xl border border-slate-800/80 bg-slate-950/55 px-2.5 py-1.5">
+              <div class="pair-sparkline">${renderMiniSparklineSvg(xauSpark, '#f59e0b', 'rgba(245, 158, 11, 0.14)', 'รอข้อมูลราคาสด')}</div>
             </div>
-            <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-1.5 py-1.5">
-              <p class="text-[10.5px] text-slate-400">Score</p>
-              <p class="num-display accent-text mt-0.5 font-bold">${xauScore}/100</p>
+            ${renderInlineCardPositionBox(xauPos, cur, 2)}
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11.5px]">
+              <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-1.5 py-1.5"><p class="text-[10.5px] text-slate-400">H4 / H1</p><p class="mt-0.5 truncate font-bold text-slate-100">${escapeHtml(xauH4)} / ${escapeHtml(xauH1)}</p></div>
+              <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-1.5 py-1.5"><p class="text-[10.5px] text-slate-400">Volatility</p><p class="mt-0.5 truncate font-bold text-indigo-300">${escapeHtml(xauVol)}</p></div>
+              <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-1.5 py-1.5"><p class="text-[10.5px] text-slate-400">Score</p><p class="num-display accent-text mt-0.5 font-bold">${xauScore}/100</p></div>
             </div>
           </div>
-        </div>
-
-        <div class="border-t border-slate-800/80 pt-2.5 text-[11.5px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
-          <span>กลยุทธ์: <strong class="text-slate-200">${escapeHtml(xauStrat)}</strong></span>
-          <span>Risk <strong class="num-display text-white">${xauRisk.toFixed(2)}%</strong></span>
-        </div>
-      </div>`;
+          <div class="border-t border-slate-800/80 pt-2.5 text-[11.5px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
+            <span>กลยุทธ์: <strong class="text-slate-200">${escapeHtml(xauStrat)}</strong></span>
+            <span>Risk <strong class="num-display text-white">${xauRisk.toFixed(2)}%</strong></span>
+          </div>
+        </div>`;
+      }
 
       // --- 2) EURUSDc Card ---
-      const eurRule = rules.find((r) => r && (r.rule_id === 'eur_london_short' || String(r.symbol || '').toUpperCase().includes('EUR'))) || {};
+      const eurRule = rules.find((r) => r && (r.rule_id === 'eur_london_short' || pairSymbolMatches(r.symbol, 'EURUSDc'))) || {};
       const eurOpen = eurPos ? 1 : (String(eurRule.status || '').toUpperCase() === 'OPEN' ? 1 : Number(eurSnap.open_count || 0));
       const eurGlow = eurPos ? (String(eurPos.side || '').toLowerCase() === 'buy' ? 'pair-card-in-buy' : 'pair-card-in-sell') : 'accent-border';
       const eurDigits = Number(eurQuote.digits || eurSnap.digits || 5);
-      const eurSpread = eurQuote.spread_label || (eurQuote.spread_pips != null ? `${Number(eurQuote.spread_pips).toFixed(1)} pips` : (eurSnap.spread_label || '-'));
-      const eurRisk = eurRule.risk_pct != null ? Number(eurRule.risk_pct) : Number(eurSnap.risk_pct || 1.0);
-      const eurWindow = eurRule.window_th || `${win.xauEurLabel}-${win.eurExitLabel}`;
+      const eurSpread = eurQuote.spread_label || (eurQuote.spread_pips != null ? `${Number(eurQuote.spread_pips).toFixed(1)}p` : (eurSnap.spread_label || '-'));
+      const eurRisk = eurRule.risk_pct != null ? Number(eurRule.risk_pct) : Number(eurSnap.risk_pct || 0.9);
+      const eurWindow = String(eurRule.window_th || `${win.xauEurLabel}-${win.eurExitLabel}`).replace(/\s*TH$/i, '');
       const eurStatusMeta = formatRuleStatusPill(eurRule.status, eurRule.shadow_paused);
       const eurPausedBanner = eurRule.shadow_paused
         ? `<div class="rounded-xl border border-rose-500/45 bg-rose-950/45 px-2.5 py-2 text-[11.5px] text-rose-200">
@@ -3300,29 +3487,30 @@
             </div>
             <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1.5">
               <p class="text-[10.5px] text-slate-400">Dynamic Risk / Exit</p>
-              <p class="num-display mt-0.5 font-bold text-white">${eurRisk.toFixed(2)}% • ${eurRule.auto_exit_enabled ? 'AUTO' : 'MANUAL'}</p>
+              <p class="num-display mt-0.5 font-bold text-white">${eurRisk.toFixed(2)}% • ${eurRule.auto_exit_enabled !== false ? 'AUTO' : 'MANUAL'}</p>
             </div>
           </div>
         </div>
 
         <div class="border-t border-slate-800/80 pt-2.5 text-[11.5px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
           <span>กลยุทธ์: <strong class="text-slate-200">EUR London Short</strong></span>
-          <span>PF <strong class="num-display ${Number(eurRule.rolling_pf || 0) >= 1.2 ? 'text-emerald-300' : 'text-amber-300'}">${eurRule.rolling_pf != null ? Number(eurRule.rolling_pf).toFixed(2) : '-'}</strong></span>
+          <span>PF <strong class="num-display ${Number(eurRule.rolling_pf || 0) >= 1.2 ? 'text-emerald-300' : 'text-amber-300'}">${eurRule.rolling_pf != null && Number(eurRule.rolling_pf) > 0 ? Number(eurRule.rolling_pf).toFixed(2) : '-'}</strong></span>
         </div>
       </div>`;
 
       // --- 3) USDJPYc Card ---
-      const jpyRules = rules.filter((r) => r && (String(r.symbol || '').toUpperCase().includes('JPY') || String(r.rule_id || '').includes('gotobi')));
+      const jpyRules = rules.filter((r) => r && pairSymbolMatches(r.symbol, 'USDJPYc'));
       const jpyRule = jpyRules.find((r) => String(r.status || '').toUpperCase() === 'OPEN')
         || jpyRules.find((r) => r.active_today)
+        || jpyRules.find((r) => r.rule_id === 'gotobi_short')
         || jpyRules[0]
         || {};
       const jpyOpen = jpyPos ? 1 : (String(jpyRule.status || '').toUpperCase() === 'OPEN' ? 1 : Number(jpySnap.open_count || 0));
       const jpyGlow = jpyPos ? (String(jpyPos.side || '').toLowerCase() === 'buy' ? 'pair-card-in-buy' : 'pair-card-in-sell') : 'border-violet-500/30';
       const jpyDigits = Number(jpyQuote.digits || jpySnap.digits || 3);
-      const jpySpread = jpyQuote.spread_label || (jpyQuote.spread_pips != null ? `${Number(jpyQuote.spread_pips).toFixed(1)} pips` : '-');
-      const jpyRisk = jpyRule.risk_pct != null ? Number(jpyRule.risk_pct) : 1.5;
-      const jpyWindow = jpyRule.window_th || '07:30-09:30';
+      const jpySpread = jpyQuote.spread_label || (jpyQuote.spread_pips != null ? `${Number(jpyQuote.spread_pips).toFixed(1)}p` : '-');
+      const jpyRisk = jpyRule.risk_pct != null ? Number(jpyRule.risk_pct) : 1.0;
+      const jpyWindow = String(jpyRule.window_th || '07:30-09:30').replace(/\s*TH$/i, '');
       const jpyStatusMeta = formatRuleStatusPill(jpyRule.status, jpyRule.shadow_paused);
       const todayGotobi = String(sd.today_gotobi || 'NONE').toUpperCase();
       const isGotobiToday = todayGotobi !== 'NONE' && todayGotobi !== '';
@@ -3366,17 +3554,73 @@
               ${gotobiHeadline}
               <span class="num-display text-[11px] text-slate-300">${escapeHtml(jpyWindow)} น.</span>
             </div>
-            ${isGotobiToday && sd.next_gotobi_date ? `<p class="mt-0.5 text-[10.5px] text-slate-400">รอบถัดไป: ${escapeHtml(nextGotobiDate)} (${escapeHtml(nextGotobiType)})</p>` : ''}
+            ${isGotobiToday && sd.next_gotobi_date ? `<p class="mt-0.5 text-[10.5px] text-slate-400">Buy 07:30–07:55 (ME) • Sell 07:55–09:30 น.</p>` : `<p class="mt-0.5 text-[10.5px] text-slate-400">Gotobi 5/10/15/20/25/สิ้นเดือน • SL ${Number(jpyRule.sl_pct || 0.5).toFixed(1)}%</p>`}
           </div>
         </div>
 
         <div class="border-t border-slate-800/80 pt-2.5 text-[11.5px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
-          <span>กลยุทธ์: <strong class="text-slate-200">${escapeHtml(jpyRule.rule_id === 'gotobi_short' ? 'Gotobi Short' : 'Gotobi Long')}</strong></span>
+          <span>กลยุทธ์: <strong class="text-slate-200">${escapeHtml(jpyRule.rule_id === 'gotobi_me_long' ? 'Gotobi ME Long' : 'Gotobi Post-Fix Short')}</strong></span>
           <span>Risk <strong class="num-display text-white">${jpyRisk.toFixed(2)}%</strong> • ${jpyRule.auto_exit_enabled !== false ? 'AUTO' : 'MANUAL'}</span>
         </div>
       </div>`;
 
-      symWrap.innerHTML = xauCardHtml + eurCardHtml + jpyCardHtml;
+      // --- 4) EURJPYc Card (Month-End Gotobi Short) ---
+      const ejRule = rules.find((r) => r && (r.rule_id === 'gotobi_eurjpy_me_short' || pairSymbolMatches(r.symbol, 'EURJPYc'))) || {};
+      const showEurJpy = Boolean(sd.eurjpy_gotobi_enabled) || Boolean(ejRule.rule_id) || Boolean(ejQuote.price) || Boolean(ejPos);
+      let ejCardHtml = '';
+      if (showEurJpy) {
+        const ejOpen = ejPos ? 1 : (String(ejRule.status || '').toUpperCase() === 'OPEN' ? 1 : Number(ejSnap.open_count || 0));
+        const ejGlow = ejPos ? (String(ejPos.side || '').toLowerCase() === 'buy' ? 'pair-card-in-buy' : 'pair-card-in-sell') : 'border-teal-500/30';
+        const ejDigits = Number(ejQuote.digits || ejSnap.digits || 3);
+        const ejSpread = ejQuote.spread_label || (ejQuote.spread_pips != null ? `${Number(ejQuote.spread_pips).toFixed(1)}p` : '-');
+        const ejRisk = ejRule.risk_pct != null ? Number(ejRule.risk_pct) : 0.75;
+        const ejWindow = String(ejRule.window_th || '07:55-09:30').replace(/\s*TH$/i, '');
+        const ejStatusMeta = formatRuleStatusPill(ejRule.status || 'OFF_DAY', ejRule.shadow_paused);
+        const isMeToday = Boolean(sd.is_month_end_gotobi_today) || todayGotobi === 'MONTH_END_GOTOBI';
+        const nextMeDate = sd.next_month_end_gotobi_date ? shortDate(sd.next_month_end_gotobi_date) : (sd.next_gotobi_date ? shortDate(sd.next_gotobi_date) : '-');
+        const ejHeadline = isMeToday
+          ? `<span class="text-teal-300 font-bold">วันนี้: Month-End Gotobi (Sell)</span>`
+          : `<span class="text-slate-300 font-semibold">ถัดไป: ${escapeHtml(nextMeDate)} (Month-End)</span>`;
+
+        ejCardHtml = `<div class="glass-card flex flex-col justify-between rounded-2xl border ${ejGlow} p-4 space-y-3">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="rounded-lg bg-teal-500/20 px-2 py-0.5 text-xs font-bold text-teal-300">EURJPYc</span>
+                  <span class="rounded-full px-2 py-0.5 text-[10.5px] font-bold ${ejStatusMeta.cls}">${escapeHtml(ejStatusMeta.text)}</span>
+                </div>
+                <p class="num-display price-num mt-1 text-xl font-bold text-white">${ejPx > 0 ? ejPx.toFixed(ejDigits) : '--'}</p>
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                <span class="num-display rounded-full px-2 py-0.5 text-[11px] font-bold ${ejOpen > 0 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'}">${ejOpen > 0 ? `${ejOpen}/1 LIVE` : '0/1'}</span>
+                <span class="text-[11px] text-slate-400">Spread <strong class="num-display text-slate-200">${escapeHtml(ejSpread)}</strong></span>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800/80 bg-slate-950/55 px-2.5 py-1.5">
+              <div class="pair-sparkline">${renderMiniSparklineSvg(ejSpark, '#2dd4bf', 'rgba(45, 212, 191, 0.16)', 'รอข้อมูลราคาสด')}</div>
+            </div>
+
+            ${renderInlineCardPositionBox(ejPos, cur, ejDigits)}
+
+            <div class="rounded-lg border ${isMeToday ? 'border-teal-500/35 bg-teal-950/25' : 'border-slate-800 bg-slate-900/80'} px-2.5 py-1.5 text-[11.5px]">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                ${ejHeadline}
+                <span class="num-display text-[11px] text-slate-300">${escapeHtml(ejWindow)} น.</span>
+              </div>
+              <p class="mt-0.5 text-[10.5px] text-slate-400">เฉพาะวันทำการสุดท้ายของเดือน • SL ${Number(ejRule.sl_pct || 0.5).toFixed(1)}% • Max Sp 3.5p</p>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-800/80 pt-2.5 text-[11.5px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
+            <span>กลยุทธ์: <strong class="text-slate-200">Gotobi ME Short</strong></span>
+            <span>Risk <strong class="num-display text-white">${ejRisk.toFixed(2)}%</strong> • ${ejRule.auto_exit_enabled !== false ? 'AUTO' : 'MANUAL'}</span>
+          </div>
+        </div>`;
+      }
+
+      symWrap.innerHTML = xauCardHtml + eurCardHtml + jpyCardHtml + ejCardHtml;
       return symPriceMap;
     }
 
@@ -3393,8 +3637,8 @@
 
       const sign = (n, d = 2) => `${Number(n || 0) >= 0 ? '+' : ''}${Number(n || 0).toFixed(d)}`;
 
-      let windowTxt = (s && s.window) || '06:00–06:00 น. (24h รวม Gotobi + EUR + XAU)';
-      let symTxt = (s && s.symbol) ? String(s.symbol).split('+').map((x) => x.trim()).join(' + ') : 'XAUUSDc + USDJPYc + EURUSDc';
+      let windowTxt = (s && s.window) || '06:00–06:00 น. (24h 4-Sleeve Structural Desk)';
+      let symTxt = (s && s.symbol) ? String(s.symbol).split('+').map((x) => x.trim()).join(' + ') : 'XAUUSDc + USDJPYc + EURJPYc + EURUSDc';
       let totalPnl = s && s.total_pnl != null ? Number(s.total_pnl) : Number((bot && bot.daily_pnl) || 0);
       let dailyPct = s && s.daily_pnl_pct != null ? Number(s.daily_pnl_pct) : Number((bot && bot.daily_pnl_pct) || 0);
 
@@ -3412,7 +3656,7 @@
         todayAuto.forEach((t) => {
           const text = ((t.pair || '') + ' ' + (t.setup || '')).toUpperCase();
           const pnlVal = Number(((Number(t.pnl_usd) || 0) * usdToAcct).toFixed(2));
-          if (text.includes('JPY') || text.includes('EUR') || text.includes('GOTOBI') || text.includes('LONDON')) {
+          if (text.includes('JPY') || text.includes('EUR') || text.includes('GOTOBI') || text.includes('LONDON') || text.includes('TOM') || text.includes('STR_')) {
             structCnt += 1;
             structPnl += pnlVal;
           } else {
@@ -3441,28 +3685,54 @@
         }
       }
 
+      // Today's schedule (from latestDailySummary or structural_desk.today_schedule or active_today rules)
+      const schedObj = (s && s.today_schedule && typeof s.today_schedule === 'object')
+        ? s.today_schedule
+        : (sd.today_schedule && typeof sd.today_schedule === 'object' ? sd.today_schedule : null);
+      const schedItems = schedObj && Array.isArray(schedObj.items)
+        ? schedObj.items
+        : (Array.isArray(sd.rules) ? sd.rules.filter((r) => r && r.active_today).map((r) => ({
+            symbol: r.symbol,
+            side: r.side,
+            window_th: String(r.window_th || '').replace(/\s*TH$/i, ''),
+          })) : []);
+      const schedHtml = schedItems.length
+        ? schedItems.slice(0, 3).map((it) => `${escapeHtml(it.symbol || '')} ${escapeHtml(it.side || '')} (${escapeHtml(it.window_th || '')})`).join(' • ')
+        : 'ไม่มีคิวเทรดวันนี้ (พักเปิดบอทได้)';
+
       if (subEl) subEl.textContent = `${snap && snap.session_date ? `รอบ ${snap.session_date} • ` : ''}${windowTxt} • ${symTxt}`;
       if (badgeEl) {
         badgeEl.textContent = `${sign(totalPnl)} ${cur} (${sign(dailyPct)}%)`;
         badgeEl.className = 'num-display sensitive-val rounded-full px-2.5 py-1 text-xs font-semibold ' + (totalPnl >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300');
       }
 
+      const firstCardHtml = (techCnt > 0 || Math.abs(techPnl) > 0.001)
+        ? `<div class="rounded-xl border border-amber-500/25 bg-slate-950/60 p-3 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-amber-300">Legacy XAU Technical</span>
+              <span class="num-display rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-200">${techCnt} ไม้</span>
+            </div>
+            <p class="num-display sensitive-val text-base font-bold ${techPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${sign(techPnl)} ${escapeHtml(cur)}</p>
+            <p class="text-[11px] text-slate-400">ปิดถาวรแล้ว • ทดแทนด้วย XAU TOM Long</p>
+          </div>`
+        : `<div class="rounded-xl border border-amber-500/25 bg-slate-950/60 p-3 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-amber-300">ตารางเทรดวันนี้</span>
+              <span class="num-display rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-200">${schedItems.length} รอบ</span>
+            </div>
+            <p class="text-xs font-semibold leading-snug text-slate-100">${schedHtml}</p>
+            <p class="text-[11px] text-slate-400">${schedObj && schedObj.recommended_open_th ? `เปิดบอทก่อน ${escapeHtml(schedObj.recommended_open_th)} น.` : 'แจ้งเตือนตารางอัตโนมัติ 06:11 น. ทาง LINE'}</p>
+          </div>`;
+
       bodyEl.innerHTML = `
-        <div class="rounded-xl border border-amber-500/25 bg-slate-950/60 p-3 space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-amber-300">XAU Technical</span>
-            <span class="num-display rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-200">${techCnt} ไม้</span>
-          </div>
-          <p class="num-display sensitive-val text-base font-bold ${techPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${sign(techPnl)} ${escapeHtml(cur)}</p>
-          <p class="text-[11px] text-slate-400">เทรดทอง MTF Confluence + TOM Boost</p>
-        </div>
+        ${firstCardHtml}
         <div class="rounded-xl border border-violet-500/25 bg-slate-950/60 p-3 space-y-1">
           <div class="flex items-center justify-between">
-            <span class="font-semibold text-violet-300">Gotobi / EUR</span>
+            <span class="font-semibold text-violet-300">4-Sleeve Structural</span>
             <span class="num-display rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-200">${structCnt} ไม้</span>
           </div>
           <p class="num-display sensitive-val text-base font-bold ${structPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${sign(structPnl)} ${escapeHtml(cur)}</p>
-          <p class="text-[11px] text-slate-400">USDJPYc Gotobi + EURUSDc London</p>
+          <p class="text-[11px] text-slate-400">USDJPYc • EURJPYc • EURUSDc • XAUUSDc</p>
         </div>
         <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-1">
           <div class="flex items-center justify-between">
@@ -3529,12 +3799,24 @@
         bar.className = 'h-full rounded-full transition-all ' + (dPct > 0 ? 'bg-emerald-400' : (dPct === 0 ? 'bg-slate-600' : (lossRatio >= 75 ? 'bg-rose-500' : 'bg-amber-400')));
 
         const ops = Array.isArray(bot.open_positions) ? bot.open_positions : [];
-        const maxSlots = Math.max(3, Number(bot.max_open_positions || 3));
+        const maxSlots = Math.max(4, Number(bot.max_open_positions || 4));
+        const sdMain = (bot.structural_desk && typeof bot.structural_desk === 'object') ? bot.structural_desk : {};
+        const sdRulesMain = Array.isArray(sdMain.rules) ? sdMain.rules : [];
+        const isPureStructuralMain = Boolean(sdMain.xau_tom_enabled) || sdRulesMain.some((r) => r && r.rule_id === 'xau_tom_long');
         document.getElementById('botPrice').textContent = `${bot.symbol || 'XAUUSDc'} ${Number(bot.price || 0).toFixed(2)}`;
         document.getElementById('botPosSpreadSub').textContent = `ถือ ${ops.length || bot.open_positions_count || 0}/${maxSlots} ไม้ • Spread $${Number(bot.spread_usd || 0).toFixed(2)}`;
-        document.getElementById('botScore').textContent = `${bot.confluence_score || 0} / 100`;
-        document.getElementById('botStratSub').textContent = 'Strategy: ' + (bot.strategy_name || 'auto');
-        document.getElementById('botRegimeBadge').textContent = bot.regime || 'Range';
+        const kpi4Lbl = document.getElementById('botKpi4Label');
+        if (isPureStructuralMain) {
+          const activeTodayCnt = sdRulesMain.filter((r) => r && r.active_today).length;
+          if (kpi4Lbl) kpi4Lbl.textContent = 'โครงสร้างกลยุทธ์ (4-Sleeve)';
+          document.getElementById('botScore').textContent = `${activeTodayCnt} รอบวันนี้`;
+          document.getElementById('botStratSub').textContent = 'Gotobi JPY/EJ • XAU TOM • EUR';
+        } else {
+          if (kpi4Lbl) kpi4Lbl.textContent = 'กลยุทธ์ & Confluence Score';
+          document.getElementById('botScore').textContent = `${bot.confluence_score || 0} / 100`;
+          document.getElementById('botStratSub').textContent = 'Strategy: ' + (bot.strategy_name || 'auto');
+        }
+        document.getElementById('botRegimeBadge').textContent = isPureStructuralMain ? '4-Sleeve Structural' : (bot.regime || 'Range');
         document.getElementById('botH4').textContent = bot.h4_trend || '-';
         document.getElementById('botH1').textContent = bot.h1_trend || '-';
         document.getElementById('botM15').textContent = bot.m15_signal || 'WAIT';
@@ -3544,7 +3826,7 @@
         algoEl.textContent = bot.algo_enabled === false ? 'MT5 Algo: ปิดอยู่!' : 'MT5 Algo: พร้อมทำงาน';
         algoEl.className = bot.algo_enabled === false ? 'font-semibold text-rose-400' : 'text-emerald-400';
 
-        // Render 3 Equal Pair Cards (XAUUSDc • EURUSDc • USDJPYc)
+        // Render 4 Equal Pair Cards (XAUUSDc • EURUSDc • USDJPYc • EURJPYc)
         const symPriceMap = renderThreePairCards(bot, decisions);
 
         // Open Positions with SL -> Entry -> Live -> TP Visual Track
@@ -3552,21 +3834,25 @@
         const posListEl = document.getElementById('botOpenPosList');
         if (posListEl) {
           if (!ops.length) {
-            posListEl.innerHTML = renderEmptyState({ icon: 'shield-check', title: 'ไม่มีออเดอร์ที่บอทถืออยู่', subtitle: 'พร้อมเปิดไม้เมื่อผ่านเกณฑ์ทั้ง 3 คู่เงิน (XAUUSDc • EURUSDc • USDJPYc)' });
+            posListEl.innerHTML = renderEmptyState({ icon: 'shield-check', title: 'ไม่มีออเดอร์ที่บอทถืออยู่', subtitle: 'พร้อมเปิดไม้ตามตาราง 4-Sleeve Structural Desk (XAUUSDc • EURUSDc • USDJPYc • EURJPYc)' });
             refreshIcons(posListEl);
           } else {
             posListEl.innerHTML = ops.map((p) => {
               const isBuy = String(p.side || '').toLowerCase() === 'buy';
               const fp = Number(p.floating_pnl || 0);
               const symTag = p.symbol ? String(p.symbol) : (bot.symbol || '');
-              const symUp = symTag.toUpperCase();
-              const pxDigits = symUp.includes('JPY') ? 3 : ((symUp.includes('EUR') || (Number(p.entry || 0) > 0 && Number(p.entry || 0) < 20)) ? 5 : 2);
-              const livePx = p.current_price || symPriceMap[symUp] || (symUp === String(bot.symbol || '').toUpperCase() ? bot.price : null);
+              const symUp = normPairSymbol(symTag);
+              const pxDigits = symUp.includes('JPY') ? 3 : (symUp.includes('XAU') ? 2 : ((symUp.includes('EUR') || (Number(p.entry || 0) > 0 && Number(p.entry || 0) < 20)) ? 5 : 2));
+              const livePx = p.current_price || symPriceMap[symUp] || (symUp === normPairSymbol(bot.symbol) ? bot.price : null);
               const rBadge = p.r_multiple != null
                 ? `<span class="num-display rounded-full px-2 py-0.5 text-[11px] font-bold ${Number(p.r_multiple) >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${Number(p.r_multiple) >= 0 ? '+' : ''}${Number(p.r_multiple).toFixed(2)}R</span>`
                 : '';
               const trackHtml = renderOpenPositionTrackHtml(p, livePx, pxDigits);
-              const symBadgeCls = symUp.includes('JPY') ? 'bg-violet-500/20 text-violet-300' : (symUp.includes('EUR') ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300');
+              const symBadgeCls = pairSymbolMatches(symTag, 'EURJPYc')
+                ? 'bg-teal-500/20 text-teal-300'
+                : (pairSymbolMatches(symTag, 'USDJPYc')
+                  ? 'bg-violet-500/20 text-violet-300'
+                  : (pairSymbolMatches(symTag, 'EURUSDc') ? 'pill-theme-active' : 'bg-amber-500/15 text-amber-300'));
 
               return `<div class="py-3 first:pt-1 last:pb-1">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3636,7 +3922,9 @@
           const ruleNameMap = {
             gotobi_me_long: 'USDJPYc Gotobi ME Long',
             gotobi_short: 'USDJPYc Gotobi Short',
+            gotobi_eurjpy_me_short: 'EURJPYc Gotobi ME Short',
             eur_london_short: 'EURUSDc London Short',
+            xau_tom_long: 'XAUUSDc TOM Long (T+1..T+3)',
           };
           const seenRuleIds = new Set();
 
@@ -3649,14 +3937,20 @@
             const rPf = r.rolling_pf != null ? Number(r.rolling_pf) : (js.rolling_pf != null ? Number(js.rolling_pf) : 0);
             const rTrades = Number(r.rolling_trades ?? js.live_trades ?? js.trades ?? 0);
             const paused = Boolean(r.shadow_paused);
-            const isJpy = String(r.symbol || '').toUpperCase().includes('JPY') || r.rule_id.includes('gotobi');
+            const isXauTomRule = r.rule_id === 'xau_tom_long' || pairSymbolMatches(r.symbol, 'XAUUSDc');
+            const isEjRule = r.rule_id === 'gotobi_eurjpy_me_short' || pairSymbolMatches(r.symbol, 'EURJPYc');
+            const isJpyRule = !isEjRule && (pairSymbolMatches(r.symbol, 'USDJPYc') || r.rule_id.includes('gotobi'));
             const stMeta = formatRuleStatusPill(r.status, paused);
             const pipsCls = livePips >= basePips ? 'text-emerald-400' : 'text-amber-300';
             const pfCls = rPf >= 1.3 ? 'text-emerald-400' : (rPf >= 1.0 ? 'text-amber-300' : 'text-rose-400');
+            const cardBorderCls = paused
+              ? 'border-rose-500/45 bg-rose-950/20'
+              : (isXauTomRule ? 'border-amber-500/30 bg-slate-900/80' : (isEjRule ? 'border-teal-500/30 bg-slate-900/80' : (isJpyRule ? 'border-violet-500/30 bg-slate-900/80' : 'accent-border bg-slate-900/80')));
+            const titleCls = isXauTomRule ? 'text-amber-200' : (isEjRule ? 'text-teal-200' : (isJpyRule ? 'text-violet-200' : 'accent-text'));
 
-            cards.push(`<div class="rounded-xl border ${paused ? 'border-rose-500/45 bg-rose-950/20' : (isJpy ? 'border-violet-500/30 bg-slate-900/80' : 'accent-border bg-slate-900/80')} p-3 space-y-1.5">
+            cards.push(`<div class="rounded-xl border ${cardBorderCls} p-3 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="truncate font-bold ${isJpy ? 'text-violet-200' : 'accent-text'}">${escapeHtml(ruleNameMap[r.rule_id] || r.rule_id)}</span>
+                <span class="truncate font-bold ${titleCls}">${escapeHtml(ruleNameMap[r.rule_id] || r.rule_id)}</span>
                 <span class="rounded-full px-2 py-0.5 text-[10.5px] font-bold ${stMeta.cls}">${escapeHtml(stMeta.text)}</span>
               </div>
               <div class="flex items-center justify-between text-xs text-slate-400">
@@ -3664,8 +3958,8 @@
                 <span class="num-display font-semibold ${pipsCls}">${livePips >= 0 ? '+' : ''}${livePips.toFixed(1)}p vs ${basePips >= 0 ? '+' : ''}${basePips.toFixed(1)}p</span>
               </div>
               <div class="flex items-center justify-between text-[11px] text-slate-400">
-                <span>${escapeHtml(r.window_th || '-')} น. • Risk ${Number(r.risk_pct || 0).toFixed(2)}%</span>
-                <span>${r.auto_exit_enabled ? 'AUTO EXIT' : 'MANUAL EXIT'}</span>
+                <span>${escapeHtml(String(r.window_th || '-').replace(/\s*TH$/i, ''))} น. • Risk ${Number(r.risk_pct || 0).toFixed(2)}%</span>
+                <span>${r.auto_exit_enabled !== false ? 'AUTO EXIT' : 'MANUAL EXIT'}</span>
               </div>
               ${paused && r.pause_reason ? `<p class="text-[11px] text-rose-300">⚠️ ${escapeHtml(r.pause_reason)}</p>` : ''}
             </div>`);
@@ -3691,10 +3985,11 @@
             </div>`);
           });
 
-          // XAUUSDc Technical Strategies
+          // Legacy XAUUSDc Technical Strategies (hide zero-trade entries when XAU TOM is active)
           const sc = bot.strategy_scorecard && typeof bot.strategy_scorecard === 'object' ? bot.strategy_scorecard : {};
           Object.keys(sc).forEach((k) => {
             const s = sc[k] || {};
+            if (sd.xau_tom_enabled && Number(s.trades || 0) === 0 && Number(s.total_pnl || 0) === 0) return;
             const muted = Boolean(s.muted);
             const pnl = Number(s.total_pnl || 0);
             cards.push(`<div class="rounded-xl border ${muted ? 'border-rose-500/40 bg-rose-950/20' : 'border-amber-500/20 bg-slate-900/80'} p-3 space-y-1.5">
@@ -4750,7 +5045,7 @@
         { id: 'tab-overview', title: 'ไปที่แท็บ ภาพรวม (Overview)', hint: '1', icon: 'layout-dashboard', keywords: 'overview ภาพรวม หน้าแรก home 1', run: () => switchTab('overview') },
         { id: 'tab-health', title: 'ไปที่แท็บ สุขภาพ Garmin', hint: '2', icon: 'heart-pulse', keywords: 'health garmin สุขภาพ นอน hrv readiness 2', run: () => switchTab('health') },
         { id: 'tab-finance', title: 'ไปที่แท็บ รายรับ-รายจ่าย (Finance)', hint: '3', icon: 'wallet', keywords: 'finance การเงิน รายรับ รายจ่าย งบ บิล ttb 3', run: () => switchTab('finance') },
-        { id: 'tab-autobot', title: 'ไปที่แท็บ Auto-Bot (XAU • EUR • JPY)', hint: '4', icon: 'bot', keywords: 'autobot bot เทรด ทอง xau eur jpy usdjpy gotobi mt5 equity 4', run: () => switchTab('autobot') },
+        { id: 'tab-autobot', title: 'ไปที่แท็บ Auto-Bot (4-Sleeve Structural)', hint: '4', icon: 'bot', keywords: 'autobot bot เทรด ทอง xau eur jpy usdjpy eurjpy gotobi tom mt5 equity 4', run: () => switchTab('autobot') },
         { id: 'ask-flower', title: 'เปิด Flower Concierge (ถาม AI)', hint: 'F', icon: 'sparkles', keywords: 'ask flower ai chat แชต ถาม ผู้ช่วย', run: () => openFlowerDrawer() },
         { id: 'open-budget', title: 'ตั้งงบประมาณรายเดือน', hint: '', icon: 'pie-chart', keywords: 'budget งบ งบประมาณ', run: () => { switchTab('finance'); openModal('budgetModal'); } },
         { id: 'open-recurring', title: 'เพิ่มบิลประจำ / Subscription', hint: '', icon: 'repeat', keywords: 'recurring bill บิลประจำ subscription', run: () => { switchTab('finance'); openModal('recurringModal'); } },
