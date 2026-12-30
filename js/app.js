@@ -272,7 +272,7 @@
       ],
     };
 
-    const APP_CACHE_VERSION = 'flower-dashboard-v21';
+    const APP_CACHE_VERSION = 'flower-dashboard-v22';
     const STORAGE_STEALTH = 'flower_stealth_mode';
 
     const state = {
@@ -3923,127 +3923,6 @@
       return symPriceMap;
     }
 
-    function renderDailySummaryBreakdownCard(bot) {
-      const subEl = document.getElementById('botDailySummarySub');
-      const badgeEl = document.getElementById('botDailySummaryBadge');
-      const bodyEl = document.getElementById('botDailySummaryBody');
-      if (!bodyEl) return;
-
-      const cur = (bot && bot.currency) || 'USC';
-      const snap = state.data && state.data.latestDailySummary;
-      const s = (snap && snap.summary && typeof snap.summary === 'object') ? snap.summary : null;
-      const sd = (bot && bot.structural_desk && typeof bot.structural_desk === 'object') ? bot.structural_desk : {};
-
-      const sign = (n, d = 2) => `${Number(n || 0) >= 0 ? '+' : ''}${Number(n || 0).toFixed(d)}`;
-
-      let windowTxt = (s && s.window) || '06:00–06:00 น. (24h 4-Sleeve Structural Desk)';
-      let symTxt = (s && s.symbol) ? String(s.symbol).split('+').map((x) => x.trim()).join(' + ') : 'XAUUSDc + USDJPYc + EURJPYc + EURUSDc';
-      let totalPnl = s && s.total_pnl != null ? Number(s.total_pnl) : Number((bot && bot.daily_pnl) || 0);
-      let dailyPct = s && s.daily_pnl_pct != null ? Number(s.daily_pnl_pct) : Number((bot && bot.daily_pnl_pct) || 0);
-
-      let techCnt = 0, techPnl = 0, structCnt = 0, structPnl = 0;
-      if (s && s.breakdown && typeof s.breakdown === 'object') {
-        techCnt = Number(s.breakdown.technical_count) || 0;
-        techPnl = Number(s.breakdown.technical_pnl) || 0;
-        structCnt = Number(s.breakdown.structural_count) || 0;
-        structPnl = Number(s.breakdown.structural_pnl) || 0;
-      } else {
-        const todayIso = formatBangkokYmd(getSharedAnchorDate());
-        const usdToAcct = String(cur).toUpperCase() === 'USC' ? 100 : 1;
-        const todayAuto = (Array.isArray(state.data.trades) ? state.data.trades : [])
-          .filter((t) => String(t.date || '').slice(0, 10) === todayIso && /\[AUTOBOT\]/i.test((t.setup || '') + ' ' + (t.notes || '')));
-        todayAuto.forEach((t) => {
-          const text = ((t.pair || '') + ' ' + (t.setup || '')).toUpperCase();
-          const pnlVal = Number(((Number(t.pnl_usd) || 0) * usdToAcct).toFixed(2));
-          if (text.includes('JPY') || text.includes('EUR') || text.includes('GOTOBI') || text.includes('LONDON') || text.includes('TOM') || text.includes('STR_')) {
-            structCnt += 1;
-            structPnl += pnlVal;
-          } else {
-            techCnt += 1;
-            techPnl += pnlVal;
-          }
-        });
-      }
-
-      // Structural Journal summary (from daily summary or aggregated from structural_desk.journal_summary)
-      let jTrades = 0, jLivePips = null, jBasePips = null;
-      const sj = s && s.structural_journal && typeof s.structural_journal === 'object' ? s.structural_journal : null;
-      if (sj && (sj.live_trades != null || sj.live_avg_pips != null)) {
-        jTrades = Number(sj.live_trades) || 0;
-        jLivePips = Number(sj.live_avg_pips || 0);
-        jBasePips = Number(sj.baseline_avg_pips || 0);
-      } else if (sd.journal_summary && typeof sd.journal_summary === 'object') {
-        const vals = Object.values(sd.journal_summary).filter((v) => v && typeof v === 'object');
-        if (vals.length) {
-          jTrades = vals.reduce((acc, v) => acc + (Number(v.live_trades || v.trades || 0)), 0);
-          const wLive = vals.reduce((acc, v) => acc + (Number(v.live_avg_pips || 0) * Math.max(1, Number(v.live_trades || v.trades || 1))), 0);
-          const wBase = vals.reduce((acc, v) => acc + (Number(v.baseline_avg_pips || 0) * Math.max(1, Number(v.live_trades || v.trades || 1))), 0);
-          const wTot = vals.reduce((acc, v) => acc + Math.max(1, Number(v.live_trades || v.trades || 1)), 0);
-          jLivePips = wTot ? wLive / wTot : 0;
-          jBasePips = wTot ? wBase / wTot : 0;
-        }
-      }
-
-      // Today's schedule (from latestDailySummary or structural_desk.today_schedule or active_today rules)
-      const schedObj = (s && s.today_schedule && typeof s.today_schedule === 'object')
-        ? s.today_schedule
-        : (sd.today_schedule && typeof sd.today_schedule === 'object' ? sd.today_schedule : null);
-      const schedItems = schedObj && Array.isArray(schedObj.items)
-        ? schedObj.items
-        : (Array.isArray(sd.rules) ? sd.rules.filter((r) => r && r.active_today).map((r) => ({
-            symbol: r.symbol,
-            side: r.side,
-            window_th: String(r.window_th || '').replace(/\s*TH$/i, ''),
-          })) : []);
-      const schedHtml = schedItems.length
-        ? schedItems.slice(0, 3).map((it) => `${escapeHtml(it.symbol || '')} ${escapeHtml(it.side || '')} (${escapeHtml(it.window_th || '')})`).join(' • ')
-        : 'ไม่มีคิวเทรดวันนี้ (พักเปิดบอทได้)';
-
-      if (subEl) subEl.textContent = `${snap && snap.session_date ? `รอบ ${snap.session_date} • ` : ''}${windowTxt} • ${symTxt}`;
-      if (badgeEl) {
-        badgeEl.textContent = `${sign(totalPnl)} ${cur} (${sign(dailyPct)}%)`;
-        badgeEl.className = 'num-display sensitive-val rounded-full px-2.5 py-1 text-xs font-semibold ' + (totalPnl >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300');
-      }
-
-      const firstCardHtml = (techCnt > 0 || Math.abs(techPnl) > 0.001)
-        ? `<div class="rounded-xl border border-amber-500/25 bg-slate-950/60 p-3 space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-semibold text-amber-300">Legacy XAU Technical</span>
-              <span class="num-display rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-200">${techCnt} ไม้</span>
-            </div>
-            <p class="num-display sensitive-val text-base font-bold ${techPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${sign(techPnl)} ${escapeHtml(cur)}</p>
-            <p class="text-[11px] text-slate-400">ปิดถาวรแล้ว • ทดแทนด้วย XAU TOM Long</p>
-          </div>`
-        : `<div class="rounded-xl border border-amber-500/25 bg-slate-950/60 p-3 space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-semibold text-amber-300">ตารางเทรดวันนี้</span>
-              <span class="num-display rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-200">${schedItems.length} รอบ</span>
-            </div>
-            <p class="text-xs font-semibold leading-snug text-slate-100">${schedHtml}</p>
-            <p class="text-[11px] text-slate-400">${schedObj && schedObj.recommended_open_th ? `เปิดบอทก่อน ${escapeHtml(schedObj.recommended_open_th)} น.` : 'แจ้งเตือนตารางอัตโนมัติ 06:11 น. ทาง LINE'}</p>
-          </div>`;
-
-      bodyEl.innerHTML = `
-        ${firstCardHtml}
-        <div class="rounded-xl border border-violet-500/25 bg-slate-950/60 p-3 space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-violet-300">4-Sleeve Structural</span>
-            <span class="num-display rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-200">${structCnt} ไม้</span>
-          </div>
-          <p class="num-display sensitive-val text-base font-bold ${structPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${sign(structPnl)} ${escapeHtml(cur)}</p>
-          <p class="text-[11px] text-slate-400">USDJPYc • EURJPYc • EURUSDc • XAUUSDc</p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-sky-300">Structural Journal</span>
-            <span class="num-display rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-200">${jTrades} ไม้จริง</span>
-          </div>
-          <p class="num-display text-sm font-bold ${jLivePips !== null && jBasePips !== null && jLivePips >= jBasePips ? 'text-emerald-300' : 'text-amber-300'}">${jLivePips !== null ? `Live ${sign(jLivePips, 1)}p vs Base ${sign(jBasePips, 1)}p` : 'รอสะสมสถิติจริง'}</p>
-          <p class="text-[11px] text-slate-400">Execution จริงเทียบ Backtest Baseline</p>
-        </div>
-      `;
-    }
-
     function renderAutobotSection(bot, decisions) {
       const badge = document.getElementById('botLiveBadge');
       const modeBadge = document.getElementById('botModeBadge');
@@ -4068,7 +3947,6 @@
         if (badge) { badge.className = 'inline-flex rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-400'; badge.textContent = '● OFFLINE'; }
         if (modeBadge) modeBadge.classList.add('hidden');
         render24hTimeline(null);
-        renderDailySummaryBreakdownCard(null);
         const posList = document.getElementById('botOpenPosList');
         if (posList) {
           posList.innerHTML = renderEmptyState({ icon: 'shield-check', title: 'ไม่มีออเดอร์ที่เปิดอยู่', subtitle: 'ระบบกำลังเฝ้ารอสัญญาณที่มีความน่าจะเป็นสูง' });
@@ -4201,117 +4079,6 @@
                 <div class="shrink-0 text-right text-slate-400"><span class="num-display font-semibold text-slate-200">${escapeHtml(ev.hhmm || '')} น.</span>${eta ? `<div class="text-[11px]">${escapeHtml(eta)}</div>` : ''}</div>
               </div>`;
             }).join('');
-
-        // Render 24h Daily Summary Breakdown Card
-        renderDailySummaryBreakdownCard(bot);
-
-        // Unified Scorecard: Structural Rules (USDJPYc Gotobi + EURUSDc London) + XAUUSDc Strategies
-        const slipBadge = document.getElementById('botAvgSlippageBadge');
-        const scList = document.getElementById('botScorecardList');
-        if (slipBadge) {
-          const slip = Number(bot.execution_slippage_avg_usd || 0);
-          slipBadge.textContent = `Avg Slippage: ${slip >= 0 ? '+' : ''}${slip.toFixed(3)} USD`;
-          slipBadge.className = 'num-display rounded-full px-2.5 py-1 text-xs font-semibold ' + (slip > 0.25 ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 accent-text');
-        }
-        if (scList) {
-          const cards = [];
-          const sd = (bot.structural_desk && typeof bot.structural_desk === 'object') ? bot.structural_desk : {};
-          const rules = Array.isArray(sd.rules) ? sd.rules : [];
-          const jSum = (sd.journal_summary && typeof sd.journal_summary === 'object') ? sd.journal_summary : {};
-          const ruleNameMap = {
-            gotobi_me_long: 'USDJPYc Gotobi ME Long',
-            gotobi_short: 'USDJPYc Gotobi Short',
-            gotobi_eurjpy_me_short: 'EURJPYc Gotobi ME Short',
-            eur_london_short: 'EURUSDc London Short',
-            xau_tom_long: 'XAUUSDc TOM Long (T+1..T+3)',
-          };
-          const seenRuleIds = new Set();
-
-          rules.forEach((r) => {
-            if (!r || !r.rule_id) return;
-            seenRuleIds.add(r.rule_id);
-            const js = jSum[r.rule_id] || {};
-            const livePips = r.live_avg_pips != null ? Number(r.live_avg_pips) : (js.live_avg_pips != null ? Number(js.live_avg_pips) : 0);
-            const basePips = r.baseline_avg_pips != null ? Number(r.baseline_avg_pips) : (js.baseline_avg_pips != null ? Number(js.baseline_avg_pips) : 0);
-            const rPf = r.rolling_pf != null ? Number(r.rolling_pf) : (js.rolling_pf != null ? Number(js.rolling_pf) : 0);
-            const rTrades = Number(r.rolling_trades ?? js.live_trades ?? js.trades ?? 0);
-            const paused = Boolean(r.shadow_paused);
-            const isXauTomRule = r.rule_id === 'xau_tom_long' || pairSymbolMatches(r.symbol, 'XAUUSDc');
-            const isEjRule = r.rule_id === 'gotobi_eurjpy_me_short' || pairSymbolMatches(r.symbol, 'EURJPYc');
-            const isJpyRule = !isEjRule && (pairSymbolMatches(r.symbol, 'USDJPYc') || r.rule_id.includes('gotobi'));
-            const stMeta = formatRuleStatusPill(r.status, paused);
-            const pipsCls = livePips >= basePips ? 'text-emerald-400' : 'text-amber-300';
-            const pfCls = rPf >= 1.3 ? 'text-emerald-400' : (rPf >= 1.0 ? 'text-amber-300' : 'text-rose-400');
-            const cardBorderCls = paused
-              ? 'border-rose-500/45 bg-rose-950/20'
-              : (isXauTomRule ? 'border-amber-500/30 bg-slate-900/80' : (isEjRule ? 'border-teal-500/30 bg-slate-900/80' : (isJpyRule ? 'border-violet-500/30 bg-slate-900/80' : 'accent-border bg-slate-900/80')));
-            const titleCls = isXauTomRule ? 'text-amber-200' : (isEjRule ? 'text-teal-200' : (isJpyRule ? 'text-violet-200' : 'accent-text'));
-
-            cards.push(`<div class="rounded-xl border ${cardBorderCls} p-3 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="truncate font-bold ${titleCls}">${escapeHtml(ruleNameMap[r.rule_id] || r.rule_id)}</span>
-                <span class="rounded-full px-2 py-0.5 text-[10.5px] font-bold ${stMeta.cls}">${escapeHtml(stMeta.text)}</span>
-              </div>
-              <div class="flex items-center justify-between text-xs text-slate-400">
-                <span>${rTrades} ไม้ • Rolling PF <strong class="num-display ${pfCls}">${rPf > 0 ? rPf.toFixed(2) : '-'}</strong></span>
-                <span class="num-display font-semibold ${pipsCls}">${livePips >= 0 ? '+' : ''}${livePips.toFixed(1)}p vs ${basePips >= 0 ? '+' : ''}${basePips.toFixed(1)}p</span>
-              </div>
-              <div class="flex items-center justify-between text-[11px] text-slate-400">
-                <span>${escapeHtml(String(r.window_th || '-').replace(/\s*TH$/i, ''))} น. • Risk ${Number(r.risk_pct || 0).toFixed(2)}%</span>
-                <span>${r.auto_exit_enabled !== false ? 'AUTO EXIT' : 'MANUAL EXIT'}</span>
-              </div>
-              ${paused && r.pause_reason ? `<p class="text-[11px] text-rose-300">⚠️ ${escapeHtml(r.pause_reason)}</p>` : ''}
-            </div>`);
-          });
-
-          // Include any extra journal_summary keys not already in rules[]
-          Object.keys(jSum).forEach((rk) => {
-            if (seenRuleIds.has(rk) || !jSum[rk] || typeof jSum[rk] !== 'object') return;
-            const js = jSum[rk];
-            const livePips = Number(js.live_avg_pips || 0);
-            const basePips = Number(js.baseline_avg_pips || 0);
-            const rPf = Number(js.rolling_pf || 0);
-            const rTrades = Number(js.live_trades || js.trades || 0);
-            cards.push(`<div class="rounded-xl border border-slate-800 bg-slate-900/80 p-3 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="truncate font-bold text-sky-200">${escapeHtml(ruleNameMap[rk] || rk)}</span>
-                <span class="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10.5px] font-bold text-sky-300">JOURNAL</span>
-              </div>
-              <div class="flex items-center justify-between text-xs text-slate-400">
-                <span>${rTrades} ไม้ • PF <strong class="num-display text-white">${rPf > 0 ? rPf.toFixed(2) : '-'}</strong></span>
-                <span class="num-display font-semibold ${livePips >= basePips ? 'text-emerald-400' : 'text-amber-300'}">${livePips >= 0 ? '+' : ''}${livePips.toFixed(1)}p vs ${basePips >= 0 ? '+' : ''}${basePips.toFixed(1)}p</span>
-              </div>
-            </div>`);
-          });
-
-          // Legacy XAUUSDc Technical Strategies (hide zero-trade entries when XAU TOM is active)
-          const sc = bot.strategy_scorecard && typeof bot.strategy_scorecard === 'object' ? bot.strategy_scorecard : {};
-          Object.keys(sc).forEach((k) => {
-            const s = sc[k] || {};
-            if (sd.xau_tom_enabled && Number(s.trades || 0) === 0 && Number(s.total_pnl || 0) === 0) return;
-            const muted = Boolean(s.muted);
-            const pnl = Number(s.total_pnl || 0);
-            cards.push(`<div class="rounded-xl border ${muted ? 'border-rose-500/40 bg-rose-950/20' : 'border-amber-500/20 bg-slate-900/80'} p-3 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="truncate font-bold text-amber-200">XAU • ${escapeHtml(k)}</span>
-                <span class="rounded-full px-2 py-0.5 text-[10.5px] font-bold ${muted ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">${muted ? 'AUTO-MUTED' : 'ACTIVE'}</span>
-              </div>
-              <div class="flex items-center justify-between text-xs text-slate-400">
-                <span>${Number(s.trades || 0)} ไม้ • WR ${Number(s.win_rate_pct || 0).toFixed(1)}% • PF ${Number(s.profit_factor || 0).toFixed(2)}</span>
-                <span class="num-display sensitive-val font-semibold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}</span>
-              </div>
-              <div class="flex items-center justify-between text-[11px] text-slate-400">
-                <span>Min Score: ${Number(s.effective_min_score || 65)} (Weight ${Number(s.score_offset || 0) >= 0 ? '+' : ''}${Number(s.score_offset || 0)})</span>
-                <span>Slip: ${Number(s.avg_slippage_usd || 0) >= 0 ? '+' : ''}${Number(s.avg_slippage_usd || 0).toFixed(2)}</span>
-              </div>
-              ${muted && s.mute_reason ? `<p class="text-[11px] text-rose-300">เหตุผล: ${escapeHtml(s.mute_reason)}</p>` : ''}
-            </div>`);
-          });
-
-          scList.innerHTML = cards.length
-            ? cards.join('')
-            : '<div class="col-span-full py-3 text-center text-slate-500">รอสะสมข้อมูลเทรดจริงจาก XAUUSDc / USDJPYc / EURUSDc</div>';
-        }
       }
 
       // Auto-Bot Closed Trade History
