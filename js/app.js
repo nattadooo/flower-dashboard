@@ -72,15 +72,18 @@
         { date: '2026-12-25', sleep_hours: 7.1, resting_hr: 56, body_battery: 81, sleep_score: 80, steps: 4200, exercise: '', mood: 'สดชื่น', notes: '', hrv_ms: 61, hrv_status: 'BALANCED', stress_avg: 22, deep_min: 80, rem_min: 98, bb_lowest: 32, intensity_min: 0 },
       ],
       transactions: [
-        { row_number: 2, date: '2026-11-18', type: 'รายจ่าย', category: 'อาหาร', item: 'ข้าวเย็นเดือนก่อน', amount: 420, payment: 'โอนเงิน', note: '' },
-        { row_number: 3, date: '2026-11-22', type: 'รายจ่าย', category: 'เดินทาง', item: 'เติมน้ำมัน', amount: 800, payment: 'บัตรเครดิต', note: '' },
-        { row_number: 4, date: '2026-12-13', type: 'รายจ่าย', category: 'อาหาร', item: 'ข้าวกลางวัน + กาแฟ', amount: 185, payment: 'โอนเงิน', note: '' },
-        { row_number: 5, date: '2026-12-14', type: 'รายจ่าย', category: 'อื่นๆ', item: 'ค่าสนามกอล์ฟ', amount: 1200, payment: 'บัตรเครดิต', note: '' },
-        { row_number: 6, date: '2026-12-15', type: 'รายรับ', category: 'เงินเดือน', item: 'เงินเดือน / ค่าตอบแทน', amount: 35000, payment: 'โอนเงิน', note: '' },
-        { row_number: 7, date: '2026-12-16', type: 'รายจ่าย', category: 'อาหาร', item: 'มื้อเย็นหลังเล่นบอล', amount: 320, payment: 'พร้อมเพย์', note: '' },
-        { row_number: 8, date: '2026-12-17', type: 'รายจ่าย', category: 'ของใช้', item: 'ของใช้เข้าบ้าน', amount: 640, payment: 'บัตรเครดิต', note: '' },
-        { row_number: 9, date: '2026-12-18', type: 'รายจ่าย', category: 'อาหาร', item: 'กาแฟและขนม', amount: 145, payment: 'โอนเงิน', note: '' },
-        { row_number: 10, date: '2026-12-19', type: 'รายจ่าย', category: 'เดินทาง', item: 'เติมน้ำมัน', amount: 500, payment: 'บัตรเครดิต', note: '' },
+        { row_number: 2, date: '2026-11-25', type: 'รายรับ', category: 'เงินเดือน', item: 'เงินเดือนข้าราชการ', amount: 35000, payment: 'โอนเงิน', note: '' },
+        { row_number: 3, date: '2026-11-26', type: 'รายจ่าย', category: 'ครอบครัว', item: 'ให้ครอบครัว', amount: 2000, payment: 'โอนเงิน', note: '[Bill:BILL_2] จ่ายบิลประจำ' },
+        { row_number: 4, date: '2026-11-28', type: 'รายจ่าย', category: 'ที่พัก', item: 'ค่าอินเทอร์เน็ตบ้าน', amount: 699, payment: 'โอนเงิน', note: '[Bill:BILL_1] จ่ายบิลประจำ' },
+        { row_number: 5, date: '2026-12-08', type: 'รายจ่าย', category: 'เดินทาง', item: 'เติมน้ำมัน', amount: 800, payment: 'บัตรเครดิต', note: '' },
+        { row_number: 6, date: '2026-12-14', type: 'รายจ่าย', category: 'กีฬา', item: 'ค่าสนามกอล์ฟ', amount: 1200, payment: 'บัตรเครดิต', note: '' },
+        { row_number: 7, date: '2026-12-18', type: 'รายจ่าย', category: 'อาหาร', item: 'มื้อเย็นหลังเล่นบอล', amount: 320, payment: 'พร้อมเพย์', note: '' },
+        { row_number: 8, date: '2026-12-25', type: 'รายรับ', category: 'เงินเดือน', item: 'เงินเดือนข้าราชการ', amount: 35000, payment: 'โอนเงิน', note: '' },
+        { row_number: 9, date: '2026-12-25', type: 'รายจ่าย', category: 'ที่พัก', item: 'ค่าอินเทอร์เน็ตบ้าน', amount: 699, payment: 'โอนเงิน', note: '[Bill:BILL_1] จ่ายบิลประจำ' },
+        { row_number: 10, date: '2026-12-26', type: 'รายจ่าย', category: 'อาหาร', item: 'ข้าวกลางวัน + กาแฟ', amount: 185, payment: 'โอนเงิน', note: '' },
+        { row_number: 11, date: '2026-12-27', type: 'รายจ่าย', category: 'ของใช้', item: 'ของใช้เข้าบ้าน', amount: 640, payment: 'บัตรเครดิต', note: '' },
+        { row_number: 12, date: '2026-12-28', type: 'รายจ่าย', category: 'อาหาร', item: 'กาแฟและขนม', amount: 145, payment: 'โอนเงิน', note: '' },
+        { row_number: 13, date: '2026-12-28', type: 'รายจ่าย', category: 'เดินทาง', item: 'เติมน้ำมัน', amount: 500, payment: 'บัตรเครดิต', note: '' },
       ],
       trades: [
         { row_number: 2, date: '2026-12-16', pair: 'XAUUSD', side: 'Buy', lot: 0.01, pnl_usd: 0.142, outcome: 'Win', setup: '[AutoBot] micro_bos_continuation | score=81 | Cent (USC)', notes: 'TradeID: #182310112', is_cent: true, currency: 'USC' },
@@ -269,7 +272,7 @@
       ],
     };
 
-    const APP_CACHE_VERSION = 'flower-dashboard-v19';
+    const APP_CACHE_VERSION = 'flower-dashboard-v20';
     const STORAGE_STEALTH = 'flower_stealth_mode';
 
     const state = {
@@ -707,20 +710,215 @@
     }
 
     const THAI_SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const OFFICIAL_CGD_PAYDAYS = {
+      '2025-12': '2025-12-25',
+      '2026-01': '2026-01-27', '2026-02': '2026-02-24', '2026-03': '2026-03-26', '2026-04': '2026-04-27',
+      '2026-05': '2026-05-26', '2026-06': '2026-06-25', '2026-07': '2026-07-23', '2026-08': '2026-08-26',
+      '2026-09': '2026-09-25', '2026-10': '2026-10-27', '2026-11': '2026-11-25', '2026-12': '2026-12-25',
+      '2027-01': '2027-01-26', '2027-02': '2027-02-23', '2027-03': '2027-03-26', '2027-04': '2027-04-27',
+      '2027-05': '2027-05-26', '2027-06': '2027-06-25', '2027-07': '2027-07-26', '2027-08': '2027-08-26',
+      '2027-09': '2027-09-27', '2027-10': '2027-10-26', '2027-11': '2027-11-25', '2027-12': '2027-12-27',
+    };
+    const THAI_FIXED_HOLIDAYS_MD = new Set([
+      '01-01', '04-06', '04-13', '04-14', '04-15', '05-01', '05-04',
+      '06-03', '07-28', '08-12', '10-13', '10-23', '12-05', '12-10', '12-31',
+    ]);
+
+    function pad2(n) { return String(Number(n) || 0).padStart(2, '0'); }
+    function shiftYearMonth(ym, delta) {
+      const m = String(ym || '').trim().match(/^(\d{4})-(\d{2})$/);
+      if (!m) return String(ym || '').trim();
+      const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1 + (Number(delta) || 0), 1));
+      return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}`;
+    }
+    function addDaysYmd(ymd, delta) {
+      const m = String(ymd || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(ymd || '').trim();
+      const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + (Number(delta) || 0)));
+      return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+    }
+    function diffDaysYmd(startYmd, endYmd) {
+      const s = String(startYmd || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const e = String(endYmd || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!s || !e) return 0;
+      const t1 = Date.UTC(Number(s[1]), Number(s[2]) - 1, Number(s[3]));
+      const t2 = Date.UTC(Number(e[1]), Number(e[2]) - 1, Number(e[3]));
+      return Math.round((t2 - t1) / 86400000);
+    }
+    function daysInCalMonth(ym) {
+      const m = String(ym || '').trim().match(/^(\d{4})-(\d{2})$/);
+      if (!m) return 30;
+      return new Date(Date.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate() || 30;
+    }
+    function formatThaiDayMonth(ymd) {
+      const m = String(ymd || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(ymd || '');
+      return `${Number(m[3])} ${THAI_SHORT_MONTHS[Number(m[2]) - 1] || m[2]}`;
+    }
+    function formatThaiCycleShortTitle(cycleId) {
+      const m = String(cycleId || '').trim().match(/^(\d{4})-(\d{2})$/);
+      if (!m) return `รอบ ${cycleId || ''}`;
+      const beShort = String((Number(m[1]) + 543) % 100).padStart(2, '0');
+      return `รอบ ${THAI_SHORT_MONTHS[Number(m[2]) - 1] || m[2]} ${beShort}`;
+    }
+    function computeThaiCivilServantPayday(ym) {
+      const m = String(ym || '').trim().match(/^(\d{4})-(\d{2})$/);
+      if (!m) return '';
+      const yr = Number(m[1]);
+      const mo = Number(m[2]);
+      const lastDay = daysInCalMonth(ym);
+      let biz = 0;
+      for (let d = lastDay; d >= 1; d--) {
+        const dow = new Date(Date.UTC(yr, mo - 1, d)).getUTCDay();
+        const md = `${pad2(mo)}-${pad2(d)}`;
+        if (dow === 0 || dow === 6 || THAI_FIXED_HOLIDAYS_MD.has(md)) continue;
+        biz++;
+        if (biz === 4) return `${yr}-${pad2(mo)}-${pad2(d)}`;
+      }
+      return `${yr}-${pad2(mo)}-25`;
+    }
+    function detectSalaryPaydayFromTx(ym, allTxs) {
+      const list = Array.isArray(allTxs) ? allTxs : (state.data && state.data.transactions) || [];
+      const prefix = `${ym}-`;
+      const nonSalaryRe = /(สหกรณ์|ปันผล|โบนัส|ตกเบิก|ค่าตอบแทนพิเศษ)/i;
+      let best = null;
+      for (let i = 0; i < list.length; i++) {
+        const t = list[i];
+        if (!t || t.type !== 'รายรับ') continue;
+        if (String(t.category || '').trim() !== 'เงินเดือน') continue;
+        const dStr = String(t.date || '').trim().slice(0, 10);
+        if (!dStr.startsWith(prefix)) continue;
+        const dayNum = Number(dStr.slice(8, 10));
+        if (!Number.isFinite(dayNum) || dayNum < 20 || dayNum > 31) continue;
+        const item = String(t.item || '').trim();
+        const note = String(t.note || '').trim();
+        if (nonSalaryRe.test(`${item} ${note}`) && !item.includes('เงินเดือน')) continue;
+        const amt = Number(t.amount) || 0;
+        if (amt <= 0) continue;
+        if (!best || amt > best.amount || (amt === best.amount && dStr < best.date)) {
+          best = { date: dStr, amount: amt };
+        }
+      }
+      return best;
+    }
+    function resolvePaydayForCalMonth(ym, allTxs) {
+      const pc = (state.data && state.data.payCycles) || {};
+      const overrides = pc.manualOverrides || {};
+      const serverMap = pc.paydays || {};
+      if (overrides[ym]) {
+        return { ym, payday: overrides[ym], source: 'manual', note: 'กำหนดเอง' };
+      }
+      if (serverMap[ym] && serverMap[ym].source === 'manual' && serverMap[ym].payday) {
+        return { ym, payday: serverMap[ym].payday, source: 'manual', note: serverMap[ym].note || 'กำหนดเอง' };
+      }
+      const detected = detectSalaryPaydayFromTx(ym, allTxs);
+      if (detected && detected.date) {
+        return { ym, payday: detected.date, source: 'detected', note: 'ตรวจจับจากสลิปเงินเดือนจริง' };
+      }
+      if (serverMap[ym] && serverMap[ym].payday) {
+        return { ym, payday: serverMap[ym].payday, source: serverMap[ym].source || 'official_cgd', note: serverMap[ym].note || 'ปฏิทินกรมบัญชีกลาง' };
+      }
+      if (OFFICIAL_CGD_PAYDAYS[ym]) {
+        return { ym, payday: OFFICIAL_CGD_PAYDAYS[ym], source: 'official_cgd', note: `กรมบัญชีกลาง ${Number(ym.slice(0, 4)) + 543}` };
+      }
+      return { ym, payday: computeThaiCivilServantPayday(ym), source: 'computed_workday', note: 'คำนวณ 3 วันทำการก่อนสิ้นเดือน' };
+    }
+    function getCycleAnchorYmd() {
+      return state.mode === 'demo' ? formatBangkokYmd(getSharedAnchorDate()) : getTodayIso();
+    }
+    function getPayCycleForDate(dateStr, allTxs) {
+      const cleanDate = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '').slice(0, 10))
+        ? String(dateStr).slice(0, 10)
+        : getCycleAnchorYmd();
+      const calYm = cleanDate.slice(0, 7);
+      const thisPayday = resolvePaydayForCalMonth(calYm, allTxs).payday;
+      const cycleId = cleanDate >= thisPayday ? shiftYearMonth(calYm, 1) : calYm;
+      return getPayCycleInfo(cycleId, allTxs);
+    }
+    function getCurrentPayCycleId(allTxs) {
+      return getPayCycleForDate(getCycleAnchorYmd(), allTxs).cycle_id;
+    }
+    function getPayCycleInfo(cycleId, allTxs) {
+      const todayStr = getCycleAnchorYmd();
+      const cid = /^\d{4}-\d{2}$/.test(String(cycleId || '').trim())
+        ? String(cycleId).trim()
+        : getCurrentPayCycleId(allTxs);
+      const prevYm = shiftYearMonth(cid, -1);
+      const startRes = resolvePaydayForCalMonth(prevYm, allTxs);
+      const endPayRes = resolvePaydayForCalMonth(cid, allTxs);
+      const startDate = startRes.payday;
+      const nextPayday = endPayRes.payday;
+      const endDate = addDaysYmd(nextPayday, -1);
+      const daysInCycle = Math.max(1, diffDaysYmd(startDate, endDate) + 1);
+      let dayOfCycle;
+      let isCurrent = false;
+      let isPast = false;
+      let isFuture = false;
+      if (todayStr < startDate) {
+        dayOfCycle = 0;
+        isFuture = true;
+      } else if (todayStr > endDate) {
+        dayOfCycle = daysInCycle;
+        isPast = true;
+      } else {
+        dayOfCycle = Math.max(1, diffDaysYmd(startDate, todayStr) + 1);
+        isCurrent = true;
+      }
+      const remainingDays = isCurrent ? Math.max(0, daysInCycle - dayOfCycle) : (isFuture ? daysInCycle : 0);
+      const progressPct = Math.min(100, Math.max(0, Math.round((dayOfCycle / daysInCycle) * 100)));
+      const shortTitle = formatThaiCycleShortTitle(cid);
+      const shortRange = `${formatThaiDayMonth(startDate)} – ${formatThaiDayMonth(endDate)}`;
+      return {
+        cycle_id: cid,
+        start_date: startDate,
+        end_date: endDate,
+        next_payday: nextPayday,
+        days_in_cycle: daysInCycle,
+        day_of_cycle: dayOfCycle,
+        remaining_days: remainingDays,
+        progress_pct: progressPct,
+        is_current: isCurrent,
+        is_past: isPast,
+        is_future: isFuture,
+        start_ym: prevYm,
+        start_source: startRes.source,
+        end_source: endPayRes.source,
+        short_title: shortTitle,
+        short_range: shortRange,
+        label: `${shortTitle} (${shortRange})`,
+      };
+    }
+    function resolveBillDueDateInCycle(dueDay, cycle) {
+      const day = Math.min(31, Math.max(1, Number(dueDay) || 1));
+      if (!cycle || !cycle.start_date || !cycle.end_date) {
+        const ym = getCurrentYearMonth();
+        return `${ym}-${pad2(Math.min(day, daysInCalMonth(ym)))}`;
+      }
+      const startYm = cycle.start_date.slice(0, 7);
+      const cand1 = `${startYm}-${pad2(Math.min(day, daysInCalMonth(startYm)))}`;
+      if (cand1 >= cycle.start_date && cand1 <= cycle.end_date) return cand1;
+      const endYm = cycle.end_date.slice(0, 7);
+      const cand2 = `${endYm}-${pad2(Math.min(day, daysInCalMonth(endYm)))}`;
+      if (cand2 >= cycle.start_date && cand2 <= cycle.end_date) return cand2;
+      return day >= Number(cycle.start_date.slice(8, 10)) ? cycle.start_date : cycle.end_date;
+    }
+    function getPaydaySourceLabel(source) {
+      if (source === 'manual') return { text: 'กำหนดเอง', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/35' };
+      if (source === 'detected') return { text: 'ตรวจจับจากสลิปจริง', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35' };
+      if (source === 'official_cgd') return { text: 'ปฏิทินกรมบัญชีกลาง', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30' };
+      return { text: 'คำนวณวันทำการ', cls: 'bg-slate-800 text-slate-300 border-slate-700' };
+    }
     function getCurrentYearMonth() {
       return formatBangkokYmd(new Date()).slice(0, 7);
     }
     function getPrevYearMonth(ym) {
       if (!ym || ym === 'all' || !/^\d{4}-\d{2}$/.test(ym)) return null;
-      const [y, m] = ym.split('-').map(Number);
-      const dt = new Date(y, m - 2, 1);
-      return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+      return shiftYearMonth(ym, -1);
     }
     function formatThaiMonth(ym) {
-      if (!ym || ym === 'all') return 'ทุกเดือน (ทั้งหมด)';
-      const parts = String(ym).split('-');
-      if (parts.length !== 2) return ym;
-      return (THAI_SHORT_MONTHS[Number(parts[1]) - 1] || parts[1]) + ' ' + (Number(parts[0]) + 543);
+      if (!ym || ym === 'all') return 'ทุกรอบ (ทั้งหมด)';
+      if (!/^\d{4}-\d{2}$/.test(String(ym))) return ym;
+      return getPayCycleInfo(ym).label;
     }
 
     function getSharedAnchorDate() {
@@ -1241,7 +1439,7 @@
         const category = (bill && bill.category) || payload.category || 'อื่นๆ';
         const payment = (bill && bill.payment_method) || payload.payment_method || 'โอนเงิน';
         const payDate = payload.date || (state.financeMonth && /^\d{4}-\d{2}$/.test(state.financeMonth)
-          ? `${state.financeMonth}-${String(Math.min(28, Number((bill && bill.due_day) || 15))).padStart(2, '0')}`
+          ? resolveBillDueDateInCycle((bill && bill.due_day) || 15, getPayCycleInfo(state.financeMonth, d.transactions || []))
           : getTodayIso());
         d.transactions = d.transactions || [];
         const rowNum = pendingSync
@@ -1270,6 +1468,26 @@
       if (act === 'recurring_delete') {
         d.recurringBills = (d.recurringBills || []).filter((x) => x.bill_id !== payload.bill_id);
         return { status: 'ok', demo: !pendingSync };
+      }
+      if (act === 'payday_upsert') {
+        const ym = String(payload.month || payload.ym || '').slice(0, 7);
+        const payday = String(payload.payday || payload.date || '').slice(0, 10);
+        if (/^\d{4}-\d{2}$/.test(ym) && /^\d{4}-\d{2}-\d{2}$/.test(payday)) {
+          d.payCycles = d.payCycles || { paydays: {}, manualOverrides: {} };
+          d.payCycles.manualOverrides = d.payCycles.manualOverrides || {};
+          d.payCycles.paydays = d.payCycles.paydays || {};
+          d.payCycles.manualOverrides[ym] = payday;
+          d.payCycles.paydays[ym] = { ym, payday, source: 'manual', note: payload.note || 'กำหนดเอง' };
+        }
+        return { status: 'ok', demo: !pendingSync, ym, payday };
+      }
+      if (act === 'payday_reset') {
+        const ym = String(payload.month || payload.ym || '').slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(ym) && d.payCycles) {
+          if (d.payCycles.manualOverrides) delete d.payCycles.manualOverrides[ym];
+          if (d.payCycles.paydays) delete d.payCycles.paydays[ym];
+        }
+        return { status: 'ok', demo: !pendingSync, ym };
       }
       return null;
     }
@@ -1906,21 +2124,22 @@
       const rawItems = Array.isArray(b.items) ? b.items : [];
       const items = rawItems.map((it) => {
         const limit = Number(it.monthly_limit || 0);
-        const spent = spentMap[it.category] != null ? spentMap[it.category] : Number(it.spent || 0);
+        const spent = spentMap[it.category] != null ? spentMap[it.category] : 0;
         const pct = limit > 0 ? (spent / limit) * 100 : 0;
         return { category: it.category, monthly_limit: limit, spent, pct, _pendingSync: Boolean(it._pendingSync) };
       }).sort((a, c) => c.pct - a.pct);
       const totalLimit = items.reduce((s, i) => s + i.monthly_limit, 0) || Number(b.total_limit || 0);
       const totalSpent = Object.values(spentMap).reduce((s, v) => s + v, 0);
-      const [bY, bM, bD] = formatBangkokYmd(new Date()).split('-').map(Number);
-      const daysInMonth = new Date(bY, bM, 0).getDate();
-      const dayOfMonth = Math.max(1, bD);
-      const fc = state.data && state.data.financeForecast;
-      const monthElapsedPct = fc && fc.month_progress_pct != null
-        ? Math.max(3, Math.min(98, Number(fc.month_progress_pct)))
-        : Math.max(3, Math.min(98, Math.round((dayOfMonth / daysInMonth) * 100)));
-      const projected = (totalSpent / dayOfMonth) * daysInMonth;
-      return { items, totalLimit, totalSpent, projected, monthElapsedPct };
+      const allTxs = (state.data && state.data.transactions) || [];
+      const activeCycle = state.financeMonth && state.financeMonth !== 'all'
+        ? getPayCycleInfo(state.financeMonth, allTxs)
+        : getPayCycleInfo(getCurrentPayCycleId(allTxs), allTxs);
+      const daysInCycle = activeCycle.days_in_cycle || 30;
+      const dayOfCycle = activeCycle.is_future ? 1 : Math.max(1, activeCycle.day_of_cycle || 1);
+      const monthElapsedPct = Math.max(3, Math.min(98, Number(activeCycle.progress_pct || Math.round((dayOfCycle / daysInCycle) * 100))));
+      const dailyAvg = totalSpent / dayOfCycle;
+      const projected = dailyAvg * daysInCycle;
+      return { items, totalLimit, totalSpent, projected, dailyAvg, monthElapsedPct, cycle: activeCycle };
     }
 
     function renderBudgetsWidgets(monthTxs) {
@@ -1929,29 +2148,31 @@
       const finBox = document.getElementById('fBudgetsList');
       const burnSub = document.getElementById('fBudgetBurnSub');
       if (burnSub) {
-        const fc = state.data && state.data.financeForecast;
-        const paceNote = ` • ผ่านเดือน ${view.monthElapsedPct}%` + (fc && fc.daily_avg_spend != null ? ` (${formatBaht(fc.daily_avg_spend)}/วัน)` : '');
-        burnSub.textContent = `ใช้ไปแล้ว ${formatBahtExact(view.totalSpent)} • คาดการณ์สิ้นเดือน ~${formatBaht(view.projected)}` +
+        const c = view.cycle;
+        const paceNote = ` • ผ่านรอบ ${c ? c.progress_pct : view.monthElapsedPct}% (${formatBaht(view.dailyAvg)}/วัน)`;
+        burnSub.textContent = `ใช้ไปแล้ว ${formatBahtExact(view.totalSpent)} • คาดการณ์สิ้นรอบ ~${formatBaht(view.projected)}` +
           (view.totalLimit > 0 ? ` (งบรวม ${formatBaht(view.totalLimit)})` : '') + paceNote;
       }
       const serverBudgetMap = {};
-      ((state.data && state.data.budgets && state.data.budgets.items) || []).forEach((b) => {
-        serverBudgetMap[b.category] = b;
-      });
+      if (state.data && state.data.budgets && state.data.budgets.month === state.financeMonth) {
+        (state.data.budgets.items || []).forEach((b) => {
+          serverBudgetMap[b.category] = b;
+        });
+      }
       const makeHtml = (list) => {
         if (!list.length) {
           return renderEmptyState({
             icon: 'pie-chart',
             title: 'ยังไม่ได้ตั้งงบประมาณหมวดหมู่',
-            subtitle: 'ตั้งงบต่อเดือนเพื่อดูจุดเทียบเวลา (Month-Pace) แบบเรียลไทม์',
-            actionLabel: '+ ตั้งงบเดือนนี้',
+            subtitle: 'ตั้งงบต่อรอบเงินเดือนเพื่อดูจุดเทียบเวลา (Cycle-Pace) แบบเรียลไทม์',
+            actionLabel: '+ ตั้งงบรอบนี้',
             actionAttr: 'data-trigger-click="openBudgetModalBtn"',
           });
         }
         const pacePct = view.monthElapsedPct;
         return list.map((it) => {
           const sb = serverBudgetMap[it.category];
-          const isOverPace = (sb && sb.pace_status === 'OVER_PACE') || (it.pct > pacePct + 8 && it.pct < 100);
+          const isOverPace = (sb && sb.pace_status === 'OVER_PACE') || (view.cycle && view.cycle.is_current && it.pct > pacePct + 8 && it.pct < 100);
           const barW = Math.min(100, Math.round(it.pct));
           const cls = it.pct >= 100 ? 'bg-rose-500' : ((isOverPace || it.pct >= 80) ? 'bg-amber-400' : 'bg-emerald-400');
           const txtCls = it.pct >= 100 ? 'text-rose-300' : ((isOverPace || it.pct >= 80) ? 'text-amber-300' : 'text-slate-300');
@@ -1966,7 +2187,7 @@
             </div>
             <div class="budget-bar-wrap mt-1.5">
               <div class="budget-bar-fill ${cls}" style="width:${barW}%"></div>
-              <div class="budget-pace-marker" style="left:${pacePct}%" title="ผ่านเดือนแล้ว ${pacePct}%"></div>
+              <div class="budget-pace-marker" style="left:${pacePct}%" title="ผ่านรอบเงินเดือนแล้ว ${pacePct}%"></div>
             </div>
           </div>`;
         }).join('');
@@ -1980,8 +2201,8 @@
           const fc = state.data && state.data.financeForecast;
           const upCnt = fc && Array.isArray(fc.upcoming_bills_7d) ? fc.upcoming_bills_7d.length : 0;
           ovBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1.5 text-slate-400">
-            <span>คาดการณ์สิ้นเดือน: <strong class="num-display sensitive-val text-amber-300">~${formatBaht(view.projected)}</strong></span>
-            <span>บิลประจำ: <strong class="num-display sensitive-val text-slate-200">${bills.length} บิล (${formatBaht(billSum)}/ด.)</strong>${upCnt ? ` • ใกล้ครบ ${upCnt}` : ''}</span>
+            <span>คาดการณ์สิ้นรอบ: <strong class="num-display sensitive-val text-amber-300">~${formatBaht(view.projected)}</strong></span>
+            <span>บิลประจำ: <strong class="num-display sensitive-val text-slate-200">${bills.length} บิล (${formatBaht(billSum)}/รอบ)</strong>${upCnt ? ` • ใกล้ครบ ${upCnt}` : ''}</span>
           </div>`;
         }
       }
@@ -2013,19 +2234,27 @@
       if (!box) return;
       const bills = Array.isArray(state.data.recurringBills) ? state.data.recurringBills : [];
       const activeTotal = bills.filter((b) => b.enabled !== false).reduce((s, b) => s + (Number(b.amount) || 0), 0);
-      const fc = state.data && state.data.financeForecast;
-      const upcomingCnt = fc && Array.isArray(fc.upcoming_bills_7d) ? fc.upcoming_bills_7d.length : 0;
-      const txsToCheck = Array.isArray(monthTxs) ? monthTxs : getFinanceMonthTransactions(state.data.transactions || []);
-      const todayDay = Number(formatBangkokYmd(new Date()).split('-')[2]) || 1;
+      const allTxs = (state.data && state.data.transactions) || [];
+      const activeCycle = state.financeMonth && state.financeMonth !== 'all'
+        ? getPayCycleInfo(state.financeMonth, allTxs)
+        : getPayCycleInfo(getCurrentPayCycleId(allTxs), allTxs);
+      const todayIso = getCycleAnchorYmd();
+      const txsToCheck = Array.isArray(monthTxs) ? monthTxs : getFinanceMonthTransactions(allTxs);
       const paidCount = bills.filter((b) => b.enabled !== false && isBillPaidThisMonth(b, txsToCheck)).length;
+      const upcomingCnt = bills.filter((b) => {
+        if (b.enabled === false || isBillPaidThisMonth(b, txsToCheck)) return false;
+        const dd = resolveBillDueDateInCycle(b.due_day, activeCycle);
+        const diff = diffDaysYmd(todayIso, dd);
+        return diff >= 0 && diff <= 7;
+      }).length;
 
       if (sub) {
-        sub.textContent = `ยอดประจำรวม: ${formatBahtExact(activeTotal)}/เดือน • จ่ายแล้ว ${paidCount}/${bills.filter((b) => b.enabled !== false).length}` + (upcomingCnt ? ` • ใกล้ครบกำหนด: ${upcomingCnt}` : '');
+        sub.textContent = `ยอดประจำรวม: ${formatBahtExact(activeTotal)}/รอบ • จ่ายแล้ว ${paidCount}/${bills.filter((b) => b.enabled !== false).length}` + (upcomingCnt ? ` • ใกล้ครบกำหนด: ${upcomingCnt}` : '');
       }
       if (!bills.length) {
         box.innerHTML = renderEmptyState({
           icon: 'repeat',
-          title: 'ยังไม่มีบิลประจำรายเดือน',
+          title: 'ยังไม่มีบิลประจำต่อรอบเงินเดือน',
           subtitle: 'เพิ่มค่าเน็ต, ค่าเช่า หรือ Subscription เพื่อกดจ่ายได้ใน 1 แตะ',
           actionLabel: '+ เพิ่มบิลประจำ',
           actionAttr: 'data-trigger-click="openRecurringModalBtn"',
@@ -2037,7 +2266,8 @@
         const active = b.enabled !== false;
         const paid = active && isBillPaidThisMonth(b, txsToCheck);
         const dueDay = Number(b.due_day || 1);
-        const diffDays = dueDay - todayDay;
+        const dueDate = resolveBillDueDateInCycle(dueDay, activeCycle);
+        const diffDays = diffDaysYmd(todayIso, dueDate);
         const isOverdue = active && !paid && diffDays < 0;
         const isDueSoon = active && !paid && diffDays >= 0 && diffDays <= 3;
         const isLocalOnly = String(b.bill_id || '').startsWith('BILL_LOCAL_');
@@ -2045,9 +2275,9 @@
 
         let statusBadge = '';
         if (paid) {
-          statusBadge = '<span class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">✓ จ่ายแล้วเดือนนี้</span>';
+          statusBadge = '<span class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">✓ จ่ายแล้วรอบนี้</span>';
         } else if (isOverdue) {
-          statusBadge = '<span class="rounded-full bg-rose-500/20 px-2 py-0.5 text-[11px] font-semibold text-rose-300">เลยกำหนด</span>';
+          statusBadge = `<span class="rounded-full bg-rose-500/20 px-2 py-0.5 text-[11px] font-semibold text-rose-300">เลยกำหนด (${formatThaiDayMonth(dueDate)})</span>`;
         } else if (isDueSoon) {
           statusBadge = `<span class="rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-semibold text-amber-300">ครบกำหนดใน ${diffDays === 0 ? 'วันนี้' : diffDays + ' วัน'}</span>`;
         }
@@ -2064,7 +2294,7 @@
               ${statusBadge}
               ${pendingTag}
             </div>
-            <p class="mt-0.5 text-[11.5px] text-slate-400">ครบกำหนดทุกวันที่ ${dueDay} • ${escapeHtml(b.payment_method || 'โอนเงิน')}</p>
+            <p class="mt-0.5 text-[11.5px] text-slate-400">รอบนี้ครบ ${formatThaiDayMonth(dueDate)} (ทุกวันที่ ${dueDay}) • ${escapeHtml(b.payment_method || 'โอนเงิน')}</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="num-display sensitive-val font-bold ${active ? (paid ? 'text-emerald-300' : 'text-rose-300') : 'text-slate-500'}">${formatBahtExact(b.amount)}</span>
@@ -2081,8 +2311,9 @@
           const bill = (state.data.recurringBills || []).find((x) => x.bill_id === bill_id);
           if (!bill) return;
           hapticTap(12);
-          const payDate = (state.financeMonth && /^\d{4}-\d{2}$/.test(state.financeMonth) && state.financeMonth !== getCurrentYearMonth())
-            ? `${state.financeMonth}-${String(Math.min(28, Number(bill.due_day || 15))).padStart(2, '0')}`
+          const curCid = getCurrentPayCycleId(allTxs);
+          const payDate = (state.financeMonth && /^\d{4}-\d{2}$/.test(state.financeMonth) && state.financeMonth !== curCid)
+            ? resolveBillDueDateInCycle(bill.due_day || 15, getPayCycleInfo(state.financeMonth, allTxs))
             : getTodayIso();
           const r = await sendOptimisticAction('recurring_pay', {
             bill_id,
@@ -2141,30 +2372,98 @@
 
     function syncFinanceMonthOptions(allTxs) {
       const sel = document.getElementById('financeMonthSelect');
-      const monthSet = new Set();
+      const cycleSet = new Set();
       (allTxs || []).forEach((t) => {
-        const d = String((t && t.date) || '');
-        if (/^\d{4}-\d{2}/.test(d)) monthSet.add(d.slice(0, 7));
+        const d = String((t && t.date) || '').slice(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+          cycleSet.add(getPayCycleForDate(d, allTxs).cycle_id);
+        }
       });
-      const curYm = getCurrentYearMonth();
-      if (state.mode !== 'demo') monthSet.add(curYm);
-      const months = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
-      if (!state.financeMonth || (state.financeMonth !== 'all' && !months.includes(state.financeMonth))) {
-        state.financeMonth = (state.mode !== 'demo' && months.includes(curYm)) ? curYm : (months[0] || 'all');
+      const curCycleId = getCurrentPayCycleId(allTxs);
+      cycleSet.add(curCycleId);
+      const cycles = Array.from(cycleSet).sort((a, b) => b.localeCompare(a));
+      if (!state.financeMonth || (state.financeMonth !== 'all' && !cycles.includes(state.financeMonth))) {
+        state.financeMonth = cycles.includes(curCycleId) ? curCycleId : (cycles[0] || 'all');
       }
       if (sel) {
-        sel.innerHTML = months.map((m) => `<option value="${escapeHtml(m)}">ประจำเดือน ${escapeHtml(formatThaiMonth(m))}</option>`).join('') +
-          '<option value="all">ทุกเดือน (ทั้งหมด)</option>';
+        sel.innerHTML = cycles.map((cid) => {
+          const info = getPayCycleInfo(cid, allTxs);
+          return `<option value="${escapeHtml(cid)}">${escapeHtml(info.label)}</option>`;
+        }).join('') + '<option value="all">ทุกรอบ (ทั้งหมด)</option>';
         sel.value = state.financeMonth;
       }
     }
 
     function getFinanceMonthTransactions(allTxs) {
       const sorted = sortByDateAsc(allTxs, 'date');
-      const byMonth = state.financeMonth === 'all'
-        ? sorted
-        : sorted.filter((t) => String((t && t.date) || '').startsWith(state.financeMonth));
-      return state.hideInternalTransfers ? byMonth.filter((t) => !isInternalTx(t)) : byMonth;
+      let byCycle = sorted;
+      if (state.financeMonth && state.financeMonth !== 'all') {
+        const cycle = getPayCycleInfo(state.financeMonth, allTxs);
+        byCycle = sorted.filter((t) => {
+          const d = String((t && t.date) || '').slice(0, 10);
+          return d >= cycle.start_date && d <= cycle.end_date;
+        });
+      }
+      return state.hideInternalTransfers ? byCycle.filter((t) => !isInternalTx(t)) : byCycle;
+    }
+
+    function renderPaydayModal() {
+      const listEl = document.getElementById('paydayScheduleList');
+      const moInp = document.getElementById('pPaydayMonth');
+      const dtInp = document.getElementById('pPaydayDate');
+      const allTxs = (state.data && state.data.transactions) || [];
+      const curCycle = getPayCycleInfo(getCurrentPayCycleId(allTxs), allTxs);
+      if (moInp && !moInp.value) {
+        moInp.value = curCycle.start_ym;
+      }
+      if (dtInp && moInp && moInp.value && (!dtInp.value || !dtInp.value.startsWith(moInp.value))) {
+        dtInp.value = resolvePaydayForCalMonth(moInp.value, allTxs).payday;
+      }
+      if (!listEl) return;
+      const rows = [];
+      for (let d = -2; d <= 4; d++) {
+        const cid = shiftYearMonth(curCycle.cycle_id, d);
+        const cInfo = getPayCycleInfo(cid, allTxs);
+        const startPay = resolvePaydayForCalMonth(cInfo.start_ym, allTxs);
+        const srcBadge = getPaydaySourceLabel(startPay.source);
+        const isCurrent = cid === curCycle.cycle_id;
+        rows.push(`<div class="flex flex-wrap items-center justify-between gap-2 py-2.5 ${isCurrent ? 'rounded-lg bg-slate-900/80 px-2' : ''}">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-semibold text-white">${escapeHtml(cInfo.short_title)}</span>
+              ${isCurrent ? '<span class="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10.5px] font-semibold text-emerald-300">รอบปัจจุบัน</span>' : ''}
+              <span class="rounded-full border px-1.5 py-0.5 text-[10.5px] font-medium ${srcBadge.cls}">${escapeHtml(srcBadge.text)}</span>
+            </div>
+            <p class="mt-0.5 text-[11px] text-slate-400">ช่วงรอบ: ${escapeHtml(cInfo.short_range)} (${cInfo.days_in_cycle} วัน) • เงินเดือนออก ${escapeHtml(formatThaiDayMonth(startPay.payday))}</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-pick-payday-ym="${escapeHtml(cInfo.start_ym)}" data-pick-payday-date="${escapeHtml(startPay.payday)}" class="rounded-lg border border-slate-700 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">แก้</button>
+            ${startPay.source === 'manual' ? `<button type="button" data-reset-payday-ym="${escapeHtml(cInfo.start_ym)}" class="rounded-lg border border-rose-500/35 bg-rose-500/10 px-2 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20">รีเซ็ต</button>` : ''}
+          </div>
+        </div>`);
+      }
+      listEl.innerHTML = rows.join('');
+      listEl.querySelectorAll('[data-pick-payday-ym]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (moInp) moInp.value = btn.getAttribute('data-pick-payday-ym') || '';
+          if (dtInp) dtInp.value = btn.getAttribute('data-pick-payday-date') || '';
+          if (dtInp) dtInp.focus();
+        });
+      });
+      listEl.querySelectorAll('[data-reset-payday-ym]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const ym = btn.getAttribute('data-reset-payday-ym');
+          if (!ym) return;
+          hapticTap(10);
+          const r = await sendOptimisticAction('payday_reset', { month: ym });
+          if (r && r.status === 'ok') {
+            showToast(`รีเซ็ตวันเงินเดือน ${ym} กลับเป็นอัตโนมัติแล้ว ✅`, { type: 'success' });
+            renderPaydayModal();
+          } else {
+            showToast('รีเซ็ตไม่สำเร็จ', { type: 'error' });
+          }
+        });
+      });
     }
 
     function computeCatStats(txs) {
@@ -2188,7 +2487,7 @@
       const totalEl = document.getElementById('fCatStatsTotal');
       const box = document.getElementById('financeCatStatsList');
       const totalCount = catStats.reduce((s, c) => s + c.count, 0);
-      if (monthEl) monthEl.textContent = 'ประจำ' + (monthLabel === 'ทุกเดือน (ทั้งหมด)' ? 'ทุกเดือน' : ('เดือน ' + monthLabel)) + ' • คลิกหมวดเพื่อกรองรายการด้านล่าง';
+      if (monthEl) monthEl.textContent = (monthLabel === 'ทุกรอบ (ทั้งหมด)' ? 'รวมทุกรอบเงินเดือน' : monthLabel) + ' • คลิกหมวดเพื่อกรองรายการด้านล่าง';
       if (totalEl) totalEl.textContent = `${totalCount} รายการ • ${formatBahtExact(totalExpense)}`;
       if (!box) return;
       if (!catStats.length) {
@@ -4194,28 +4493,81 @@
       if (state.activeTab === 'finance') {
         const dailyMap = {};
         txs.filter((t) => t.type !== 'รายรับ').forEach((t) => { dailyMap[t.date] = (dailyMap[t.date] || 0) + (Number(t.amount) || 0); });
-        const dDates = Object.keys(dailyMap).sort();
+        let dDates = [];
+        const allTxsFin = (state.data && state.data.transactions) || [];
+        const dailySubEl = document.getElementById('fDailyChartSub');
+        if (state.financeMonth && state.financeMonth !== 'all') {
+          const cycle = getPayCycleInfo(state.financeMonth, allTxsFin);
+          const todayIso = getCycleAnchorYmd();
+          const capEnd = (cycle.is_current && todayIso < cycle.end_date) ? todayIso : cycle.end_date;
+          const span = Math.max(0, Math.min(45, diffDaysYmd(cycle.start_date, capEnd)));
+          for (let i = 0; i <= span; i++) {
+            dDates.push(addDaysYmd(cycle.start_date, i));
+          }
+          if (dailySubEl) {
+            dailySubEl.textContent = `${cycle.short_range} • ครบ ${dDates.length}/${cycle.days_in_cycle} วัน`;
+          }
+        } else {
+          dDates = Object.keys(dailyMap).sort();
+          if (dailySubEl) dailySubEl.textContent = 'รวมทุกรอบ (เฉพาะวันที่มีรายจ่าย)';
+        }
+        const dailyVals = dDates.map((d) => Math.round((dailyMap[d] || 0) * 100) / 100);
+        const dailyAvgVal = dDates.length ? Math.round((dailyVals.reduce((s, v) => s + v, 0) / dDates.length) * 100) / 100 : 0;
+        const dailyDatasets = [
+          {
+            type: 'bar',
+            label: 'รายจ่ายรายวัน (฿)',
+            data: dailyVals,
+            backgroundColor: `rgba(${pal.accentRgb}, 0.78)`,
+            hoverBackgroundColor: pal.accent1,
+            borderRadius: 5,
+            order: 2,
+          },
+        ];
+        if (dDates.length >= 2 && dailyAvgVal > 0) {
+          dailyDatasets.push({
+            type: 'line',
+            label: `เฉลี่ย ${formatBaht(dailyAvgVal)}/วัน`,
+            data: dDates.map(() => dailyAvgVal),
+            borderColor: '#38bdf8',
+            borderWidth: 1.5,
+            borderDash: [5, 4],
+            pointRadius: 0,
+            fill: false,
+            order: 1,
+          });
+        }
         upsertChart('financeDailyChart', document.getElementById('financeDailyChart'), {
           type: 'bar',
           data: {
             labels: dDates.map(shortDate),
-            datasets: [{ label: 'รายจ่าย (฿)', data: dDates.map((d) => dailyMap[d]), backgroundColor: `rgba(${pal.accentRgb}, 0.78)`, hoverBackgroundColor: pal.accent1, borderRadius: 6 }],
+            datasets: dailyDatasets,
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
             plugins: {
-              legend: { display: false },
+              legend: { display: dailyDatasets.length > 1, labels: { color: pal.legendColor, boxWidth: 10, font: { size: 11 } } },
               tooltip: getChartTooltipOptions({
-                label: (ctx) => state.stealthMode ? 'รายจ่าย: ••• ฿' : `รายจ่าย: ${formatBahtExact(ctx.parsed.y)}`,
+                title: (items) => {
+                  const idx = items && items[0] ? items[0].dataIndex : 0;
+                  const iso = dDates[idx] || '';
+                  return state.financeMonth && state.financeMonth !== 'all'
+                    ? `วันที่ ${idx + 1} ของรอบ • ${formatThaiDayMonth(iso)}`
+                    : formatThaiDayMonth(iso);
+                },
+                label: (ctx) => state.stealthMode
+                  ? `${ctx.dataset.label}: ••• ฿`
+                  : `${ctx.dataset.label}: ${formatBahtExact(ctx.parsed.y)}`,
               }),
             },
             scales: {
-              x: { ticks: { color: pal.tickColor }, grid: { display: false } },
-              y: { ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+              x: { ticks: { color: pal.tickColor, maxRotation: 0, autoSkip: true, maxTicksLimit: 12 }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
             },
           },
-        }, 'finDaily');
+        }, 'finDaily_' + (dailyDatasets.length));
 
         const isNarrow = window.innerWidth < 640;
         const catTotal = catEntries.reduce((s, e) => s + Number(e[1] || 0), 0) || 1;
@@ -4474,7 +4826,7 @@
       const ovStepsEl = document.getElementById('ovStepsSub');
       if (ovStepsEl) ovStepsEl.textContent = `${ctx.avgSteps} ก้าว/วัน`;
 
-      document.getElementById('kpiExpenseLabel').textContent = state.financeMonth === 'all' ? 'สรุปรวมทุกเดือน' : `ประจำเดือน ${ctx.monthLabel}`;
+      document.getElementById('kpiExpenseLabel').textContent = state.financeMonth === 'all' ? 'สรุปรวมทุกรอบเงินเดือน' : ctx.monthLabel;
       document.getElementById('kpiExpense').textContent = formatBahtExact(ctx.expense);
       document.getElementById('kpiExpenseSub').textContent = ctx.topCatStat ? `${ctx.topCatStat.category} (${formatBaht(ctx.topCatStat.amount)})` : 'ยังไม่มีรายจ่าย';
       const kpiNetEl = document.getElementById('kpiNet');
@@ -4606,13 +4958,49 @@
       const momEl = document.getElementById('fMoMText');
       if (momEl) {
         if (prevYm) {
-          const prevExp = ctx.allTxs.filter((t) => String(t.date || '').startsWith(prevYm) && t.type !== 'รายรับ' && (!state.hideInternalTransfers || !isInternalTx(t))).reduce((a, b) => a + (Number(b.amount) || 0), 0);
+          const prevCycle = getPayCycleInfo(prevYm, ctx.allTxs);
+          const prevExp = ctx.allTxs.filter((t) => {
+            const d = String(t.date || '').slice(0, 10);
+            return d >= prevCycle.start_date && d <= prevCycle.end_date && t.type !== 'รายรับ' && (!state.hideInternalTransfers || !isInternalTx(t));
+          }).reduce((a, b) => a + (Number(b.amount) || 0), 0);
           if (prevExp > 0) {
             const diffPct = ((ctx.expense - prevExp) / prevExp) * 100;
-            momEl.textContent = `เทียบ ${formatThaiMonth(prevYm)}: ${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(0)}% (${formatBaht(prevExp)})`;
+            momEl.textContent = `เทียบ ${prevCycle.short_title}: ${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(0)}% (${formatBaht(prevExp)})`;
             momEl.className = 'sensitive-val mt-0.5 text-xs ' + (diffPct > 10 ? 'text-rose-300' : (diffPct < -5 ? 'text-emerald-300' : 'text-slate-400'));
-          } else momEl.textContent = `เทียบ ${formatThaiMonth(prevYm)}: ไม่มีข้อมูล`;
-        } else momEl.textContent = 'กำลังแสดงรวมทุกเดือน';
+          } else momEl.textContent = `เทียบ ${prevCycle.short_title}: ไม่มีข้อมูล`;
+        } else momEl.textContent = 'กำลังแสดงรวมทุกรอบเงินเดือน';
+      }
+
+      const pulseEl = document.getElementById('fCyclePulseBar');
+      if (pulseEl) {
+        if (state.financeMonth && state.financeMonth !== 'all') {
+          const c = getPayCycleInfo(state.financeMonth, ctx.allTxs);
+          const srcInfo = getPaydaySourceLabel(c.start_source);
+          const effDays = c.is_future ? 1 : Math.max(1, c.day_of_cycle || 1);
+          const dailyAvg = ctx.expense / effDays;
+          const totalBudgetLim = ((state.data && state.data.budgets && state.data.budgets.items) || []).reduce((s, it) => s + (Number(it.monthly_limit) || 0), 0);
+          const safeDailyHtml = (totalBudgetLim > 0 && c.remaining_days > 0)
+            ? `<span>เหลือใช้ได้: <strong class="num-display sensitive-val text-emerald-300">${formatBaht(Math.max(0, (totalBudgetLim - ctx.expense) / c.remaining_days))}/วัน</strong></span>`
+            : '';
+          pulseEl.classList.remove('hidden');
+          pulseEl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-semibold text-white">${escapeHtml(c.short_title)}</span>
+              <span class="text-slate-300">${escapeHtml(c.short_range)}</span>
+              <span class="rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${srcInfo.cls}">${escapeHtml(srcInfo.text)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-[11.5px] text-slate-300">
+              <span>วันที่ <strong class="num-display text-white">${c.day_of_cycle}/${c.days_in_cycle}</strong>${c.is_current ? ` • อีก <strong class="num-display text-amber-300">${c.remaining_days} วัน</strong> เงินเดือนออก (${formatThaiDayMonth(c.next_payday)})` : (c.is_past ? ' • ปิดรอบแล้ว' : ' • รอบล่วงหน้า')}</span>
+              <span>เฉลี่ย <strong class="num-display sensitive-val text-sky-300">${formatBaht(dailyAvg)}/วัน</strong></span>
+              ${safeDailyHtml}
+            </div>
+          </div>
+          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90">
+            <div class="h-full rounded-full bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-400 transition-all" style="width:${c.progress_pct}%"></div>
+          </div>`;
+        } else {
+          pulseEl.classList.add('hidden');
+        }
       }
 
       const fBankEl = document.getElementById('fBankBalance');
@@ -4625,7 +5013,7 @@
       const fNetEl = document.getElementById('fNet');
       fNetEl.textContent = `${ctx.net >= 0 ? '+' : ''}${formatBahtExact(ctx.net)}`;
       fNetEl.className = 'num-display sensitive-val mt-1.5 text-xl font-bold sm:text-2xl ' + (ctx.net >= 0 ? 'accent-text' : 'text-rose-400');
-      document.getElementById('fNetSub').textContent = state.financeMonth === 'all' ? 'รวมทุกเดือน' : 'ประจำเดือน ' + ctx.monthLabel;
+      document.getElementById('fNetSub').textContent = state.financeMonth === 'all' ? 'รวมทุกรอบเงินเดือน' : ctx.monthLabel;
       document.getElementById('fTopCat').textContent = ctx.topCatStat ? ctx.topCatStat.category : '-';
       document.getElementById('fTopCatSub').textContent = ctx.topCatStat ? `${ctx.topCatStat.count} รายการ • ${formatBahtExact(ctx.topCatStat.amount)}` : 'ยังไม่มีรายจ่าย';
 
@@ -5432,9 +5820,55 @@
       document.getElementById('exportTxCsvBtn').addEventListener('click', () => {
         const list = state.filteredTxCache || [];
         const rows = list.map((t) => [t.date, t.type, t.category, t.item, t.amount, t.payment, t.note || '']);
-        downloadCsv(`flower_transactions_${state.financeMonth || 'all'}.csv`, ['วันที่', 'ประเภท', 'หมวดหมู่', 'รายการ', 'จำนวนเงิน', 'ช่องทาง', 'หมายเหตุ'], rows);
+        downloadCsv(`flower_transactions_cycle_${state.financeMonth || 'all'}.csv`, ['วันที่', 'ประเภท', 'หมวดหมู่', 'รายการ', 'จำนวนเงิน', 'ช่องทาง', 'หมายเหตุ'], rows);
         showToast(`Export CSV รายรับ-รายจ่ายแล้ว (${rows.length} รายการ)`, { type: 'success' });
       });
+
+      // Payday Cycle Modal
+      const openPaydayBtn = document.getElementById('openPaydayModalBtn');
+      const closePaydayBtn = document.getElementById('closePaydayModalBtn');
+      const paydayMonthInp = document.getElementById('pPaydayMonth');
+      const paydayDateInp = document.getElementById('pPaydayDate');
+      const paydayForm = document.getElementById('paydayOverrideForm');
+      if (openPaydayBtn) {
+        openPaydayBtn.addEventListener('click', () => {
+          renderPaydayModal();
+          openModal('paydayModal');
+        });
+      }
+      if (closePaydayBtn) closePaydayBtn.addEventListener('click', () => closeModal('paydayModal'));
+      if (paydayMonthInp && paydayDateInp) {
+        paydayMonthInp.addEventListener('change', () => {
+          const ym = paydayMonthInp.value;
+          if (/^\d{4}-\d{2}$/.test(ym)) {
+            paydayDateInp.value = resolvePaydayForCalMonth(ym, state.data.transactions || []).payday;
+          }
+        });
+      }
+      if (paydayForm) {
+        paydayForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const ym = (paydayMonthInp && paydayMonthInp.value || '').slice(0, 7);
+          const payday = (paydayDateInp && paydayDateInp.value || '').slice(0, 10);
+          const note = (document.getElementById('pPaydayNote') && document.getElementById('pPaydayNote').value || '').trim();
+          if (!/^\d{4}-\d{2}$/.test(ym) || !/^\d{4}-\d{2}-\d{2}$/.test(payday) || !payday.startsWith(ym)) {
+            showToast('กรุณาเลือกวันเงินเดือนออกให้ตรงกับเดือนที่เลือก', { type: 'warn' });
+            return;
+          }
+          await withSubmitLock(paydayForm, async () => {
+            hapticTap(10);
+            const r = await sendOptimisticAction('payday_upsert', { month: ym, payday, note });
+            if (r && r.status === 'ok') {
+              const noteEl = document.getElementById('pPaydayNote');
+              if (noteEl) noteEl.value = '';
+              showToast(r.queued ? `เก็บการตั้งวันเงินเดือนเข้าคิวออฟไลน์แล้ว (${r.queueCount})` : `บันทึกวันเงินเดือนออก ${formatThaiDayMonth(payday)} เรียบร้อย ✅`, { type: r.queued ? 'warn' : 'success' });
+              renderPaydayModal();
+            } else {
+              showToast('บันทึกวันเงินเดือนไม่สำเร็จ: ' + ((r && (r.error || r.status)) || 'error'), { type: 'error' });
+            }
+          });
+        });
+      }
 
       // Edit Task Modal
       document.getElementById('closeEditTaskBtn').addEventListener('click', () => closeModal('editTaskModal'));

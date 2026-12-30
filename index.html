@@ -28,7 +28,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="./css/app.css?v=19" />
+  <link rel="stylesheet" href="./css/app.css?v=20" />
 </head>
 <body class="min-h-screen antialiased">
   <!-- Living Obsidian Ambient Background -->
@@ -247,7 +247,7 @@
                 <span class="accent-icon-badge flex h-7 w-7 items-center justify-center rounded-lg"><i data-lucide="wallet" class="h-4 w-4"></i></span>
                 <div>
                   <h2 class="text-sm font-bold text-white">การเงิน TTB</h2>
-                  <p id="kpiExpenseLabel" class="text-[11.5px] text-slate-400">รายจ่ายเดือนนี้</p>
+                  <p id="kpiExpenseLabel" class="text-[11.5px] text-slate-400">รายจ่ายรอบเงินเดือนนี้</p>
                 </div>
               </div>
               <div class="flex items-center gap-1.5">
@@ -261,7 +261,7 @@
                 <p id="kpiNet" class="num-display sensitive-val text-lg font-bold text-emerald-400 sm:text-xl">--</p>
               </div>
               <div class="text-right">
-                <p class="text-[11.5px] text-slate-400">รายจ่ายเดือนนี้</p>
+                <p class="text-[11.5px] text-slate-400">รายจ่ายรอบนี้</p>
                 <p id="kpiExpense" class="num-display sensitive-val text-base font-bold text-rose-400 sm:text-lg">--</p>
               </div>
             </div>
@@ -521,7 +521,11 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="financeMonthSelect" aria-label="เลือกเดือนรายรับ-รายจ่าย" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-white focus:outline-none sm:text-sm"></select>
+          <select id="financeMonthSelect" aria-label="เลือกรอบเงินเดือนรายรับ-รายจ่าย" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-white focus:outline-none sm:text-sm"></select>
+          <button id="openPaydayModalBtn" type="button" class="btn-theme-soft inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold">
+            <i data-lucide="calendar-clock" class="h-3.5 w-3.5"></i>
+            <span>วันเงินเดือน</span>
+          </button>
           <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200">
             <input id="hideInternalToggle" type="checkbox" checked class="accent-amber-400" />
             <span>ซ่อนโอนภายใน</span>
@@ -529,21 +533,24 @@
         </div>
       </div>
 
+      <!-- Payday Cycle Progress & Daily Pulse Strip -->
+      <div id="fCyclePulseBar" class="glass-card rounded-2xl border-slate-800/90 px-4 py-3 text-xs"></div>
+
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">รายรับประจำเดือน</p>
+          <p class="text-xs text-slate-400">รายรับประจำรอบ</p>
           <p id="fIncome" class="num-display sensitive-val mt-1.5 text-xl font-bold text-emerald-400 sm:text-2xl">--</p>
           <p id="fIncomeSub" class="mt-1 text-xs text-slate-400">0 รายการ</p>
         </div>
         <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">รายจ่ายประจำเดือน</p>
+          <p class="text-xs text-slate-400">รายจ่ายประจำรอบ</p>
           <p id="fExpense" class="num-display sensitive-val mt-1.5 text-xl font-bold text-rose-400 sm:text-2xl">--</p>
           <p id="fExpenseSub" class="mt-1 text-xs text-slate-400">0 รายการ</p>
         </div>
         <div class="glass-card rounded-2xl p-4">
-          <p class="text-xs text-slate-400">คงเหลือสุทธิประจำเดือน</p>
+          <p class="text-xs text-slate-400">คงเหลือสุทธิประจำรอบ</p>
           <p id="fNet" class="num-display sensitive-val accent-text mt-1.5 text-xl font-bold sm:text-2xl">--</p>
-          <p id="fNetSub" class="mt-1 text-xs text-slate-400">ประจำเดือน --</p>
+          <p id="fNetSub" class="mt-1 text-xs text-slate-400">รอบเงินเดือน --</p>
         </div>
         <div class="glass-card rounded-2xl p-4">
           <p class="text-xs text-slate-400">หมวดที่ใช้เยอะสุด</p>
@@ -552,13 +559,13 @@
         </div>
       </div>
 
-      <!-- Monthly Budgets Editor + Payment Method Breakdown -->
+      <!-- Cycle Budgets Editor + Payment Method Breakdown -->
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div class="glass-card rounded-2xl p-4 lg:col-span-2">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-semibold text-white">งบประมาณรายเดือน (Budgets &amp; Month-Pace)</h2>
-              <p id="fBudgetBurnSub" class="sensitive-val text-xs text-slate-400">คาดการณ์สิ้นเดือน: --</p>
+              <h2 class="text-sm font-semibold text-white">งบประมาณประจำรอบ (Budgets &amp; Cycle-Pace)</h2>
+              <p id="fBudgetBurnSub" class="sensitive-val text-xs text-slate-400">คาดการณ์สิ้นรอบ: --</p>
             </div>
             <button id="openBudgetModalBtn" type="button" class="btn-theme-soft rounded-lg px-2.5 py-1.5 text-xs font-semibold">+ ตั้งงบหมวด</button>
           </div>
@@ -575,8 +582,8 @@
       <div class="glass-card rounded-2xl p-4">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold text-white">บิลประจำ / Subscription รายเดือน</h2>
-            <p id="fRecurringSub" class="sensitive-val text-xs text-slate-400">ยอดประจำรวม: 0 ฿/เดือน</p>
+            <h2 class="text-sm font-semibold text-white">บิลประจำ / Subscription ต่อรอบเงินเดือน</h2>
+            <p id="fRecurringSub" class="sensitive-val text-xs text-slate-400">ยอดประจำรวม: 0 ฿/รอบ</p>
           </div>
           <button id="openRecurringModalBtn" type="button" class="btn-theme-soft rounded-lg px-2.5 py-1.5 text-xs font-semibold">+ เพิ่มบิลประจำ</button>
         </div>
@@ -585,7 +592,10 @@
 
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div class="glass-card rounded-2xl p-4">
-          <h2 class="mb-3 text-sm font-semibold text-white">รายจ่ายรายวัน (บาท)</h2>
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-1.5">
+            <h2 class="text-sm font-semibold text-white">สรุปรายจ่ายรายวันตลอดรอบเงินเดือน (บาท)</h2>
+            <span id="fDailyChartSub" class="text-[11px] text-slate-400">วันเงินเดือนออก → วันก่อนออกรอบถัดไป</span>
+          </div>
           <div class="relative h-64">
             <canvas id="financeDailyChart"></canvas>
           </div>
@@ -1222,6 +1232,42 @@
     </div>
   </div>
 
+  <!-- Payday Cycle Override Modal -->
+  <div id="paydayModal" role="dialog" aria-modal="true" aria-labelledby="paydayModalTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl p-5 max-h-[88vh] flex flex-col">
+      <div class="mb-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="calendar-clock" class="accent-text h-4 w-4"></i>
+          <h3 id="paydayModalTitle" class="text-base font-bold text-white">ปฏิทินวันเงินเดือนออก (ข้าราชการ)</h3>
+        </div>
+        <button id="closePaydayModalBtn" type="button" aria-label="ปิดหน้าต่าง" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
+      </div>
+      <p class="mb-3 text-xs text-slate-400">ระบบตรวจจับวันเงินเดือนเข้าจริงจากสลิป/Statement อัตโนมัติ และอิงปฏิทินกรมบัญชีกลางล่วงหน้า คุณสามารถปรับวันเองรายเดือนได้ที่นี่</p>
+
+      <form id="paydayOverrideForm" class="space-y-2.5 rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="pPaydayMonth" class="mb-1 block text-slate-400">เดือนที่เงินเดือนออก</label>
+            <input id="pPaydayMonth" type="month" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white focus:outline-none" />
+          </div>
+          <div>
+            <label for="pPaydayDate" class="mb-1 block text-slate-400">วันเงินเดือนออกจริง</label>
+            <input id="pPaydayDate" type="date" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white focus:outline-none" />
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="pPaydayNote" type="text" placeholder="หมายเหตุ (เช่น เงินเดือนเข้าไวกว่าปกติ)" class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white placeholder-slate-500 focus:outline-none" />
+          <button type="submit" class="btn-theme-primary shrink-0 rounded-lg px-3.5 py-1.5 font-semibold">บันทึกวัน</button>
+        </div>
+      </form>
+
+      <div class="mt-3 flex-1 overflow-y-auto">
+        <p class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">ตารางรอบเงินเดือนล่าสุดและถัดไป</p>
+        <div id="paydayScheduleList" class="divide-y divide-slate-800/70 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Glassmorphic Confirmation Modal (Replaces ALL native confirm()) -->
   <div id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/82 p-4 backdrop-blur-sm">
     <div class="glass-card w-full max-w-sm rounded-2xl p-5">
@@ -1321,8 +1367,8 @@
     <button id="toastActionBtn" type="button" class="btn-theme-soft hidden shrink-0 rounded-lg px-2.5 py-1 text-[11.5px] font-semibold"></button>
   </div>
 
-  <script defer src="./js/offline-queue.js?v=19"></script>
-  <script defer src="./js/app.js?v=19"></script>
-  <script defer src="./js/fx-engine.js?v=19"></script>
+  <script defer src="./js/offline-queue.js?v=20"></script>
+  <script defer src="./js/app.js?v=20"></script>
+  <script defer src="./js/fx-engine.js?v=20"></script>
 </body>
 </html>
