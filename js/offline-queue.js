@@ -21,6 +21,8 @@
     'recurring_toggle',
     'recurring_pay',
     'recurring_delete',
+    'memory_add',
+    'memory_delete',
   ]);
 
   function loadQueue() {

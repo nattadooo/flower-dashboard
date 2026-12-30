@@ -17,8 +17,9 @@ jobs:
       - name: Syntax check Service Worker & JS modules
         run: |
           node --check sw.js
-          node --check js/offline-queue.js
-          node --check js/app.js
-          node --check js/fx-engine.js
+          for f in js/*.js; do
+            echo "Checking $f"
+            node --check "$f"
+          done
       - name: Validate manifest.json
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8')); console.log('manifest.json OK');"
