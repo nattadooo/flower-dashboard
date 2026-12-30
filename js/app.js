@@ -272,7 +272,7 @@
       ],
     };
 
-    const APP_CACHE_VERSION = 'flower-dashboard-v20';
+    const APP_CACHE_VERSION = 'flower-dashboard-v21';
     const STORAGE_STEALTH = 'flower_stealth_mode';
 
     const state = {
@@ -4861,8 +4861,160 @@
       refreshIcons(document.getElementById('tab-overview'));
     }
 
+    function getHealthScoreColor(pct) {
+      if (pct == null || !Number.isFinite(Number(pct))) {
+        return {
+          hue: 215,
+          main: 'hsl(215, 20%, 55%)',
+          text: '#cbd5e1',
+          bgSoft: 'rgba(148, 163, 184, 0.10)',
+          border: 'rgba(148, 163, 184, 0.25)',
+          glow: 'rgba(148, 163, 184, 0.25)',
+        };
+      }
+      const p = Math.max(0, Math.min(100, Number(pct)));
+      // 2-segment continuous spectrum: 0% Red (0deg) -> 50% Warm Amber (46deg) -> 100% Emerald Green (145deg)
+      const hue = p <= 50 ? (p / 50) * 46 : (46 + ((p - 50) / 50) * 99);
+      const h = Math.round(hue * 10) / 10;
+      return {
+        hue: h,
+        main: `hsl(${h}, 82%, 52%)`,
+        text: `hsl(${h}, 88%, 74%)`,
+        bgSoft: `hsla(${h}, 82%, 50%, 0.12)`,
+        border: `hsla(${h}, 82%, 52%, 0.42)`,
+        glow: `hsla(${h}, 88%, 54%, 0.45)`,
+      };
+    }
+
+    function buildDoctorDailySummary(hs, latestLog) {
+      const rd = (hs && hs.readiness) || {};
+      const rawScore = rd.score != null && Number.isFinite(Number(rd.score))
+        ? Math.max(0, Math.min(100, Math.round(Number(rd.score))))
+        : null;
+      if (rawScore == null) {
+        return {
+          score: null,
+          statusLabel: 'รอข้อมูล',
+          headline: 'ยังไม่มีข้อมูลสุขภาพของวันนี้ครับ',
+          advice: 'รอซิงก์จากนาฬิกา Garmin อีกสักครู่ เดี๋ยวหมอช่วยดูภาพรวมอาการให้ทันทีครับ',
+        };
+      }
+
+      const isAlert = hs && hs.anomalyLevel === 'ALERT';
+      const isWatch = hs && hs.anomalyLevel === 'WATCH';
+      const sleepHrs = latestLog && latestLog.sleep_hours != null ? Number(latestLog.sleep_hours) : null;
+      const stressAvg = latestLog && latestLog.stress_avg != null ? Number(latestLog.stress_avg) : null;
+      const sleepDebt = hs && hs.sleepDebt7d != null ? Number(hs.sleepDebt7d) : 0;
+      const hrvDrop = hs && hs.deltas && hs.deltas.hrvPct != null ? Number(hs.deltas.hrvPct) <= -10 : false;
+      const rhrHigh = hs && hs.deltas && hs.deltas.rhrBpm != null ? Number(hs.deltas.rhrBpm) >= 4 : false;
+      const calCtxText = String((hs && hs.calendarContext) || '');
+      const hasShiftDuty = /(เวร|ยาม|ดึก|shift)/i.test(calCtxText);
+
+      // If early-illness radar fires ALERT, cap visual feeling score so red urgency matches clinical warning
+      const effectiveScore = isAlert ? Math.min(rawScore, 24) : rawScore;
+      let statusLabel = '';
+      let headline = '';
+      let advice = '';
+
+      if (isAlert || effectiveScore < 25) {
+        statusLabel = 'ควรพักฟื้น';
+        headline = 'ร่างกายส่งสัญญาณอ่อนล้าชัดเจน หรืออาจกำลังจะไม่สบายครับ';
+        advice = 'ระบบการฟื้นตัวตกลงต่อเนื่อง วันนี้หมอแนะนำให้พักผ่อนให้เต็มที่ งดออกกำลังกายหนักและงานหักโหม ดื่มน้ำอุ่นให้มาก และคอยสังเกตอาการตัวเองอย่างใกล้ชิดนะครับ';
+      } else if (effectiveScore < 45) {
+        statusLabel = 'ล้าสะสม';
+        headline = 'วันนี้ร่างกายค่อนข้างเหนื่อยล้า ควรชะลอจังหวะลงหน่อยครับ';
+        const reason = (sleepHrs != null && sleepHrs < 6) || sleepDebt >= 5
+          ? 'ดูเหมือนพักผ่อนยังไม่ค่อยเพียงพอและมีความล้าสะสมอยู่'
+          : (stressAvg != null && stressAvg >= 40
+            ? 'ร่างกายยังมีความตึงเครียดและฟื้นตัวไม่เต็มที่จากเมื่อวาน'
+            : 'สัญญาณการฟื้นตัวยังตกลงกว่าวันปกติพอสมควร');
+        advice = `${reason} วันนี้เน้นจัดการเฉพาะงานจำเป็น งดออกกำลังกายหนัก และเข้านอนให้เร็วกว่าปกติเพื่อให้ร่างกายได้ซ่อมแซมตัวเองครับ`;
+      } else if (effectiveScore < 65) {
+        statusLabel = 'พอใช้ • ประคองแรง';
+        headline = 'ร่างกายทำงานได้ตามปกติ แต่เริ่มมีอาการล้าแฝงเล็กน้อยครับ';
+        const reason = (sleepHrs != null && sleepHrs < 6.3) || sleepDebt >= 4
+          ? 'ช่วงนี้พักผ่อนน้อยไปนิด ทำให้แรงสำรองยังไม่เต็มร้อย'
+          : (stressAvg != null && stressAvg >= 36
+            ? 'เมื่อวานดูเหมือนจะมีความเครียดหรือใช้พลังไปค่อนข้างเยอะ'
+            : (isWatch || hrvDrop || rhrHigh
+              ? 'ระบบฟื้นตัวยังไม่นิ่งเท่าวันปกติ'
+              : 'พลังงานโดยรวมอยู่ในระดับกลางๆ'));
+        advice = `${reason} ทำงานตามแผนได้ครับ แต่อย่าเพิ่งหักโหม หาจังหวะพักสายตาระหว่างวัน และคืนนี้ลองเข้านอนไวขึ้นอีกหน่อยจะสดชื่นขึ้นมากครับ`;
+      } else if (effectiveScore < 80) {
+        statusLabel = 'เกณฑ์ดี';
+        headline = 'ภาพรวมร่างกายวันนี้แข็งแรงดี พร้อมลุยงานได้สบายครับ';
+        if (sleepDebt >= 3) {
+          advice = 'แม้จะยังพอมีความล้าสะสมจากวันก่อนๆ เล็กน้อย แต่ภาพรวมร่างกายรับไหวดีครับ ทำงานและออกกำลังกายระดับกลางๆ ได้เต็มที่ อย่าลืมดื่มน้ำให้เพียงพอด้วยนะครับ';
+        } else if (stressAvg != null && stressAvg >= 35) {
+          advice = 'พักผ่อนมาดีพอสมควร เหลือแค่หาจังหวะผ่อนคลายระหว่างวันเพิ่มอีกนิด วันนี้ทำกิจกรรมและออกกำลังกายได้ตามปกติเลยครับ';
+        } else {
+          advice = 'การพักผ่อนและสมดุลร่างกายอยู่ในเกณฑ์ดีมาก เหมาะทั้งงานที่ต้องใช้สมาธิและการออกกำลังกายตามแผนเลยครับ';
+        }
+      } else {
+        statusLabel = 'ฟิตเต็มที่';
+        headline = 'วันนี้ร่างกายฟื้นตัวดีเยี่ยม สดชื่นและพร้อมลุยเต็มที่ครับ';
+        advice = 'เมื่อคืนพักผ่อนได้เต็มอิ่ม ระบบร่างกายสมดุลดีไม่มีสัญญาณอ่อนล้า วันนี้เหมาะมากสำหรับงานสำคัญที่ต้องใช้สมาธิสูง หรือจัดเต็มออกกำลังกายได้เลยครับ';
+      }
+
+      if (hasShiftDuty && effectiveScore >= 25) {
+        advice += ' ช่วงนี้มีคิวเข้าเวร อย่าลืมหาจังหวะงีบหรือพักฟื้นเพิ่มเติมด้วยนะครับ';
+      }
+
+      return { score: rawScore, colorScore: effectiveScore, statusLabel, headline, advice };
+    }
+
+    function renderDoctorSummaryCard(hs, latestLog) {
+      const card = document.getElementById('hDoctorSummaryCard');
+      if (!card) return;
+      const doc = buildDoctorDailySummary(hs, latestLog);
+      const col = getHealthScoreColor(doc.colorScore != null ? doc.colorScore : doc.score);
+
+      card.style.borderColor = col.border;
+      card.style.borderLeftWidth = '4px';
+      card.style.borderLeftColor = col.main;
+      card.style.backgroundImage = `linear-gradient(115deg, ${col.bgSoft} 0%, rgba(15, 23, 42, 0.88) 58%, rgba(15, 23, 42, 0.94) 100%)`;
+
+      const iconWrap = document.getElementById('hDocIconWrap');
+      if (iconWrap) {
+        iconWrap.style.backgroundColor = col.bgSoft;
+        iconWrap.style.borderColor = col.border;
+        iconWrap.style.color = col.text;
+      }
+
+      const pill = document.getElementById('hDocPctPill');
+      if (pill) {
+        pill.textContent = doc.score != null ? `${doc.score}% • ${doc.statusLabel}` : doc.statusLabel;
+        pill.style.backgroundColor = col.bgSoft;
+        pill.style.borderColor = col.border;
+        pill.style.color = col.text;
+      }
+
+      const headEl = document.getElementById('hDocHeadline');
+      if (headEl) {
+        headEl.textContent = doc.headline;
+        headEl.style.color = col.text;
+      }
+
+      const advEl = document.getElementById('hDocAdvice');
+      if (advEl) advEl.textContent = doc.advice;
+
+      const dot = document.getElementById('hDocSpectrumDot');
+      if (dot) {
+        if (doc.score != null) {
+          dot.classList.remove('hidden');
+          dot.style.left = `${Math.max(2, Math.min(98, doc.colorScore))}%`;
+          dot.style.backgroundColor = col.main;
+          dot.style.boxShadow = `0 0 10px ${col.glow}`;
+        } else {
+          dot.classList.add('hidden');
+        }
+      }
+    }
+
     function renderHealthTab(ctx) {
       const hs = ctx.hs;
+      const latestLogTop = ctx.logs.length ? ctx.logs[ctx.logs.length - 1] : null;
+      renderDoctorSummaryCard(hs, latestLogTop);
       const rd = hs.readiness || { score: null, grade: 'Unknown', label: 'รอซิงก์ Garmin', breakdown: {} };
       const scoreVal = rd.score != null ? Math.max(0, Math.min(100, Number(rd.score))) : null;
       document.getElementById('hReadinessScore').textContent = scoreVal != null ? String(scoreVal) : '--';
