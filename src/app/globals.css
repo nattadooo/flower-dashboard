@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   Flower Command Center — Clean Modern Bento Design System
+   Adaptive Daylight Paper (Light) & Midnight Carbon (Dark)
+   ============================================================================ */
+
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f7f8fa;
+  --canvas-subtle: #eff1f5;
+  --surface: #ffffff;
+  --surface-hover: #fafbfc;
+  --surface-muted: #f3f4f6;
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --ink: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --accent: #4f46e5;
+  --accent-soft: rgba(79, 70, 229, 0.1);
+  --accent-ink: #ffffff;
+  --positive: #059669;
+  --positive-soft: rgba(5, 150, 105, 0.11);
+  --negative: #e11d48;
+  --negative-soft: rgba(225, 29, 72, 0.1);
+  --warning: #d97706;
+  --warning-soft: rgba(217, 119, 6, 0.11);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -12px rgba(15, 23, 42, 0.08);
+  --shadow-float: 0 12px 32px -8px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --nav-glass: rgba(255, 255, 255, 0.86);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #09090b;
+  --canvas-subtle: #111114;
+  --surface: #141417;
+  --surface-hover: #1b1b20;
+  --surface-muted: #1e1e24;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --ink: #fafafa;
+  --ink-secondary: #d4d4d8;
+  --ink-muted: #8b8b96;
+  --accent: #818cf8;
+  --accent-soft: rgba(129, 140, 248, 0.14);
+  --accent-ink: #09090b;
+  --positive: #34d399;
+  --positive-soft: rgba(52, 211, 153, 0.14);
+  --negative: #fb7185;
+  --negative-soft: rgba(251, 113, 133, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px -14px rgba(0, 0, 0, 0.7);
+  --shadow-float: 0 16px 40px -10px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --nav-glass: rgba(20, 20, 23, 0.86);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-inter), var(--font-thai), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp Bento Card Primitive */
+.bento-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-card);
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.bento-card-interactive:hover {
+  border-color: var(--border-strong);
+  background-color: var(--surface-hover);
+}
+
+.bento-pill {
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+}
+
+.bento-input {
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  border-radius: 0.75rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.bento-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.floating-nav-glass {
+  background-color: var(--nav-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-float);
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}

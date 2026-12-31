@@ -1,0 +1,35 @@
+{
+  "id": "/",
+  "name": "Flower Command Center",
+  "short_name": "Flower",
+  "description": "ผู้ช่วยส่วนตัว Flower — การเงินข้าราชการไทย, สุขภาพ Garmin, ปฏิทิน/งาน และ Multi-Pair Auto-Bot Realtime",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F8FA",
+  "theme_color": "#F7F8FA",
+  "categories": ["finance", "health", "productivity"],
+  "shortcuts": [
+    {
+      "name": "ถาม Flower",
+      "short_name": "ถาม Flower",
+      "description": "เปิดผู้ช่วย Flower Concierge ทันที",
+      "url": "/?ask=1",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "ดู Auto-Bot Realtime",
+      "short_name": "Auto-Bot",
+      "description": "เปิดหน้าติดตาม Multi-Pair Auto-Bot",
+      "url": "/?tab=autobot",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
