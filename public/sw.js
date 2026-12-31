@@ -1,5 +1,11 @@
-const CACHE_NAME = 'flower-bento-pwa-v1';
-const STATIC_SHELL = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png'];
+const CACHE_NAME = 'flower-bento-pwa-v2';
+const STATIC_SHELL = [
+  '/',
+  '/manifest.json',
+  '/icon-192.png?v=2',
+  '/icon-512.png?v=2',
+  '/apple-touch-icon.png?v=2',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
