@@ -88,15 +88,24 @@ export interface FinanceForecast {
 }
 
 export interface PayCycleEntry {
-  month: string;
-  payday: string;
+  ym?: string;
+  month?: string;
+  cycle_id?: string;
+  payday?: string;
   start_date?: string;
   end_date?: string;
+  next_payday?: string;
+  days_in_cycle?: number;
+  day_of_cycle?: number;
   source?: string;
   note?: string;
 }
 
 export interface PayCyclesSnapshot {
+  currentCycleId?: string;
+  currentCycle?: PayCycleEntry;
+  paydays?: Record<string, PayCycleEntry>;
+  manualOverrides?: Record<string, string>;
   active_month?: string;
   current_cycle?: PayCycleEntry;
   cycles?: PayCycleEntry[];

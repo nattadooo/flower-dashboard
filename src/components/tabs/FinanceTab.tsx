@@ -13,6 +13,7 @@ import {
   YAxis,
 } from 'recharts';
 import {
+  Calendar,
   CalendarClock,
   Check,
   Download,
@@ -25,6 +26,11 @@ import {
 import { ALL_CATEGORIES, CAT_COLORS, INTERNAL_CATEGORIES } from '@/lib/demo-data';
 import { exportTransactionsCsv } from '@/lib/csv';
 import { formatSignedTHB, formatTHB, formatThaiShortDate } from '@/lib/format';
+import {
+  buildPayCycleInfo,
+  getActivePayCycleId,
+  listAvailablePayCycles,
+} from '@/lib/payday';
 import type { FlowerSnapshot, RecurringBill, TransactionItem } from '@/types/flower';
 
 interface FinanceTabProps {
@@ -60,9 +66,33 @@ export function FinanceTab({
   const bills = data.recurringBills || [];
   const forecast = data.financeForecast;
 
+  const activeCycleId = useMemo(
+    () => getActivePayCycleId(data.payCycles, allTxs),
+    [data.payCycles, allTxs]
+  );
+  const availableCycles = useMemo(
+    () => listAvailablePayCycles(data.payCycles, allTxs),
+    [data.payCycles, allTxs]
+  );
+  const [selectedCycleId, setSelectedCycleId] = useState<string>('current');
+
+  const resolvedCycle = useMemo(() => {
+    if (selectedCycleId === 'all') return null;
+    const cid = selectedCycleId === 'current' ? activeCycleId : selectedCycleId;
+    return buildPayCycleInfo(cid, data.payCycles, allTxs);
+  }, [selectedCycleId, activeCycleId, data.payCycles, allTxs]);
+
+  const cycleTxs = useMemo(() => {
+    if (!resolvedCycle) return allTxs;
+    return allTxs.filter((t) => {
+      const d = String(t.date || '').slice(0, 10);
+      return d >= resolvedCycle.startDate && d <= resolvedCycle.endDate;
+    });
+  }, [allTxs, resolvedCycle]);
+
   const filteredTxs = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return allTxs
+    return cycleTxs
       .filter((t) => {
         if (hideInternal && INTERNAL_CATEGORIES.has(t.category)) return false;
         if (selectedCat !== 'all' && t.category !== selectedCat) return false;
@@ -74,7 +104,7 @@ export function FinanceTab({
       })
       .slice()
       .reverse();
-  }, [allTxs, hideInternal, selectedCat, search]);
+  }, [cycleTxs, hideInternal, selectedCat, search]);
 
   const { totalIncome, totalExpense, categoryStats, dailyData } = useMemo(() => {
     let inc = 0;
@@ -146,6 +176,51 @@ export function FinanceTab({
 
   return (
     <div className="space-y-5">
+      {/* Thai Civil Servant Payday-Cycle Selector Strip */}
+      <section className="bento-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+            style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+          >
+            <Calendar className="h-4 w-4" />
+          </div>
+          <div>
+            <p className="text-sm font-bold">
+              {resolvedCycle
+                ? `วงรอบเงินเดือนข้าราชการ · ${resolvedCycle.label}`
+                : 'แสดงรายการทั้งหมดทุกช่วงเวลา'}
+            </p>
+            <p className="font-mono-num text-xs" style={{ color: 'var(--ink-muted)' }}>
+              {resolvedCycle
+                ? `${resolvedCycle.rangeLabel} · วันที่ ${resolvedCycle.dayOfCycle}/${resolvedCycle.daysInCycle} ของรอบ (เงินเดือนออกถัดไป ${formatThaiShortDate(resolvedCycle.nextPayday)})`
+                : `รวมทั้งหมด ${allTxs.length} รายการ`}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <select
+            value={selectedCycleId}
+            onChange={(e) => setSelectedCycleId(e.target.value)}
+            aria-label="เลือกวงรอบเงินเดือน"
+            className="bento-input px-3 py-2 text-xs font-semibold"
+          >
+            <option value="current">
+              รอบปัจจุบัน ({availableCycles.find((c) => c.cycleId === activeCycleId)?.label || activeCycleId})
+            </option>
+            {availableCycles
+              .filter((c) => c.cycleId !== activeCycleId)
+              .map((c) => (
+                <option key={c.cycleId} value={c.cycleId}>
+                  {c.label} ({c.rangeLabel})
+                </option>
+              ))}
+            <option value="all">ทุกช่วงเวลา (ทั้งหมด)</option>
+          </select>
+        </div>
+      </section>
+
       {/* Top KPI Row */}
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="bento-card p-5">
@@ -156,13 +231,13 @@ export function FinanceTab({
             {formatTHB(data.estimatedBankBalance ?? 0, stealth)}
           </p>
           <p className="mt-1 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-            รอบเงินเดือน {data.payCycles?.current_cycle?.payday || budgets?.month || '-'}
+            {resolvedCycle ? resolvedCycle.rangeLabel : 'ยอดรวมบัญชี TTB'}
           </p>
         </div>
 
         <div className="bento-card p-5">
           <p className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
-            รายรับ (ช่วงที่แสดง)
+            รายรับ ({resolvedCycle ? resolvedCycle.label : 'ทั้งหมด'})
           </p>
           <p className="font-mono-num mt-1.5 text-xl font-bold sm:text-2xl" style={{ color: 'var(--positive)' }}>
             {formatTHB(totalIncome, stealth)}
@@ -174,13 +249,13 @@ export function FinanceTab({
 
         <div className="bento-card p-5">
           <p className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
-            รายจ่าย (ช่วงที่แสดง)
+            รายจ่าย ({resolvedCycle ? resolvedCycle.label : 'ทั้งหมด'})
           </p>
           <p className="font-mono-num mt-1.5 text-xl font-bold sm:text-2xl" style={{ color: 'var(--negative)' }}>
             {formatTHB(totalExpense, stealth)}
           </p>
           <p className="mt-1 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-            {filteredTxs.length} รายการ
+            {filteredTxs.length} รายการในรอบนี้
           </p>
         </div>
 

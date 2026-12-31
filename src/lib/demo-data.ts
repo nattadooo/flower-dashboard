@@ -181,19 +181,22 @@ export const DEMO_SNAPSHOT: FlowerSnapshot = {
     safe_daily_spend: 520,
   },
   payCycles: {
-    active_month: '2026-12',
-    current_cycle: {
-      month: '2026-12',
-      payday: '2026-12-25',
+    currentCycleId: '2027-01',
+    currentCycle: {
+      cycle_id: '2027-01',
       start_date: '2026-12-25',
-      end_date: '2027-01-24',
+      end_date: '2027-01-25',
+      next_payday: '2027-01-26',
+      days_in_cycle: 32,
+      day_of_cycle: 7,
       source: 'official_cgd',
     },
-    cycles: [
-      { month: '2026-11', payday: '2026-11-25', source: 'official_cgd' },
-      { month: '2026-12', payday: '2026-12-25', source: 'official_cgd' },
-      { month: '2027-01', payday: '2027-01-25', source: 'official_cgd' },
-    ],
+    paydays: {
+      '2026-11': { ym: '2026-11', payday: '2026-11-25', source: 'official_cgd' },
+      '2026-12': { ym: '2026-12', payday: '2026-12-25', source: 'official_cgd' },
+      '2027-01': { ym: '2027-01', payday: '2027-01-26', source: 'official_cgd' },
+    },
+    manualOverrides: {},
   },
   healthSummary: {
     readiness_score: 84,

@@ -5,6 +5,7 @@ import {
   Activity,
   Bot,
   CloudUpload,
+  Download,
   Eye,
   EyeOff,
   LayoutGrid,
@@ -16,8 +17,11 @@ import {
   Sparkles,
   Sun,
   Wallet,
+  X,
 } from 'lucide-react';
 import { useFlowerData } from '@/hooks/useFlowerData';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
+import { evaluateBotLiveHealth } from '@/lib/bot-status';
 import { OverviewTab } from '@/components/tabs/OverviewTab';
 import { FinanceTab } from '@/components/tabs/FinanceTab';
 import { HealthTab } from '@/components/tabs/HealthTab';
@@ -53,6 +57,8 @@ export function CommandCenter() {
     dispatchAction,
   } = useFlowerData();
 
+  const { canNativeInstall, isStandalone, triggerInstall } = useInstallPrompt();
+
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickAddMode, setQuickAddMode] = useState<'tx' | 'task' | 'event'>('tx');
@@ -60,6 +66,30 @@ export function CommandCenter() {
   const [askOpen, setAskOpen] = useState(false);
   const [askPreset, setAskPreset] = useState<string | undefined>(undefined);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const [nowMs, setNowMs] = useState<number | null>(null);
+
+  useEffect(() => {
+    setNowMs(Date.now());
+    const id = setInterval(() => setNowMs(Date.now()), 15_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const botPower = evaluateBotLiveHealth(
+    data.botStatus,
+    data.syncHealth,
+    nowMs ?? Date.parse('2026-12-31T09:45:00+07:00'),
+    Boolean(data.demo) || nowMs === null
+  );
+
+  async function handleInstallWindowsApp() {
+    const outcome = await triggerInstall();
+    if (outcome === 'accepted') {
+      pushToast('กำลังติดตั้งแอป Flower ลง Windows แล้วครับ!', 'success');
+    } else if (outcome === 'manual') {
+      setInstallHelpOpen(true);
+    }
+  }
 
   // URL shortcut params (?ask=1, ?tab=autobot) & Global keyboard shortcuts
   useEffect(() => {
@@ -189,8 +219,17 @@ export function CommandCenter() {
                 >
                   <Icon className="h-4 w-4 shrink-0" />
                   <span>{item.label}</span>
-                  {item.id === 'autobot' && realtimeState === 'live' && (
-                    <span className="ml-auto h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+                  {item.id === 'autobot' && (
+                    <span
+                      title={botPower.badgeText}
+                      className={`ml-auto h-2 w-2 rounded-full ${
+                        botPower.power === 'OFFLINE'
+                          ? 'bg-rose-500'
+                          : botPower.power === 'PAUSED'
+                            ? 'bg-amber-400'
+                            : 'animate-pulse bg-emerald-500'
+                      }`}
+                    />
                   )}
                 </button>
               );
@@ -219,24 +258,41 @@ export function CommandCenter() {
           </button>
         </div>
 
-        {/* Bottom Status Card */}
-        <div className="rounded-xl p-3 text-[11px]" style={{ background: 'var(--surface-muted)' }}>
-          <div className="flex items-center justify-between">
-            <span style={{ color: 'var(--ink-muted)' }}>สถานะข้อมูล</span>
-            <span
-              className="inline-flex items-center gap-1 font-semibold"
-              style={{ color: data.demo ? 'var(--warning)' : 'var(--positive)' }}
+        {/* Bottom Status & Windows App Install Card */}
+        <div className="space-y-2">
+          {!isStandalone && (
+            <button
+              type="button"
+              onClick={() => void handleInstallWindowsApp()}
+              className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition hover:opacity-85"
+              style={{
+                background: 'var(--accent-soft)',
+                color: 'var(--accent)',
+                border: '1px solid var(--border)',
+              }}
             >
+              <Download className="h-3.5 w-3.5" />
+              <span>{canNativeInstall ? 'ติดตั้งแอป Windows' : 'วิธีติดตั้งแอป Windows'}</span>
+            </button>
+          )}
+          <div className="rounded-xl p-3 text-[11px]" style={{ background: 'var(--surface-muted)' }}>
+            <div className="flex items-center justify-between">
+              <span style={{ color: 'var(--ink-muted)' }}>สถานะข้อมูล</span>
               <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ background: data.demo ? 'var(--warning)' : 'var(--positive)' }}
-              />
-              {sourceLabel}
-            </span>
+                className="inline-flex items-center gap-1 font-semibold"
+                style={{ color: data.demo ? 'var(--warning)' : 'var(--positive)' }}
+              >
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ background: data.demo ? 'var(--warning)' : 'var(--positive)' }}
+                />
+                {sourceLabel}
+              </span>
+            </div>
+            <p className="font-mono-num mt-1 truncate text-[10px]" style={{ color: 'var(--ink-muted)' }}>
+              อัปเดต: {data.updatedAt}
+            </p>
           </div>
-          <p className="font-mono-num mt-1 truncate text-[10px]" style={{ color: 'var(--ink-muted)' }}>
-            อัปเดต: {data.updatedAt}
-          </p>
         </div>
       </aside>
 
@@ -487,6 +543,58 @@ export function CommandCenter() {
         onSetTheme={updateTheme}
         onRefresh={() => void fetchDashboard({ fresh: true })}
       />
+
+      {/* Windows Desktop App Install Help Modal */}
+      {installHelpOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+          onClick={() => setInstallHelpOpen(false)}
+        >
+          <div
+            className="bento-card w-full max-w-md p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Download className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                <h3 className="text-sm font-bold">ติดตั้ง Flower เป็นแอปบน Windows</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInstallHelpOpen(false)}
+                aria-label="ปิดหน้าต่าง"
+                className="rounded-lg p-1"
+                style={{ color: 'var(--ink-muted)' }}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <ol className="space-y-2.5 text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+              <li>
+                <strong>1. บน Microsoft Edge หรือ Google Chrome (Windows):</strong> มองหาไอคอน{' '}
+                <strong style={{ color: 'var(--ink)' }}>ติดตั้งแอป (Install / หน้าจอมีลูกศรลง)</strong>{' '}
+                ที่มุมขวาของช่อง URL ด้านบน
+              </li>
+              <li>
+                <strong>2. หรือกดเมนูจุด 3 จุด (⋮) มุมขวาบน:</strong> เลือก{' '}
+                <strong style={{ color: 'var(--ink)' }}>Apps → Install Flower Command Center</strong>{' '}
+                (หรือ Save and Share → Install page as app)
+              </li>
+              <li>
+                <strong>3. ปักหมุดลง Taskbar / Desktop:</strong> หลังติดตั้งแล้วจะเปิดเป็นหน้าต่างแอป Windows แยกเดี่ยว (ไม่มีแถบเบราว์เซอร์) และกดปักหมุดไว้ที่ Taskbar หรือ Start Menu ได้เลยครับ
+              </li>
+            </ol>
+            <button
+              type="button"
+              onClick={() => setInstallHelpOpen(false)}
+              className="mt-4 w-full rounded-xl py-2 text-xs font-semibold"
+              style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
+            >
+              เข้าใจแล้ว
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Toast Stack */}
       {toasts.length > 0 && (

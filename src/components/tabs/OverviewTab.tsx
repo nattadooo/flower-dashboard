@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -17,6 +17,8 @@ import {
   Trash2,
   Wallet,
 } from 'lucide-react';
+import { evaluateBotLiveHealth } from '@/lib/bot-status';
+import { buildPayCycleInfo, getActivePayCycleId } from '@/lib/payday';
 import {
   formatCurrencyAmount,
   formatSignedBotPnl,
@@ -53,11 +55,32 @@ export function OverviewTab({
   const [newMemoryCat, setNewMemoryCat] = useState('general');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [backingUp, setBackingUp] = useState(false);
+  const [nowMs, setNowMs] = useState<number | null>(null);
+
+  useEffect(() => {
+    setNowMs(Date.now());
+    const id = setInterval(() => setNowMs(Date.now()), 15_000);
+    return () => clearInterval(id);
+  }, []);
 
   const budgets = data.budgets;
   const health = data.healthSummary;
   const latestLog = data.lifeLogs?.[data.lifeLogs.length - 1];
   const bot = data.botStatus;
+  const botHealth = useMemo(
+    () =>
+      evaluateBotLiveHealth(
+        bot,
+        data.syncHealth,
+        nowMs ?? Date.parse('2026-12-31T09:45:00+07:00'),
+        Boolean(data.demo) || nowMs === null
+      ),
+    [bot, data.syncHealth, nowMs, data.demo]
+  );
+  const activeCycle = useMemo(() => {
+    const cid = getActivePayCycleId(data.payCycles, data.transactions);
+    return buildPayCycleInfo(cid, data.payCycles, data.transactions);
+  }, [data.payCycles, data.transactions]);
   const tasks = data.tasks || [];
   const openTasks = tasks.filter((t) => String(t.status).toLowerCase() !== 'done');
   const calendarToday = data.calendarToday || [];
@@ -179,7 +202,7 @@ export function OverviewTab({
           </div>
           <div className="mt-4">
             <p className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
-              ยอดเงินประมาณการ · รอบ {data.payCycles?.active_month || budgets?.month || 'ปัจจุบัน'}
+              ยอดเงินประมาณการ · {activeCycle.label}
             </p>
             <p className="font-mono-num mt-1 text-2xl font-bold tracking-tight">
               {formatTHB(data.estimatedBankBalance ?? 0, stealth)}
@@ -274,15 +297,42 @@ export function OverviewTab({
           <div className="flex items-center justify-between">
             <span
               className="inline-flex h-9 w-9 items-center justify-center rounded-xl"
-              style={{ background: 'var(--warning-soft)', color: 'var(--warning)' }}
+              style={{
+                background:
+                  botHealth.power === 'OFFLINE' ? 'var(--negative-soft)' : 'var(--warning-soft)',
+                color: botHealth.power === 'OFFLINE' ? 'var(--negative)' : 'var(--warning)',
+              }}
             >
               <Bot className="h-4 w-4" />
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style={{ background: 'var(--surface-muted)' }}>
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+              style={{
+                background:
+                  botHealth.power === 'OFFLINE'
+                    ? 'var(--negative-soft)'
+                    : botHealth.power === 'PAUSED'
+                      ? 'var(--warning-soft)'
+                      : 'var(--positive-soft)',
+                color:
+                  botHealth.power === 'OFFLINE'
+                    ? 'var(--negative)'
+                    : botHealth.power === 'PAUSED'
+                      ? 'var(--warning)'
+                      : 'var(--positive)',
+              }}
+            >
               <span
-                className={`h-2 w-2 rounded-full ${realtimeState === 'live' ? 'animate-pulse bg-emerald-500' : 'bg-amber-400'}`}
+                className={`h-2 w-2 rounded-full ${
+                  botHealth.power === 'OFFLINE'
+                    ? 'bg-rose-500'
+                    : botHealth.power === 'PAUSED'
+                      ? 'bg-amber-400'
+                      : 'animate-pulse bg-emerald-500'
+                }`}
               />
-              {realtimeState === 'live' ? 'Realtime' : bot?.state || 'Standby'}
+              {botHealth.shortLabel}
+              {realtimeState === 'live' && botHealth.isOnline ? ' · สด' : ''}
             </span>
           </div>
           <div className="mt-4">

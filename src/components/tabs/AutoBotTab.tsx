@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -15,10 +15,12 @@ import {
   Bot,
   Clock,
   Layers,
+  Power,
   Radio,
   Shield,
   TrendingUp,
 } from 'lucide-react';
+import { evaluateBotLiveHealth } from '@/lib/bot-status';
 import {
   formatCurrencyAmount,
   formatSignedBotPnl,
@@ -39,7 +41,24 @@ export function AutoBotTab({
   realtimeState,
   lastRealtimeAt,
 }: AutoBotTabProps) {
+  const [nowMs, setNowMs] = useState<number | null>(null);
+  useEffect(() => {
+    setNowMs(Date.now());
+    const id = setInterval(() => setNowMs(Date.now()), 10_000);
+    return () => clearInterval(id);
+  }, []);
+
   const bot = data.botStatus;
+  const botHealth = useMemo(
+    () =>
+      evaluateBotLiveHealth(
+        bot,
+        data.syncHealth,
+        nowMs ?? Date.parse('2026-12-31T09:45:00+07:00'),
+        Boolean(data.demo) || nowMs === null
+      ),
+    [bot, data.syncHealth, nowMs, data.demo]
+  );
   const currency = bot?.currency || 'USC';
   const equityHistory = useMemo(
     () =>
@@ -64,14 +83,27 @@ export function AutoBotTab({
 
   return (
     <div className="space-y-5">
-      {/* Live Realtime Telemetry Banner */}
+      {/* Live Realtime Telemetry & Bot Power Status Banner */}
       <section className="bento-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex items-start gap-3 sm:items-center">
           <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-            style={{ background: 'var(--positive-soft)', color: 'var(--positive)' }}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+            style={{
+              background:
+                botHealth.power === 'OFFLINE'
+                  ? 'var(--negative-soft)'
+                  : botHealth.power === 'PAUSED'
+                    ? 'var(--warning-soft)'
+                    : 'var(--positive-soft)',
+              color:
+                botHealth.power === 'OFFLINE'
+                  ? 'var(--negative)'
+                  : botHealth.power === 'PAUSED'
+                    ? 'var(--warning)'
+                    : 'var(--positive)',
+            }}
           >
-            <Radio className={`h-5 w-5 ${realtimeState === 'live' ? 'animate-pulse' : ''}`} />
+            <Power className="h-5 w-5" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -79,27 +111,54 @@ export function AutoBotTab({
                 Quant Auto-Trader · {bot?.mode || 'REAL'} ({currency})
               </h2>
               <span
-                className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
                 style={{
-                  background: realtimeState === 'live' ? 'var(--positive-soft)' : 'var(--warning-soft)',
-                  color: realtimeState === 'live' ? 'var(--positive)' : 'var(--warning)',
+                  background:
+                    botHealth.power === 'OFFLINE'
+                      ? 'var(--negative-soft)'
+                      : botHealth.power === 'PAUSED'
+                        ? 'var(--warning-soft)'
+                        : 'var(--positive-soft)',
+                  color:
+                    botHealth.power === 'OFFLINE'
+                      ? 'var(--negative)'
+                      : botHealth.power === 'PAUSED'
+                        ? 'var(--warning)'
+                        : 'var(--positive)',
                 }}
               >
-                {realtimeState === 'live'
-                  ? `Supabase Realtime LIVE${lastRealtimeAt ? ` · ${lastRealtimeAt}` : ''}`
-                  : 'Hybrid Sync Mode'}
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    botHealth.power === 'OFFLINE'
+                      ? 'bg-rose-500'
+                      : botHealth.power === 'PAUSED'
+                        ? 'bg-amber-400'
+                        : 'animate-pulse bg-emerald-500'
+                  }`}
+                />
+                {botHealth.badgeText}
               </span>
-              <span className="bento-pill px-2 py-0.5 text-[10px] font-medium" style={{ color: 'var(--ink-muted)' }}>
-                Read-Only Telemetry
+              <span
+                className="bento-pill inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium"
+                style={{ color: realtimeState === 'live' ? 'var(--positive)' : 'var(--ink-muted)' }}
+              >
+                <Radio className={`h-3 w-3 ${realtimeState === 'live' ? 'animate-pulse' : ''}`} />
+                {realtimeState === 'live'
+                  ? `Realtime${lastRealtimeAt ? ` · ${lastRealtimeAt}` : ''}`
+                  : 'Sync Standby'}
               </span>
             </div>
-            <p className="mt-0.5 text-xs" style={{ color: 'var(--ink-muted)' }}>
-              {bot?.last_message || `อัปเดตล่าสุด ${bot?.updated_at || '-'}`}
+            <p className="mt-1 text-xs" style={{ color: 'var(--ink-secondary)' }}>
+              {botHealth.detailText}
+              {bot?.last_message ? ` — ${bot.last_message}` : ''}
             </p>
           </div>
         </div>
-        <div className="font-mono-num text-xs" style={{ color: 'var(--ink-muted)' }}>
-          Slippage เฉลี่ย: <strong style={{ color: 'var(--ink)' }}>${(bot?.execution_slippage_avg_usd ?? 0).toFixed(3)}</strong>
+        <div className="font-mono-num shrink-0 text-xs" style={{ color: 'var(--ink-muted)' }}>
+          Slippage เฉลี่ย:{' '}
+          <strong style={{ color: 'var(--ink)' }}>
+            ${(bot?.execution_slippage_avg_usd ?? 0).toFixed(3)}
+          </strong>
         </div>
       </section>
 
