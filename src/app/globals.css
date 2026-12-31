@@ -63,14 +63,14 @@ html[data-theme="dark"] {
   body {
     background-color: var(--canvas);
     color: var(--ink);
-    font-family: var(--font-inter), 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 }
 
 .font-mono-num {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
 }
 
