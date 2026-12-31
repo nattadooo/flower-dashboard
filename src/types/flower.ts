@@ -152,6 +152,32 @@ export interface LifeLogItem {
 }
 
 export interface HealthSummary {
+  // Real Apps Script camelCase fields (buildDashboardHealthSummary_)
+  anchorDate?: string;
+  avgSleepHours?: number | null;
+  avgRestingHrBpm?: number | null;
+  avgBodyBattery?: number | null;
+  avgHrvMs?: number | null;
+  avgStress?: number | null;
+  readiness?: {
+    score?: number | null;
+    grade?: string;
+    label?: string;
+    breakdown?: Record<string, unknown>;
+  } | null;
+  baseline28d?: Record<string, unknown> | null;
+  deltas?: {
+    hrvPct?: number | null;
+    rhrBpm?: number | null;
+    [key: string]: unknown;
+  } | null;
+  sleepDebt7d?: number | null;
+  anomalyLevel?: 'OK' | 'WATCH' | 'ALERT' | string;
+  anomalies?: unknown[];
+  calendarContext?: string;
+  actionableTips?: string[];
+
+  // Legacy / Demo fallback fields
   readiness_score?: number;
   readiness_label?: string;
   status?: string;

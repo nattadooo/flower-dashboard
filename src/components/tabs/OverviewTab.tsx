@@ -18,6 +18,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { evaluateBotLiveHealth } from '@/lib/bot-status';
+import { buildDoctorDailyBrief, normalizeHealthSummary, resolveLatestHealthMetrics } from '@/lib/health';
 import { buildPayCycleInfo, getActivePayCycleId } from '@/lib/payday';
 import {
   formatCurrencyAmount,
@@ -65,7 +66,10 @@ export function OverviewTab({
 
   const budgets = data.budgets;
   const health = data.healthSummary;
-  const latestLog = data.lifeLogs?.[data.lifeLogs.length - 1];
+  const healthLogs = useMemo(() => data.lifeLogs || [], [data.lifeLogs]);
+  const normHealth = useMemo(() => normalizeHealthSummary(health, healthLogs), [health, healthLogs]);
+  const latestMetrics = useMemo(() => resolveLatestHealthMetrics(healthLogs, health), [healthLogs, health]);
+  const doctorBrief = useMemo(() => buildDoctorDailyBrief(health, healthLogs), [health, healthLogs]);
   const bot = data.botStatus;
   const botHealth = useMemo(
     () =>
@@ -244,16 +248,20 @@ export function OverviewTab({
               className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
               style={{
                 background:
-                  health?.anomaly_level === 'ALERT'
+                  normHealth.anomalyLevel === 'ALERT'
                     ? 'var(--negative-soft)'
-                    : 'var(--positive-soft)',
+                    : normHealth.anomalyLevel === 'WATCH'
+                      ? 'var(--warning-soft)'
+                      : 'var(--positive-soft)',
                 color:
-                  health?.anomaly_level === 'ALERT'
+                  normHealth.anomalyLevel === 'ALERT'
                     ? 'var(--negative)'
-                    : 'var(--positive)',
+                    : normHealth.anomalyLevel === 'WATCH'
+                      ? 'var(--warning)'
+                      : 'var(--positive)',
               }}
             >
-              {health?.anomaly_level || 'OK'}
+              {normHealth.anomalyLevel}
             </span>
           </div>
           <div className="mt-4">
@@ -262,28 +270,34 @@ export function OverviewTab({
             </p>
             <div className="mt-1 flex items-baseline gap-2">
               <p className="font-mono-num text-2xl font-bold tracking-tight">
-                {health?.readiness_score ?? latestLog?.sleep_score ?? '--'}
+                {doctorBrief.score ?? '--'}
                 <span className="text-sm font-normal" style={{ color: 'var(--ink-muted)' }}>
                   /100
                 </span>
               </p>
               <span className="truncate text-xs font-medium" style={{ color: 'var(--positive)' }}>
-                {health?.readiness_label || 'สมดุล'}
+                {doctorBrief.statusLabel}
               </span>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
             <div>
               <p style={{ color: 'var(--ink-muted)' }}>นอน</p>
-              <p className="font-mono-num font-semibold">{latestLog?.sleep_hours ?? '--'}h</p>
+              <p className="font-mono-num font-semibold">
+                {latestMetrics.sleepHours !== null ? `${latestMetrics.sleepHours.toFixed(1)}h` : '--'}
+              </p>
             </div>
             <div>
               <p style={{ color: 'var(--ink-muted)' }}>HRV</p>
-              <p className="font-mono-num font-semibold">{latestLog?.hrv_ms ?? '--'} ms</p>
+              <p className="font-mono-num font-semibold">
+                {latestMetrics.hrvMs !== null ? `${Math.round(latestMetrics.hrvMs)} ms` : '--'}
+              </p>
             </div>
             <div>
               <p style={{ color: 'var(--ink-muted)' }}>BB</p>
-              <p className="font-mono-num font-semibold">{latestLog?.body_battery ?? '--'}</p>
+              <p className="font-mono-num font-semibold">
+                {latestMetrics.bodyBattery !== null ? Math.round(latestMetrics.bodyBattery) : '--'}
+              </p>
             </div>
           </div>
         </button>

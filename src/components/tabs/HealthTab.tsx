@@ -12,8 +12,21 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Activity, BatteryCharging, Footprints, HeartPulse, Moon, ShieldCheck } from 'lucide-react';
+import {
+  Activity,
+  BatteryCharging,
+  Footprints,
+  HeartPulse,
+  Moon,
+  Stethoscope,
+} from 'lucide-react';
 import { formatThaiShortDate } from '@/lib/format';
+import {
+  buildDoctorDailyBrief,
+  formatMetricDateHint,
+  normalizeHealthSummary,
+  resolveLatestHealthMetrics,
+} from '@/lib/health';
 import type { FlowerSnapshot } from '@/types/flower';
 
 interface HealthTabProps {
@@ -22,79 +35,127 @@ interface HealthTabProps {
 
 export function HealthTab({ data }: HealthTabProps) {
   const logs = useMemo(() => (data.lifeLogs || []).slice(-30), [data.lifeLogs]);
-  const latest = logs[logs.length - 1];
   const hs = data.healthSummary;
+
+  const norm = useMemo(() => normalizeHealthSummary(hs, logs), [hs, logs]);
+  const metrics = useMemo(() => resolveLatestHealthMetrics(logs, hs), [logs, hs]);
+  const doctor = useMemo(() => buildDoctorDailyBrief(hs, logs), [hs, logs]);
 
   const chartData = useMemo(
     () =>
       logs.slice(-14).map((l) => ({
         date: formatThaiShortDate(l.date),
-        sleep: Number(l.sleep_hours) || 0,
-        bb: Number(l.body_battery) || 0,
-        hrv: Number(l.hrv_ms) || 0,
-        rhr: Number(l.resting_hr) || 0,
-        stress: Number(l.stress_avg) || 0,
+        sleep: l.sleep_hours ? Number(l.sleep_hours) : null,
+        bb: l.body_battery ? Number(l.body_battery) : null,
+        hrv: l.hrv_ms ? Number(l.hrv_ms) : null,
+        rhr: l.resting_hr ? Number(l.resting_hr) : null,
       })),
     [logs]
   );
 
-  const isAlert = hs?.anomaly_level === 'ALERT';
+  const tonePalette = {
+    excellent: { bg: 'var(--positive-soft)', fg: 'var(--positive)', bar: '#10b981' },
+    good: { bg: 'var(--positive-soft)', fg: 'var(--positive)', bar: '#22c55e' },
+    moderate: { bg: 'var(--warning-soft)', fg: 'var(--warning)', bar: '#f59e0b' },
+    tired: { bg: 'var(--warning-soft)', fg: 'var(--warning)', bar: '#f97316' },
+    alert: { bg: 'var(--negative-soft)', fg: 'var(--negative)', bar: '#f43f5e' },
+    waiting: { bg: 'var(--surface-muted)', fg: 'var(--ink-muted)', bar: '#64748b' },
+  }[doctor.tone];
+
+  const sleepHint = formatMetricDateHint(metrics.sleepDate, metrics.latestDate);
+  const hrvHint = formatMetricDateHint(metrics.hrvDate, metrics.latestDate);
+  const stepsHint = formatMetricDateHint(metrics.stepsDate, metrics.latestDate);
 
   return (
     <div className="space-y-5">
-      {/* Doctor Readiness Summary Hero */}
-      <section className="bento-card p-5 sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
+      {/* Top Hero Card: Personal Doctor Daily Consultation (Human, Jargon-Free Thai) */}
+      <section
+        className="bento-card overflow-hidden p-5 sm:p-6"
+        style={{ borderLeft: `4px solid ${tonePalette.bar}` }}
+      >
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
               <span
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                style={{
-                  background: isAlert ? 'var(--negative-soft)' : 'var(--positive-soft)',
-                  color: isAlert ? 'var(--negative)' : 'var(--positive)',
-                }}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl"
+                style={{ background: tonePalette.bg, color: tonePalette.fg }}
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Anomaly Radar: {hs?.anomaly_level || 'OK'}
+                <Stethoscope className="h-4 w-4" />
               </span>
-              {hs?.sleep_debt_hours !== undefined && (
-                <span className="bento-pill px-2.5 py-0.5 text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
-                  Sleep Debt {Number(hs.sleep_debt_hours).toFixed(1)} ชม.
-                </span>
-              )}
+              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+                คำแนะนำจากคุณหมอประจำตัววันนี้
+              </span>
+              <span
+                className="rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                style={{ background: tonePalette.bg, color: tonePalette.fg }}
+              >
+                {doctor.statusLabel}
+              </span>
             </div>
-            <h2 className="text-lg font-bold tracking-tight">
-              Garmin vívoactive Intelligence · {hs?.readiness_label || 'พร้อมลุย'}
+
+            <h2 className="text-lg font-bold leading-snug tracking-tight sm:text-xl">
+              {doctor.headline}
             </h2>
+
             <p className="max-w-2xl text-sm leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-              {hs?.doctor_summary ||
-                'ข้อมูลการนอน HRV และ Body Battery อยู่ในช่วงสมดุลตามฐาน 28 วัน'}
+              {doctor.advice}
             </p>
-            {hs?.coaching_tip && (
-              <p className="text-xs font-medium" style={{ color: 'var(--accent)' }}>
-                คำแนะนำวันนี้: {hs.coaching_tip}
-              </p>
+
+            {doctor.gentleActions.length > 0 && (
+              <div
+                className="space-y-1.5 rounded-xl p-3.5 text-xs leading-relaxed"
+                style={{ background: 'var(--surface-muted)', color: 'var(--ink-secondary)' }}
+              >
+                <p className="font-semibold" style={{ color: 'var(--ink)' }}>
+                  สิ่งที่หมออยากฝากดูแลวันนี้
+                </p>
+                <ul className="space-y-1">
+                  {doctor.gentleActions.map((tip, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
+                        style={{ background: tonePalette.bar }}
+                      />
+                      <span>{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
 
+          {/* Clean Visual Readiness Spectrum Gauge */}
           <div
-            className="flex shrink-0 flex-col items-center justify-center rounded-2xl px-6 py-4"
+            className="flex shrink-0 flex-col items-center justify-center rounded-2xl px-6 py-4 sm:min-w-[164px]"
             style={{ background: 'var(--surface-muted)' }}
           >
-            <span className="text-[11px] font-medium uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
-              Readiness
+            <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+              ความพร้อมร่างกาย
             </span>
-            <span className="font-mono-num text-4xl font-bold" style={{ color: 'var(--positive)' }}>
-              {hs?.readiness_score ?? latest?.sleep_score ?? '--'}
+            <span className="font-mono-num mt-1 text-4xl font-bold" style={{ color: tonePalette.fg }}>
+              {doctor.score !== null ? `${doctor.score}%` : '--'}
             </span>
-            <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-              เฉลี่ย 7 วัน: {hs?.avg_sleep_7d ?? latest?.sleep_hours ?? '--'} ชม.
+            <div className="relative mt-2.5 h-2 w-28 overflow-hidden rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500">
+              {doctor.colorScore !== null && (
+                <span
+                  className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow"
+                  style={{
+                    left: `${Math.max(6, Math.min(94, doctor.colorScore))}%`,
+                    background: tonePalette.bar,
+                  }}
+                />
+              )}
+            </div>
+            <span className="mt-2 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+              {norm.avgSleepHours !== null
+                ? `นอนเฉลี่ย 7 วัน ${norm.avgSleepHours.toFixed(1)} ชม.`
+                : 'ซิงก์ Garmin อัตโนมัติ'}
             </span>
           </div>
         </div>
       </section>
 
-      {/* 4 Core Biometric KPIs */}
+      {/* 4 Core Biometric KPIs (Smart Fallback to Latest Valid Value) */}
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="bento-card p-4">
           <div className="flex items-center justify-between text-xs" style={{ color: 'var(--ink-muted)' }}>
@@ -102,23 +163,27 @@ export function HealthTab({ data }: HealthTabProps) {
             <Moon className="h-4 w-4" style={{ color: 'var(--accent)' }} />
           </div>
           <p className="font-mono-num mt-2 text-2xl font-bold">
-            {latest?.sleep_hours ?? '--'} <span className="text-xs font-normal">ชม.</span>
+            {metrics.sleepHours !== null ? metrics.sleepHours.toFixed(1) : '--'}{' '}
+            <span className="text-xs font-normal">ชม.</span>
           </p>
-          <p className="mt-1 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-            Score {latest?.sleep_score ?? '--'} · Deep {latest?.deep_min ?? '--'}m
+          <p className="mt-1 truncate text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+            Score {metrics.sleepScore ?? '-'} · Deep {metrics.deepMin ?? '-'}m{sleepHint}
           </p>
         </div>
 
         <div className="bento-card p-4">
           <div className="flex items-center justify-between text-xs" style={{ color: 'var(--ink-muted)' }}>
-            <span>HRV / Resting HR</span>
+            <span>HRV / ชีพจรพัก</span>
             <HeartPulse className="h-4 w-4" style={{ color: 'var(--negative)' }} />
           </div>
           <p className="font-mono-num mt-2 text-2xl font-bold">
-            {latest?.hrv_ms ?? '--'} <span className="text-xs font-normal">ms</span>
+            {metrics.hrvMs !== null ? Math.round(metrics.hrvMs) : '--'}{' '}
+            <span className="text-xs font-normal">ms</span>
           </p>
-          <p className="mt-1 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-            RHR {latest?.resting_hr ?? '--'} bpm · {latest?.hrv_status || 'BALANCED'}
+          <p className="mt-1 truncate text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+            RHR {metrics.restingHr !== null ? Math.round(metrics.restingHr) : '-'} bpm
+            {metrics.hrvStatus ? ` · ${metrics.hrvStatus}` : ''}
+            {hrvHint}
           </p>
         </div>
 
@@ -127,22 +192,26 @@ export function HealthTab({ data }: HealthTabProps) {
             <span>Body Battery</span>
             <BatteryCharging className="h-4 w-4" style={{ color: 'var(--positive)' }} />
           </div>
-          <p className="font-mono-num mt-2 text-2xl font-bold">{latest?.body_battery ?? '--'}</p>
-          <p className="mt-1 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-            ต่ำสุด {latest?.bb_lowest ?? '--'} · Stress {latest?.stress_avg ?? '--'}
+          <p className="font-mono-num mt-2 text-2xl font-bold">
+            {metrics.bodyBattery !== null ? Math.round(metrics.bodyBattery) : '--'}
+          </p>
+          <p className="mt-1 truncate text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+            ต่ำสุด {metrics.bbLowest !== null ? Math.round(metrics.bbLowest) : '-'} · Stress{' '}
+            {metrics.stressAvg !== null ? Math.round(metrics.stressAvg) : '-'}
           </p>
         </div>
 
         <div className="bento-card p-4">
           <div className="flex items-center justify-between text-xs" style={{ color: 'var(--ink-muted)' }}>
-            <span>ก้าวเดิน & ออกกำลัง</span>
+            <span>ก้าวเดิน &amp; ออกกำลัง</span>
             <Footprints className="h-4 w-4" style={{ color: 'var(--warning)' }} />
           </div>
           <p className="font-mono-num mt-2 text-2xl font-bold">
-            {(latest?.steps ?? 0).toLocaleString('th-TH')}
+            {metrics.steps !== null ? Math.round(metrics.steps).toLocaleString('th-TH') : '--'}
           </p>
           <p className="mt-1 truncate text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-            {latest?.exercise || `Intensity ${latest?.intensity_min ?? 0} นาที`}
+            {metrics.exercise || `Intensity ${metrics.intensityMin ?? 0} นาที`}
+            {stepsHint}
           </p>
         </div>
       </section>
@@ -150,7 +219,7 @@ export function HealthTab({ data }: HealthTabProps) {
       {/* Biometric Charts */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="bento-card p-5">
-          <h3 className="mb-3 text-sm font-semibold">Body Battery & ชั่วโมงนอน (14 วัน)</h3>
+          <h3 className="mb-3 text-sm font-semibold">Body Battery (14 วันล่าสุด)</h3>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
@@ -171,7 +240,15 @@ export function HealthTab({ data }: HealthTabProps) {
                     fontSize: '12px',
                   }}
                 />
-                <Area type="monotone" dataKey="bb" name="Body Battery" stroke="#059669" strokeWidth={2} fill="url(#bbGrad)" />
+                <Area
+                  connectNulls
+                  type="monotone"
+                  dataKey="bb"
+                  name="Body Battery"
+                  stroke="#059669"
+                  strokeWidth={2}
+                  fill="url(#bbGrad)"
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -193,8 +270,8 @@ export function HealthTab({ data }: HealthTabProps) {
                     fontSize: '12px',
                   }}
                 />
-                <Line type="monotone" dataKey="hrv" name="HRV (ms)" stroke="var(--accent)" strokeWidth={2.2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="rhr" name="Resting HR" stroke="var(--negative)" strokeWidth={2} dot={{ r: 2.5 }} />
+                <Line connectNulls type="monotone" dataKey="hrv" name="HRV (ms)" stroke="var(--accent)" strokeWidth={2.2} dot={{ r: 3 }} />
+                <Line connectNulls type="monotone" dataKey="rhr" name="Resting HR" stroke="var(--negative)" strokeWidth={2} dot={{ r: 2.5 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -231,12 +308,16 @@ export function HealthTab({ data }: HealthTabProps) {
                     <td className="font-mono-num whitespace-nowrap py-2.5 pr-3 font-medium">
                       {formatThaiShortDate(l.date)}
                     </td>
-                    <td className="font-mono-num py-2.5 pr-3">{l.sleep_hours ?? '-'}h</td>
-                    <td className="font-mono-num py-2.5 pr-3">{l.body_battery ?? '-'}</td>
-                    <td className="font-mono-num py-2.5 pr-3">{l.hrv_ms ?? '-'}</td>
-                    <td className="font-mono-num py-2.5 pr-3">{l.resting_hr ?? '-'}</td>
-                    <td className="font-mono-num py-2.5 pr-3">{l.stress_avg ?? '-'}</td>
-                    <td className="font-mono-num py-2.5 pr-3">{(l.steps ?? 0).toLocaleString('th-TH')}</td>
+                    <td className="font-mono-num py-2.5 pr-3">
+                      {l.sleep_hours ? `${Number(l.sleep_hours).toFixed(1)}h` : '-'}
+                    </td>
+                    <td className="font-mono-num py-2.5 pr-3">{l.body_battery || '-'}</td>
+                    <td className="font-mono-num py-2.5 pr-3">{l.hrv_ms || '-'}</td>
+                    <td className="font-mono-num py-2.5 pr-3">{l.resting_hr || '-'}</td>
+                    <td className="font-mono-num py-2.5 pr-3">{l.stress_avg || '-'}</td>
+                    <td className="font-mono-num py-2.5 pr-3">
+                      {l.steps ? Number(l.steps).toLocaleString('th-TH') : '-'}
+                    </td>
                     <td className="max-w-[200px] truncate py-2.5" style={{ color: 'var(--ink-muted)' }}>
                       {l.exercise || '-'}
                     </td>
