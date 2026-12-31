@@ -504,8 +504,17 @@ export function CommandCenter() {
               >
                 <Icon className="h-4 w-4" />
                 <span>{item.short}</span>
-                {item.id === 'autobot' && realtimeState === 'live' && (
-                  <span className="absolute right-2 top-1 h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                {item.id === 'autobot' && (
+                  <span
+                    title={botPower.badgeText}
+                    className={`absolute right-2 top-1 h-2 w-2 rounded-full ${
+                      botPower.power === 'OFFLINE'
+                        ? 'bg-rose-500'
+                        : botPower.power === 'PAUSED'
+                          ? 'bg-amber-400'
+                          : 'animate-pulse bg-emerald-500'
+                    }`}
+                  />
                 )}
               </button>
             );
