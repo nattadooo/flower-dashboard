@@ -63,7 +63,11 @@ export function FinanceTab({
 
   const allTxs = useMemo(() => data.transactions || [], [data.transactions]);
   const budgets = data.budgets;
-  const bills = data.recurringBills || [];
+  const bills = useMemo(() => data.recurringBills || [], [data.recurringBills]);
+  const totalBills = useMemo(
+    () => bills.reduce((sum, bill) => sum + (Number(bill.amount) || 0), 0),
+    [bills]
+  );
   const forecast = data.financeForecast;
 
   const activeCycleId = useMemo(
@@ -461,7 +465,17 @@ export function FinanceTab({
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <CalendarClock className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-              <h2 className="text-sm font-semibold">บิลประจำ ({bills.length})</h2>
+              <h2 className="text-sm font-semibold">
+                บิลประจำ ({bills.length})
+                {bills.length > 0 && (
+                  <span
+                    className="font-mono-num ml-1.5 font-medium"
+                    style={{ color: 'var(--ink-muted)' }}
+                  >
+                    (รวม {formatTHB(totalBills, stealth)})
+                  </span>
+                )}
+              </h2>
             </div>
           </div>
 
